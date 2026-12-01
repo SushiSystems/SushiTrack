@@ -30,6 +30,8 @@ SushiProfiler packages that `st setup` fetches;
 [docs/getting_started/INSTALL.md](docs/getting_started/INSTALL.md) lists the versions. Eigen,
 TrackEval and YOLOX are git submodules.
 
+### Standalone
+
 ```bash
 git submodule update --init
 pipx install cli/
@@ -38,8 +40,10 @@ st build
 st test
 ```
 
-With SushiHub: `hub add sushitrack` and `hub install-cli sushitrack`, or `hub link sushitrack
-<path>` for a checkout you already have.
+### With SushiHub
+
+`hub add sushitrack` and `hub install-cli sushitrack`, or `hub link sushitrack <path>` for a
+checkout you already have.
 
 ## Status
 
