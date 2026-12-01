@@ -2,10 +2,7 @@
 # SushiTrack - https://github.com/SushiSystems/SushiTrack
 # Copyright (c) 2026-present Mustafa Garip & Sushi Systems
 # Licensed under the Apache License 2.0. See LICENSE.
-"""Holds the settings of one repository that the shared checkers read.
-
-The shared-tools sync writes this file only when a repository has none, and never overwrites it.
-"""
+"""Holds the settings of one repository that the shared checkers read."""
 
 from __future__ import annotations
 
