@@ -1,5 +1,7 @@
 # Test suites
 
+**Describes:** `cmake/SushiTrackTests.cmake`, `tests/CMakeLists.txt`, `cli/tests/conftest.py`
+
 Every C++ test sits in one program, `sushitrack_tests`, built from the mirror of the public
 headers under `tests/`. The test of `include/SushiTrack/<area>/<name>.hpp` is
 `tests/<area>/test_<name>.cpp`; the tracker and the tracklet keep their tests in a folder each,

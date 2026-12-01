@@ -1,5 +1,7 @@
 # Project structure
 
+**Describes:** `sushi-module.toml`
+
 The repository holds one module: public headers under `include/SushiTrack/`, sources under
 `source/`. Files that git ignores are marked.
 

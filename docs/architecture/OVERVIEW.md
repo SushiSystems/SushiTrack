@@ -1,5 +1,7 @@
 # SushiTrack Architecture
 
+**Describes:** `include/SushiTrack/tracking/tracker.hpp`, `source/tracking/tracker.cpp`
+
 This document describes the internal structure and features of SushiTrack: the
 per-frame processing pipeline, the interfaces that compose it, the motion
 estimators, the association stages, the track lifecycle, and the configuration

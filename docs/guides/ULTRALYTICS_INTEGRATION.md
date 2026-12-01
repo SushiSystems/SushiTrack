@@ -1,5 +1,7 @@
 # Ultralytics integration
 
+**Describes:** `bindings/python/sushitrack.py`
+
 SushiTrack can replace ByteTrack/BoT-SORT as the tracker behind an Ultralytics
 YOLO model (`model.track(...)`) so that any Ultralytics detector (YOLOv8/v9/v10/11,
 RT-DETR, or a custom-trained checkpoint) feeds its detections into SushiTrack

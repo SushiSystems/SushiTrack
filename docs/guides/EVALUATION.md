@@ -1,5 +1,7 @@
 # Evaluation pipeline
 
+**Describes:** `cli/sushitrack_cli/services/evaluate.py`, `applications/benchmarks`
+
 `st eval` measures SushiTrack against ByteTrack and OC-SORT on three benchmarks, each a folder of
 `applications/benchmarks/` with its sequences in `data/`: `mot17`, `mot20` and `dancetrack`. One
 engine, `applications/benchmarks/mot_engine/`, runs and scores every benchmark, in two steps;

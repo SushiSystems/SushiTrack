@@ -1,5 +1,7 @@
 # Glossary
 
+**Describes:** `bindings/python/sushitrack.py`, `applications/tracker_bridge/tracker_bridge.cpp`
+
 | Word | Meaning |
 | --- | --- |
 | Detection | One box a detector reports for one frame: top-left `x`, `y`, `width`, `height`, a score and a label, as `sushitrack_object_t` |

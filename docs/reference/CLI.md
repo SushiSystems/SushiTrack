@@ -1,5 +1,7 @@
 # Command line reference
 
+**Describes:** `cli/sushitrack_cli/cli.py`
+
 Commands are flat: `st <command> [flags]`, with `st container <action>` and
 `st docs bundle` the two subgroups. Arguments after a bare `--` are forwarded to the underlying binary.
 

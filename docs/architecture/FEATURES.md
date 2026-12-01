@@ -1,5 +1,7 @@
 # Features
 
+**Describes:** `include/SushiTrack/association`, `include/SushiTrack/tracking`
+
 ## Two-stage ByteTrack association
 
 High-confidence detections (`score >= track_thresh`) match first; remaining tracks then attempt to absorb low-confidence detections.

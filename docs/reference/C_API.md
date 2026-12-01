@@ -1,5 +1,7 @@
 # C API
 
+**Describes:** `include/SushiTrack/c_api/sushitrack_c.h`
+
 Header: `include/SushiTrack/c_api/sushitrack_c.h`. Link against the compiled `sushitrack` shared library.
 
 Minimal usage:

@@ -1,5 +1,7 @@
 # Configuration
 
+**Describes:** `assets/sushitrack.json`, `include/SushiTrack/configuration`
+
 ## Tracker config files
 
 Each tracker owns a dedicated JSON file:

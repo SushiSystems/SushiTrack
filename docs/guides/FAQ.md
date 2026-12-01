@@ -1,5 +1,7 @@
 # Frequently asked questions
 
+**Describes:** `include/SushiTrack/c_api/sushitrack_c.h`, `bindings/python/sushitrack.py`
+
 This page answers the questions a developer meeting SushiTrack for the first time tends to ask:
 what it is, what it needs, how to build and call it, where it runs, what it leaves to the caller
 and how it is licensed. Each answer links to the manual page that holds the detail.

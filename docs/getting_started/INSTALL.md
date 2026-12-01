@@ -1,5 +1,7 @@
 # Installing
 
+**Describes:** `cli/pyproject.toml`, `cli/sushistack.deps.toml`, `sushi-module.toml`
+
 SushiTrack installs in two ways. Both give the same checkout and the same `st` command, and
 neither needs the other: SushiHub is not required to build SushiTrack, and a checkout made
 without it joins a SushiHub workspace later without any change.

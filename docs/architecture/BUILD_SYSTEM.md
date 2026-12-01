@@ -1,5 +1,7 @@
 # Build system
 
+**Describes:** `CMakeLists.txt`, `cmake`, `source/CMakeLists.txt`
+
 How the CMake tree is laid out and why its targets are shaped the way they are. The options and
 the commands are in [Building](../getting_started/BUILD.md).
 

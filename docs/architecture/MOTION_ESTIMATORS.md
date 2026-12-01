@@ -1,5 +1,7 @@
 # Motion estimators
 
+**Describes:** `include/SushiTrack/filtering`, `source/filtering`
+
 The state predictors a tracklet can run, chosen by `kalman_type`, and the kinematic regime they
 report. How they fit the per-frame pipeline is in [Overview](OVERVIEW.md).
 

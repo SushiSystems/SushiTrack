@@ -1,5 +1,7 @@
 # The `st` package
 
+**Describes:** `cli/sushitrack_cli`
+
 The CLI lives in `cli/` as the package `sushitrack-cli`. Its commands are in the
 [command line reference](../reference/CLI.md).
 

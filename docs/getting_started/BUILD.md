@@ -1,5 +1,7 @@
 # Building
 
+**Describes:** `cli/sushitrack_cli/services/build.py`, `cli/config.toml`
+
 `st build` configures and builds the library and, by default, the test programs. Builds go
 through `st` only: it hands CMake the pinned SushiLog and sets the paths the programs need at run
 time.

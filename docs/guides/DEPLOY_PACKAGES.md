@@ -1,5 +1,7 @@
 # Deploy packages
 
+**Describes:** `cli/sushitrack_cli/services/deploy.py`
+
 `st build --deploy {cpp,python}` builds the library and then
 assembles a **self-contained, copy-and-run package** under `package/` at the
 repository root. The package bundles what a downstream project needs (the

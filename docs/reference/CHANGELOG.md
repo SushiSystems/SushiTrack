@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 2026-12-02 — docs: Named the files each manual page describes in a `**Describes:**` line under its title (`docs/architecture/`, `docs/getting_started/`, `docs/guides/`, `docs/reference/`).
 - 2026-12-02 — tests: Moved the six helpers from the root of `tests/` to `tests/support/`, or to the one area that uses them (`tests/README.md`).
 - 2026-12-02 — build: Moved the choice to add `applications/` from the root CMakeLists.txt into `sushitrack_add_applications` (`cmake/SushiTrackApplications.cmake`).
 - 2026-12-02 — style: Set short functions and lambdas to never fit one line and put the five empty and 62 one-line bodies on lines of their own (`.clang-format`).

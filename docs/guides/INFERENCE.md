@@ -1,5 +1,7 @@
 # Inference pipeline
 
+**Describes:** `applications/inference`, `cli/sushitrack_cli/services/infer.py`
+
 `applications/inference/`:
 
 - `tracker_bridge.py`: `TrackerBridge` dispatches per tracker. `SushiTrack` is driven through the public-API binding ([`bindings/python/sushitrack.py`](../../bindings/python/README.md)), so the C API is consumed in one place and the binding is exercised on every inference frame. The reference trackers (`ByteTrack`, `OCSORT`) have no public C API and stay on the `TrackerRegistry` shim (`create_tracker` / `tracker_process_c` / `delete_tracker` in `tracker_bridge.{dll,so}`, built from `applications/tracker_bridge/tracker_bridge.cpp` by every `st build`). Both paths return the same `{track_id, bbox, score}` shape. On the shim path an empty frame still runs the tracker's update, so tracks age, and `tracker_process_c` returns a status (`TRACKER_BRIDGE_OK`, `TRACKER_BRIDGE_TRUNCATED`, `TRACKER_BRIDGE_INVALID_ARGUMENT` or `TRACKER_BRIDGE_ERROR`) that the bridge raises on for the last two.

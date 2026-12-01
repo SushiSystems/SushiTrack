@@ -1,5 +1,7 @@
 # Profiler keys
 
+**Describes:** `include/SushiTrack/profiling/profiler_keys.hpp`
+
 The names SushiTrack records under. They are a contract with the analyses: the record stores
 the names, so a renamed key shows as missing and not as a wrong number. Each constant is declared
 in `include/SushiTrack/profiling/profiler_keys.hpp`; this page lists them.

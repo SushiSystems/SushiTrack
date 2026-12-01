@@ -1,5 +1,7 @@
 # Data layout
 
+**Describes:** `applications/benchmarks`
+
 Each benchmark keeps its sequences in its own `data/` folder, and the engine reads one
 benchmark at a time. Git does not track the `data/` folders: each machine downloads the sequences
 from the sources below and lays them out as shown.
