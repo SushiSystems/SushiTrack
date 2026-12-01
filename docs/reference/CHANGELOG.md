@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 2026-12-02 — cli: Required Python 3.11 and dropped `tomli`, since `tomllib` is in its standard library (`cli/pyproject.toml`, `NOTICE.md`).
 - 2026-12-02 — deps: Moved the SushiProfiler pin to v0.5.2, its latest release (`cli/sushistack.deps.toml`, `NOTICE.md`).
 - 2026-12-02 — deps: Moved the SushiLog pin to v0.5.2, the release the other modules pin (`cli/sushistack.deps.toml`, `NOTICE.md`).
 - 2026-12-02 — agents: Named the check command and kept only this repository's facts in the agent instructions; the doctrine they restated stays in the skills (`AGENTS.md`).

@@ -31,7 +31,7 @@ Nothing in this table is stored in the repository.
 | SushiLog | `cli/sushistack.deps.toml` | `v0.5.2`, commit `79128e8c`; `st setup` fetches it, or a sibling checkout `../sushilog` is used; `st deploy` ships `sushilog.dll` or `libsushilog.so` | A Sushi Systems library under the Apache License 2.0, which covers every SushiLog version |
 | SushiProfiler | `cli/sushistack.deps.toml` | `v0.5.2`, commit `cc871c11`; `st setup` fetches it, or a sibling checkout `../sushiprofiler` is used | A Sushi Systems library under the Apache License 2.0 |
 | GoogleTest | `cli/sushistack.deps.toml`, `.config/conda/environment.yml` | 1.17.0 in `.config/conda/environment.yml`; unpinned in the fragment | BSD-3-Clause |
-| typer, rich, tomli, pytest, pytest-timeout | `cli/pyproject.toml` | lower bounds only | MIT |
+| typer, rich, pytest, pytest-timeout | `cli/pyproject.toml` | lower bounds only | MIT |
 | sushicore | `cli/pyproject.toml` | `>=0.21.1` | A Sushi Systems package under the Apache License 2.0 |
 | PyTorch, torchvision, torchaudio | `.config/conda/environment.yml`, `.config/docker/Dockerfile` | 2.5.1, 0.20.1 and 2.5.1 in `.config/docker/Dockerfile`; unpinned in `.config/conda/environment.yml` | unverified |
 | `pytorch-cuda` 12.1 and the `nvidia/cuda:12.1.1-devel-ubuntu22.04` base image | `.config/conda/environment.yml`, `.config/docker/Dockerfile` | as named | NVIDIA's own terms; unverified |

@@ -8,7 +8,7 @@ version = "0.1.0"
 description = "SushiTrack developer CLI (build / test / eval / infer / run)"
 authors = [{ name = "Mustafa Garip", email = "garipm@mef.edu.tr" }]
 license = { text = "Apache-2.0" }
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = [
     # The command layer (sushitrack_cli/cli.py) is Typer, the same framework
     # every sibling Sushi* CLI (sa/sb/sd/hub) uses. Rich IS declared directly,
@@ -19,7 +19,6 @@ dependencies = [
     "typer>=0.12",
     "rich>=13.0",
     "sushicore>=0.21.1",
-    "tomli>=2.0; python_version < '3.11'",
 ]
 
 [project.optional-dependencies]
