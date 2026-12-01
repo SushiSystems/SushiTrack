@@ -7,10 +7,11 @@ the commands are in [Building](../getting_started/BUILD.md).
 
 | File | Holds |
 | --- | --- |
-| `CMakeLists.txt` | `project()`, the options and the `add_subdirectory` calls |
+| `CMakeLists.txt` | `project()`, the options and the calls that add each folder; it holds no `if` or loop |
 | `cmake/SushiTrackBuildPolicy.cmake` | The language standard, output folders, symbol visibility and compiler flags |
 | `cmake/SushiTrackSanitizers.cmake` | `SUSHITRACK_SANITIZE` and `sushitrack_apply_sanitizers` |
 | `cmake/SushiTrackEigen.cmake` | The `Eigen3::Eigen` target over the `third_party/eigen` submodule |
+| `cmake/SushiTrackApplications.cmake` | `sushitrack_add_applications`, which adds `applications/` when `SUSHITRACK_BUILD_APPLICATIONS` is on |
 | `source/CMakeLists.txt` | The library `sushitrack` and its object twin `sushitrack_static` |
 | `tests/CMakeLists.txt` | The test programs |
 

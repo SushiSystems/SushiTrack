@@ -13,14 +13,13 @@ include(SushiTrackEigen)
 include(SushiTrackSushiLog)
 include(SushiTrackSushiProfiler)
 include(SushiTrackTests)
+include(SushiTrackApplications)
 
 option(SUSHITRACK_BUILD_TESTS "Build sushitrack_tests from the mirror under tests/" ON)
 option(SUSHITRACK_BUILD_APPLICATIONS "Build tracker_bridge and the mot_engine benchmark" ON)
 
 add_subdirectory(source)
-if(SUSHITRACK_BUILD_APPLICATIONS)
-    add_subdirectory(applications)
-endif()
+sushitrack_add_applications()
 
 enable_testing()
 add_subdirectory(tests)
