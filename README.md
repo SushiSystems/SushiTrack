@@ -47,9 +47,7 @@ The library, its C API, the Python binding, the test suites and the MOT17, MOT20
 benchmarks under `applications/benchmarks/` build and run on Windows and Linux; CI builds and
 tests both, and runs the small tests under ASan and UBSan. The benchmark sequences are not in git; [the data layout](docs/reference/DATA_LAYOUT.md)
 names their sources. The version numbers of the library, the binding and the CLI disagree.
-[docs/backlog/README.md](docs/backlog/README.md)
-holds the backlog and [docs/backlog/README.md](docs/backlog/README.md) the open
-defects.
+`st backlog list` prints the open work and defects.
 
 ## Documentation
 

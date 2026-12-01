@@ -1,7 +1,6 @@
 # Design map
 
-Every live topic has exactly one document in this folder. The backlog is
-[Remaining work](../backlog/README.md).
+Every live topic has exactly one document in this folder.
 
 ## Topics
 
