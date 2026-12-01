@@ -32,7 +32,7 @@ from sushitrack_cli.workspace import Workspace  # noqa: E402  (needs cli/ on the
 
 
 #: The timeout of each size, in seconds; see docs/guides/TESTING.md.
-K_SIZE_TIMEOUTS = {"small": 60, "medium": 300, "large": 900}
+K_SIZE_TIMEOUTS = {"small": 1, "medium": 10, "large": 120}
 
 
 def _sizes_of(item: pytest.Item) -> list[str]:

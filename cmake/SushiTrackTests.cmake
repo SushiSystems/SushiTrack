@@ -7,7 +7,7 @@
 # Small_, Medium_ or Large_ prefix of each GoogleTest suite gives its label and its timeout per
 # case. The cases of a program run in shards per size, <program>.<size>_shard_<i>of<N>.
 
-set(SUSHITRACK_TEST_SIZES "Small_|small|60" "Medium_|medium|300" "Large_|large|900")
+set(SUSHITRACK_TEST_SIZES "Small_|small|1" "Medium_|medium|10" "Large_|large|120")
 
 # The cases one CTest test runs, per size. A process pays its start-up once, so a case run alone
 # is mostly start-up. A shard runs its share of a program's cases in one process: a small case is

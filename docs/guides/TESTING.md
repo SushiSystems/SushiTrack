@@ -18,8 +18,8 @@ may touch is the `testing` skill's rule:
 | `medium` | One machine: a temporary folder of its own that it removes, threads, files such as `assets/sushitrack.json`, the environment | A sleep, state left behind | Every build |
 | `large` | Anything, including whole benchmark sequences | | Nightly or weekly, never before a merge |
 
-The skill's timeouts per test case are 1 s small, 10 s medium and 120 s large. The build still
-sets 60 s, 300 s and 900 s; RW-36 moves it to the skill's values.
+The build and the CLI's pytest run give each case the skill's timeout: 1 s small, 10 s medium and
+120 s large (`cmake/SushiTrackTests.cmake`, `cli/tests/conftest.py`).
 
 The cases of a program run in CTest tests named `<program>.<size>_shard_<i>of<N>`, so `--filter` is
 a regex over those names; the timeout of a shard is the size's timeout times its cases.
@@ -27,8 +27,7 @@ a regex over those names; the timeout of a shard is the size's timeout times its
 
 A suite whose name has no size stops the configure. A test that fails now and then is fixed or
 quarantined: it keeps its size and also carries the label `quarantined`, which takes it out of
-every run that does not name it, and it has an entry in
-[Known issues](../backlog/README.md).
+every run that does not name it, and it has a backlog entry (`st backlog add issue`).
 
 A test that reads a file, the environment named by `SUSHITRACK_CONFIG` or a registry it does not
 own is `medium`. A small test reaches the same logic through a seam: a stream in place of a file,
