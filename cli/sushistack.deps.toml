@@ -19,8 +19,8 @@ commit  = "79128e8ceea0a81751fa19801e0b1130e94d8659"
 
 # SushiProfiler, which the zones of Tracker::update record into.
 [sushisystems.sushiprofiler]
-version = "v0.5.0"
-commit  = "c5afed01ad276370216a937e9a66ba89da929063"
+version = "v0.5.2"
+commit  = "cc871c113748646c07ccc42034dd4143826fa610"
 
 [googletest]
 description   = "GoogleTest, for the test programs st build builds unless --no-test is given; see docs/getting_started/INSTALL.md."

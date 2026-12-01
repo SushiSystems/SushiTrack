@@ -29,7 +29,7 @@ Nothing in this table is stored in the repository.
 | Component | Declared in | Version | Licence |
 | --- | --- | --- | --- |
 | SushiLog | `cli/sushistack.deps.toml` | `v0.5.2`, commit `79128e8c`; `st setup` fetches it, or a sibling checkout `../sushilog` is used; `st deploy` ships `sushilog.dll` or `libsushilog.so` | A Sushi Systems library under the Apache License 2.0, which covers every SushiLog version |
-| SushiProfiler | `cli/sushistack.deps.toml` | `v0.5.0`, commit `c5afed01`; `st setup` fetches it, or a sibling checkout `../sushiprofiler` is used | A Sushi Systems library under the Apache License 2.0 |
+| SushiProfiler | `cli/sushistack.deps.toml` | `v0.5.2`, commit `cc871c11`; `st setup` fetches it, or a sibling checkout `../sushiprofiler` is used | A Sushi Systems library under the Apache License 2.0 |
 | GoogleTest | `cli/sushistack.deps.toml`, `.config/conda/environment.yml` | 1.17.0 in `.config/conda/environment.yml`; unpinned in the fragment | BSD-3-Clause |
 | typer, rich, tomli, pytest, pytest-timeout | `cli/pyproject.toml` | lower bounds only | MIT |
 | sushicore | `cli/pyproject.toml` | `>=0.21.1` | A Sushi Systems package under the Apache License 2.0 |
