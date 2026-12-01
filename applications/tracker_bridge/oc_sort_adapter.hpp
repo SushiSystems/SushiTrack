@@ -83,10 +83,16 @@ namespace TrackerBridge
              *
              * @return "ocsort"
              */
-            [[nodiscard]] std::string name() const override { return "ocsort"; }
+            [[nodiscard]] std::string name() const override
+            {
+                return "ocsort";
+            }
 
             /// @brief Keeps the settings; OC-SORT counts its ages in frames.
-            void set_frame_rate(int /*fps*/) override {}
+            void set_frame_rate(int /*fps*/) override
+            {
+
+            }
 
             /**
              * @brief Processes detections using the OC-SORT algorithm.

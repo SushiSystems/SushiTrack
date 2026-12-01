@@ -76,26 +76,65 @@ namespace SushiTrack
              */
             ~Tracklet() = default;
 
-            [[nodiscard]] const Rect<float>& get_rect() const { return rect_; }
-            [[nodiscard]] TrackState get_track_state() const { return state_; }
-            [[nodiscard]] bool is_activated() const { return is_activated_; }
-            [[nodiscard]] bool is_confirmed() const { return is_confirmed_; }
+            [[nodiscard]] const Rect<float>& get_rect() const
+            {
+                return rect_;
+            }
+            [[nodiscard]] TrackState get_track_state() const
+            {
+                return state_;
+            }
+            [[nodiscard]] bool is_activated() const
+            {
+                return is_activated_;
+            }
+            [[nodiscard]] bool is_confirmed() const
+            {
+                return is_confirmed_;
+            }
 
-            [[nodiscard]] float get_score() const { return score_; }
-            [[nodiscard]] float get_smooth_score() const { return score_smooth_; }
-            [[nodiscard]] int get_label() const { return label_; }
-            [[nodiscard]] size_t get_track_id() const { return track_id_; }
-            [[nodiscard]] size_t get_frame_id() const { return frame_id_; }
-            [[nodiscard]] size_t get_start_frame_id() const { return start_frame_id_; }
-            [[nodiscard]] size_t get_tracklet_length() const { return tracklet_len_; }
-            [[nodiscard]] int get_hits() const { return hits_; }
+            [[nodiscard]] float get_score() const
+            {
+                return score_;
+            }
+            [[nodiscard]] float get_smooth_score() const
+            {
+                return score_smooth_;
+            }
+            [[nodiscard]] int get_label() const
+            {
+                return label_;
+            }
+            [[nodiscard]] size_t get_track_id() const
+            {
+                return track_id_;
+            }
+            [[nodiscard]] size_t get_frame_id() const
+            {
+                return frame_id_;
+            }
+            [[nodiscard]] size_t get_start_frame_id() const
+            {
+                return start_frame_id_;
+            }
+            [[nodiscard]] size_t get_tracklet_length() const
+            {
+                return tracklet_len_;
+            }
+            [[nodiscard]] int get_hits() const
+            {
+                return hits_;
+            }
 
             /**
              * @brief Returns the length of the current uninterrupted match streak.
              *
              * Reset whenever the track survives a frame without an observation.
              */
-            [[nodiscard]] int get_consecutive_hits() const { return consecutive_hits_; }
+            [[nodiscard]] int get_consecutive_hits() const
+            {
+                return consecutive_hits_;
+            }
 
             /**
              * @brief True when an IMM predictor is driving the motion regime.
@@ -148,19 +187,34 @@ namespace SushiTrack
             {
                 return last_observation_;
             }
-            [[nodiscard]] bool has_last_observation() const { return has_last_observation_; }
+            [[nodiscard]] bool has_last_observation() const
+            {
+                return has_last_observation_;
+            }
 
             /**
              * @brief Components of the unit vector of observed travel direction.
              *
              * Computed across observations over the configured observation window.
              */
-            [[nodiscard]] float get_obs_velocity_x() const { return obs_vx_; }
-            [[nodiscard]] float get_obs_velocity_y() const { return obs_vy_; }
+            [[nodiscard]] float get_obs_velocity_x() const
+            {
+                return obs_vx_;
+            }
+            [[nodiscard]] float get_obs_velocity_y() const
+            {
+                return obs_vy_;
+            }
 
             /** @brief Observed speed magnitude in pixels per observed frame; zero for a near-stationary track. */
-            [[nodiscard]] float get_obs_speed() const { return obs_speed_; }
-            [[nodiscard]] bool has_obs_velocity() const { return obs_velocity_valid_; }
+            [[nodiscard]] float get_obs_speed() const
+            {
+                return obs_speed_;
+            }
+            [[nodiscard]] bool has_obs_velocity() const
+            {
+                return obs_velocity_valid_;
+            }
 
             /** @brief Frames elapsed since the last associated observation; zero on a freshly matched frame, incremented by each unobserved predict(). */
             [[nodiscard]] int get_frames_since_observation() const
@@ -168,9 +222,18 @@ namespace SushiTrack
                 return frames_since_observation_;
             }
 
-            [[nodiscard]] const std::vector<float>& get_smooth_feat() const { return smooth_feat_; }
-            [[nodiscard]] const std::vector<float>& get_curr_feat() const { return curr_feat_; }
-            [[nodiscard]] bool has_feature() const { return !smooth_feat_.empty(); }
+            [[nodiscard]] const std::vector<float>& get_smooth_feat() const
+            {
+                return smooth_feat_;
+            }
+            [[nodiscard]] const std::vector<float>& get_curr_feat() const
+            {
+                return curr_feat_;
+            }
+            [[nodiscard]] bool has_feature() const
+            {
+                return !smooth_feat_.empty();
+            }
 
             /** 
              * @brief Sets the track to the active state and assigns identifiers.
@@ -239,13 +302,19 @@ namespace SushiTrack
             /**
              * @brief Resets the consecutive-match streak for tentative confirmation.
              */
-            void reset_consecutive_hits() { consecutive_hits_ = 0; }
+            void reset_consecutive_hits()
+            {
+                consecutive_hits_ = 0;
+            }
 
             /**
              * @brief Sets the internal track identifier.
              * @param id Unique tracking identifier.
              */
-            void set_track_id(size_t id) { track_id_ = id; }
+            void set_track_id(size_t id)
+            {
+                track_id_ = id;
+            }
 
             /**
              * @brief Assigns a timing policy to the tracklet.
@@ -261,7 +330,10 @@ namespace SushiTrack
              *
              * @return Total lost time in seconds or frame count.
              */
-            [[nodiscard]] float get_accumulated_lost_time() const { return accumulated_lost_time_; }
+            [[nodiscard]] float get_accumulated_lost_time() const
+            {
+                return accumulated_lost_time_;
+            }
 
             /**
              * @brief Updates visual features using exponential moving average.

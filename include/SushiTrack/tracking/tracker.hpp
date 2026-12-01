@@ -101,7 +101,10 @@ namespace SushiTrack
              *
              * @return Current frame sequence index.
              */
-            [[nodiscard]] size_t get_global_frame_id() const { return frame_id_; }
+            [[nodiscard]] size_t get_global_frame_id() const
+            {
+                return frame_id_;
+            }
 
         private:
             TrackerConfig config_;                        ///< Configuration parameters.

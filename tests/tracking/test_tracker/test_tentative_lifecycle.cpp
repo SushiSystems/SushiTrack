@@ -183,7 +183,10 @@ class Small_TrackerTentativeTest : public ::testing::Test
             ASSERT_NE(hdl_, nullptr);
         }
 
-        void TearDown() override { sushitrack_destroy(hdl_); }
+        void TearDown() override
+        {
+            sushitrack_destroy(hdl_);
+        }
 
         /** @brief Feeds a detection at (@p x, @p y) of 0.04 s and returns the track count. */
         int feed(float x, float y)
@@ -192,7 +195,10 @@ class Small_TrackerTentativeTest : public ::testing::Test
         }
 
         /** @brief Feeds a frame without detections of @p dt seconds and returns the count. */
-        int miss(float dt) { return update_frame(hdl_, nullptr, 0, out_.data(), 10, dt); }
+        int miss(float dt)
+        {
+            return update_frame(hdl_, nullptr, 0, out_.data(), 10, dt);
+        }
 };
 
 /**
@@ -258,7 +264,10 @@ class Small_TrackerTentativeFrameBudgetTest : public ::testing::TestWithParam<Fr
             ASSERT_NE(hdl_, nullptr);
         }
 
-        void TearDown() override { sushitrack_destroy(hdl_); }
+        void TearDown() override
+        {
+            sushitrack_destroy(hdl_);
+        }
 
         /** @brief Feeds @p misses empty frames of @p dt seconds and returns the last count. */
         int miss_frames(int misses, float dt)
@@ -386,7 +395,10 @@ class Small_TrackerTentativeInitSuppressTest : public ::testing::TestWithParam<S
             ASSERT_NE(hdl_, nullptr);
         }
 
-        void TearDown() override { sushitrack_destroy(hdl_); }
+        void TearDown() override
+        {
+            sushitrack_destroy(hdl_);
+        }
 };
 
 /**
@@ -442,7 +454,10 @@ class Small_TrackerTentativeDisabledTest : public ::testing::Test
             ASSERT_NE(hdl_, nullptr);
         }
 
-        void TearDown() override { sushitrack_destroy(hdl_); }
+        void TearDown() override
+        {
+            sushitrack_destroy(hdl_);
+        }
 };
 
 /**

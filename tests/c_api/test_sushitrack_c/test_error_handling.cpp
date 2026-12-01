@@ -263,7 +263,10 @@ class Small_SushiTrackCParameterRangeTest : public ::testing::Test
     protected:
         sushitrack_params_t params_{};
 
-        void SetUp() override { sushitrack_get_default_params(&params_); }
+        void SetUp() override
+        {
+            sushitrack_get_default_params(&params_);
+        }
 };
 
 /**
@@ -408,7 +411,10 @@ class Small_SushiTrackCBufferCapacityTest : public ::testing::Test
             ASSERT_NE(hdl_, nullptr);
         }
 
-        void TearDown() override { sushitrack_destroy(hdl_); }
+        void TearDown() override
+        {
+            sushitrack_destroy(hdl_);
+        }
 };
 
 /**

@@ -68,7 +68,10 @@ class Small_TrackerHighConfidenceTest : public ::testing::TestWithParam<int>
             ASSERT_NE(hdl_, nullptr);
         }
 
-        void TearDown() override { sushitrack_destroy(hdl_); }
+        void TearDown() override
+        {
+            sushitrack_destroy(hdl_);
+        }
 };
 
 /**
@@ -128,7 +131,10 @@ class Small_TrackerTentativeTiersTest : public ::testing::Test
             ASSERT_NE(hdl_, nullptr);
         }
 
-        void TearDown() override { sushitrack_destroy(hdl_); }
+        void TearDown() override
+        {
+            sushitrack_destroy(hdl_);
+        }
 
         /**
          * @brief Feeds @p frames frames of one box with score 0.5 that drifts 2 px right and down
@@ -227,7 +233,10 @@ class Small_TrackerZeroDetectionTest : public ::testing::Test
             ASSERT_NE(hdl_, nullptr);
         }
 
-        void TearDown() override { sushitrack_destroy(hdl_); }
+        void TearDown() override
+        {
+            sushitrack_destroy(hdl_);
+        }
 };
 
 /**

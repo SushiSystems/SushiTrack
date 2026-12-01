@@ -83,10 +83,16 @@ namespace TrackerBridge
             SushiTrackAdapter& operator=(SushiTrackAdapter&&) = delete;
 
             /// @brief Releases the tracker.
-            ~SushiTrackAdapter() override { sushitrack_destroy(handle_); }
+            ~SushiTrackAdapter() override
+            {
+                sushitrack_destroy(handle_);
+            }
 
             /// @brief Returns "sushitrack".
-            [[nodiscard]] std::string name() const override { return "sushitrack"; }
+            [[nodiscard]] std::string name() const override
+            {
+                return "sushitrack";
+            }
 
             /// @brief Rebuilds the tracker for @p fps frames per second.
             void set_frame_rate(int fps) override

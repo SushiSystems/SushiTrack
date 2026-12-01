@@ -57,10 +57,16 @@ namespace
     {
         protected:
             /// @brief Starts from a data root that does not exist.
-            void SetUp() override { std::filesystem::remove_all(root_); }
+            void SetUp() override
+            {
+                std::filesystem::remove_all(root_);
+            }
 
             /// @brief Removes the folder.
-            void TearDown() override { std::filesystem::remove_all(root_); }
+            void TearDown() override
+            {
+                std::filesystem::remove_all(root_);
+            }
 
             /// @brief Writes `seq/det/det.txt` with three frames and `seq/seqinfo.ini` at 25 fps.
             void write_sequence() const

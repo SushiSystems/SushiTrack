@@ -86,7 +86,10 @@ namespace SushiTrack
             {
                 return static_cast<std::size_t>(std::count_if(
                     frames_.begin(), frames_.end(),
-                    [&](const Frame& frame) { return frame.zones.count(name) == 1U; }));
+                    [&](const Frame& frame)
+                    {
+                        return frame.zones.count(name) == 1U;
+                    }));
             }
 
             /// @brief Returns how many instants named @p name frame @p frame holds.

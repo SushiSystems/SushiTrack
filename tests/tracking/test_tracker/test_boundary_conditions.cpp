@@ -162,7 +162,10 @@ class Small_TrackerMalformedDetectionTest : public ::testing::TestWithParam<Malf
             ASSERT_NE(hdl_, nullptr);
         }
 
-        void TearDown() override { sushitrack_destroy(hdl_); }
+        void TearDown() override
+        {
+            sushitrack_destroy(hdl_);
+        }
 };
 
 /**
@@ -253,7 +256,10 @@ class Small_TrackerLargeCoordinateTest : public ::testing::TestWithParam<JumpRow
             ASSERT_NE(hdl_, nullptr);
         }
 
-        void TearDown() override { sushitrack_destroy(hdl_); }
+        void TearDown() override
+        {
+            sushitrack_destroy(hdl_);
+        }
 };
 
 /**
@@ -308,7 +314,10 @@ class Small_TrackerHighDimensionalReIDTest : public ::testing::TestWithParam<int
             ASSERT_NE(hdl_, nullptr);
         }
 
-        void TearDown() override { sushitrack_destroy(hdl_); }
+        void TearDown() override
+        {
+            sushitrack_destroy(hdl_);
+        }
 };
 
 /**

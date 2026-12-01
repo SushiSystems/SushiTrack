@@ -566,7 +566,10 @@ namespace
             }
 
             /// @brief Returns the folder.
-            [[nodiscard]] const std::filesystem::path& path() const { return folder_; }
+            [[nodiscard]] const std::filesystem::path& path() const
+            {
+                return folder_;
+            }
 
             /// @brief Writes @p text to a file named @p name in the folder and returns its path.
             [[nodiscard]] std::string write(const std::string& name, const std::string& text) const

@@ -193,7 +193,10 @@ namespace SushiTrack
             /** @brief Re-applies any external mutation of the shared 8-D mean onto every mode. */
             void reanchor(const KalmanTypes::StateMean& external_mean);
 
-            static void symmetrize(Mat11& cov) { cov = 0.5f * (cov + cov.transpose().eval()); }
+            static void symmetrize(Mat11& cov)
+            {
+                cov = 0.5f * (cov + cov.transpose().eval());
+            }
     };
 
 } // namespace SushiTrack

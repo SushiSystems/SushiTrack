@@ -46,7 +46,10 @@ class Small_SushiTrackCCreateExTest : public ::testing::Test
         sushitrack_params_t params_{};
         sushitrack_tracker_t hdl_ = nullptr;
 
-        void SetUp() override { sushitrack_get_default_params(&params_); }
+        void SetUp() override
+        {
+            sushitrack_get_default_params(&params_);
+        }
 
         void TearDown() override
         {
@@ -102,7 +105,10 @@ class Small_SushiTrackCUpdateTest : public ::testing::Test
             ASSERT_NE(hdl_, nullptr);
         }
 
-        void TearDown() override { sushitrack_destroy(hdl_); }
+        void TearDown() override
+        {
+            sushitrack_destroy(hdl_);
+        }
 
         /**
          * @brief Constructs a detection at the given top-left position.

@@ -91,7 +91,10 @@ class Small_TrackerAdvancedPathTest : public ::testing::Test
             decoy_feat_[0] = -1.0f;
         }
 
-        void TearDown() override { sushitrack_destroy(hdl_); }
+        void TearDown() override
+        {
+            sushitrack_destroy(hdl_);
+        }
 };
 
 /**

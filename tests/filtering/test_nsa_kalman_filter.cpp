@@ -88,7 +88,10 @@ class Small_NSAKalmanFilterTest : public ::testing::Test
         StateCov cov_;
         DetectBox default_box_;
 
-        void SetUp() override { default_box_ = make_box(100.f, 200.f, 50.f, 80.f); }
+        void SetUp() override
+        {
+            default_box_ = make_box(100.f, 200.f, 50.f, 80.f);
+        }
 };
 
 /**

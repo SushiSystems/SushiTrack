@@ -58,7 +58,10 @@ namespace
     class ConstCost : public CostCalculator
     {
         public:
-            explicit ConstCost(float c) : c_(c) {}
+            explicit ConstCost(float c) : c_(c)
+            {
+
+            }
             void calculate(const std::vector<TrackletPtr>& __restrict a,
                            const std::vector<TrackletPtr>& __restrict b,
                            CostMatrix& __restrict m) override

@@ -80,9 +80,15 @@ class Small_TrackerBuffersTest : public ::testing::Test
         sushitrack_tracker_t hdl_ = nullptr;
         sushitrack_params_t params_ = {};
 
-        void SetUp() override { start(2); }
+        void SetUp() override
+        {
+            start(2);
+        }
 
-        void TearDown() override { sushitrack_destroy(hdl_); }
+        void TearDown() override
+        {
+            sushitrack_destroy(hdl_);
+        }
 
         /** @brief Replaces the tracker with a new one whose lost buffer is @p track_buffer frames. */
         void start(int track_buffer)

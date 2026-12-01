@@ -86,23 +86,35 @@ namespace SushiTrack
              * @brief Returns probability that the target is manoeuvring in range [0, 1].
              * @return Maneuver likelihood, or negative sentinel when unavailable.
              */
-            [[nodiscard]] virtual float maneuver_probability() const { return -1.0f; }
+            [[nodiscard]] virtual float maneuver_probability() const
+            {
+                return -1.0f;
+            }
 
             /**
              * @brief Returns probability that the target is near-stationary.
              * @return Stationary likelihood, or negative sentinel when unavailable.
              */
-            [[nodiscard]] virtual float stationary_probability() const { return -1.0f; }
+            [[nodiscard]] virtual float stationary_probability() const
+            {
+                return -1.0f;
+            }
 
             /**
              * @brief Snapshots the estimator's internal state into a private buffer.
              */
-            virtual void save_checkpoint() {}
+            virtual void save_checkpoint()
+            {
+
+            }
 
             /**
              * @brief Restores the internal state saved by the last save_checkpoint().
              */
-            virtual void restore_checkpoint() {}
+            virtual void restore_checkpoint()
+            {
+
+            }
     };
 
 } // namespace SushiTrack

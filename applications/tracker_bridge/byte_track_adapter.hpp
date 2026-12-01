@@ -83,7 +83,10 @@ namespace TrackerBridge
              *
              * @return "bytetrack"
              */
-            [[nodiscard]] std::string name() const override { return "bytetrack"; }
+            [[nodiscard]] std::string name() const override
+            {
+                return "bytetrack";
+            }
 
             /**
              * @brief Updates the tracker processing frequency.

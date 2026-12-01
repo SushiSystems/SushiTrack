@@ -105,7 +105,10 @@ class Small_TrackerLongSequenceTrackingTest : public ::testing::Test
             run_sequence();
         }
 
-        void TearDown() override { sushitrack_destroy(hdl_); }
+        void TearDown() override
+        {
+            sushitrack_destroy(hdl_);
+        }
 
     private:
         /**
@@ -210,7 +213,10 @@ class Small_TrackerReIDEndToEndTest : public ::testing::Test
             feat_b_ = one_hot_feature(16, 1);
         }
 
-        void TearDown() override { sushitrack_destroy(hdl_); }
+        void TearDown() override
+        {
+            sushitrack_destroy(hdl_);
+        }
 
         /**
          * @brief Feeds one frame of object A at @p ax and object B at @p bx, both at y 200.
@@ -357,7 +363,10 @@ class Small_TrackerTentativeWithReIDTest : public ::testing::Test
             feat_ = one_hot_feature(16, 3);
         }
 
-        void TearDown() override { sushitrack_destroy(hdl_); }
+        void TearDown() override
+        {
+            sushitrack_destroy(hdl_);
+        }
 
         /**
          * @brief Feeds @p hits frames of a score 0.7 detection that moves (1, 1) px per frame
@@ -470,7 +479,10 @@ class Small_TrackerImmGatingEndToEndTest : public ::testing::Test
             ASSERT_NE(hdl_, nullptr);
         }
 
-        void TearDown() override { sushitrack_destroy(hdl_); }
+        void TearDown() override
+        {
+            sushitrack_destroy(hdl_);
+        }
 
         /**
          * @brief Feeds a box that moves (2, 1) px per frame for 15 frames after its seed and
@@ -556,7 +568,10 @@ class Small_TrackerVariableDtTest : public ::testing::Test
             ASSERT_NE(hdl_, nullptr);
         }
 
-        void TearDown() override { sushitrack_destroy(hdl_); }
+        void TearDown() override
+        {
+            sushitrack_destroy(hdl_);
+        }
 };
 
 /**

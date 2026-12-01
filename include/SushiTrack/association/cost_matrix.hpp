@@ -45,7 +45,10 @@ namespace SushiTrack
             /**
              * @brief Initializes an empty cost matrix with zero dimensions.
              */
-            CostMatrix() : rows_(0), cols_(0) {}
+            CostMatrix() : rows_(0), cols_(0)
+            {
+
+            }
 
             /**
              * @brief Updates matrix dimensions and initializes elements.
@@ -101,7 +104,10 @@ namespace SushiTrack
              * @brief Checks if the matrix has zero dimensions.
              * @return True if either rows or columns is zero.
              */
-            [[nodiscard]] bool empty() const { return rows_ == 0 || cols_ == 0; }
+            [[nodiscard]] bool empty() const
+            {
+                return rows_ == 0 || cols_ == 0;
+            }
 
         private:
             std::vector<float> data_;

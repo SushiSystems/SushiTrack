@@ -44,7 +44,10 @@ namespace SushiTrack
              * @param raw_dt Input time interval (unused).
              * @return Constant value of 1.0.
              */
-            [[nodiscard]] float to_kf_dt(float /*raw_dt*/) const override { return 1.0f; }
+            [[nodiscard]] float to_kf_dt(float /*raw_dt*/) const override
+            {
+                return 1.0f;
+            }
 
             /**
              * @brief Evaluates expiration using frame count comparisons.
