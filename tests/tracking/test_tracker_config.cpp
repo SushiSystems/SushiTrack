@@ -33,7 +33,7 @@
 
 #include <SushiTrack/tracking/tracker_config.hpp>
 
-#include <support/tolerance.hpp>
+#include "tolerance.hpp"
 
 using namespace SushiTrack;
 

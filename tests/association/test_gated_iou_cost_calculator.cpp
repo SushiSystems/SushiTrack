@@ -42,7 +42,7 @@
 #include <SushiTrack/tracking/tracklet.hpp>
 
 #include <gating_log_fixture.hpp>
-#include <support/tolerance.hpp>
+#include "tolerance.hpp"
 #include <tracklet_builders.hpp>
 
 using namespace SushiTrack;

@@ -34,7 +34,7 @@
 #include <captured_log.hpp>
 #include <mot_detection.hpp>
 #include <support/default_params.hpp>
-#include <support/tolerance.hpp>
+#include "tolerance.hpp"
 #include <sushitrack_adapter.hpp>
 #include <tracker_bridge_log_category.hpp>
 

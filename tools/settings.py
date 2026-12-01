@@ -47,7 +47,7 @@ K_MODULE_WORKSPACE_READ = '\\bhub (?:install|add|link|doctor|status|pin)\\b|SUSH
 K_TRAILER_SINCE = "fe2c0172d36753eeefc4957a81c29e91b342c37c"
 K_DOCS_FOLLOW_SINCE = "fe2c0172d36753eeefc4957a81c29e91b342c37c"
 
-# The time limits of the testing skill, read by tools/testing/test_budget.py.
+# The time limits of the testing skill, read by the budget reader of sushicore.testing.
 K_TEST_TIMES: dict[str, float] = {
     "small_test_s": 0.1,
     "medium_test_s": 5,

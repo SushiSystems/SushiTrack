@@ -22,7 +22,7 @@ size's timeout times the cases it holds. The quarantined cases of a size run apa
 `<program>.<size>_quarantined`.
 
 Each shard writes its cases to `test_results/gtest/<shard>.xml` in the build tree, which
-`python -m sushicore.tools.testing.test_budget --cases <folder>` reads. A suite name belongs to one fixture in a
+the budget reader of the sushicore package reads when `st test` runs. A suite name belongs to one fixture in a
 program: `TEST` and `TEST_P` cannot share a suite name. The name a parameter generator returns
 holds no `-`, which a GoogleTest filter reads as the start of its exclusions.
 
@@ -36,5 +36,5 @@ holds no `-`, which a GoogleTest filter reads as the start of its exclusions.
 | `measurement_builders.hpp` | `make_box`, the measurement the Kalman filter tests feed |
 | `support/default_params.hpp` | `TestSupport::default_params`, the library's default parameters, read from no file |
 | `support/kalman_registry_builders.hpp` | `TestSupport::library_kalman_registry`, a `KalmanFilterRegistry` the test owns that holds the three library filters |
-| `support/tolerance.hpp` | `TestSupport::measure_*_error` and `is_within`, which derive a floating-point tolerance from a rounding bound; a copy of SushiSkills' `tools/testing/support/tolerance.hpp` |
+| `tolerance.hpp` | `TestSupport::measure_*_error` and `is_within`, which derive a floating-point tolerance from a rounding bound; the sushicore package ships it, and `sushi_test_support` puts it on the include path |
 | `tracklet_builders.hpp` | `make_t` and `make_feat_t`, the tracklets the cost calculator tests build |

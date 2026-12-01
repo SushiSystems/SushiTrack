@@ -38,7 +38,7 @@
 #include <SushiTrack/association/giou_cost_calculator.hpp>
 #include <SushiTrack/tracking/tracklet.hpp>
 
-#include <support/tolerance.hpp>
+#include "tolerance.hpp"
 #include <tracklet_builders.hpp>
 
 using namespace SushiTrack;

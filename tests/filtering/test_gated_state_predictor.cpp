@@ -37,7 +37,7 @@
 
 #include <measurement_builders.hpp>
 #include <support/kalman_registry_builders.hpp>
-#include <support/tolerance.hpp>
+#include "tolerance.hpp"
 
 using namespace SushiTrack;
 

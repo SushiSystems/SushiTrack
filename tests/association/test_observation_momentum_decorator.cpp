@@ -41,7 +41,7 @@
 #include <SushiTrack/tracking/tracker.hpp>
 #include <SushiTrack/tracking/tracklet.hpp>
 
-#include <support/tolerance.hpp>
+#include "tolerance.hpp"
 #include <tracklet_builders.hpp>
 
 using namespace SushiTrack;

@@ -35,7 +35,7 @@
 #include <SushiTrack/filtering/nsa_kalman_filter.hpp>
 
 #include <measurement_builders.hpp>
-#include <support/tolerance.hpp>
+#include "tolerance.hpp"
 
 using namespace SushiTrack;
 

@@ -7,6 +7,8 @@
 # Small_, Medium_ or Large_ prefix of each GoogleTest suite gives its label and its timeout per
 # case. The cases of a program run in shards per size, <program>.<size>_shard_<i>of<N>.
 
+include(SushiTestSupport)
+
 set(SUSHITRACK_TEST_SIZES "Small_|small|1" "Medium_|medium|10" "Large_|large|120")
 
 # The cases one CTest test runs, per size. A process pays its start-up once, so a case run alone
@@ -170,6 +172,7 @@ function(sushitrack_add_sized_test_program target)
     target_include_directories(${target} PRIVATE
         ${PROJECT_SOURCE_DIR}/tests
         ${PROJECT_SOURCE_DIR}/third_party)
+    sushi_test_support(${target})
 
     sushitrack_register_sized_tests(${target} "${ARG_QUARANTINED}"
         ENVIRONMENT ${ARG_ENVIRONMENT} SOURCES ${ARG_TEST_SOURCES})
