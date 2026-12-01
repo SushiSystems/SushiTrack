@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 2026-12-02 — build: Asked the installed sushicore package for its cmake folder when the configure did not pass it, so a configure from a preset finds the test support module without the CLI (`cmake/SushiTrackTests.cmake`).
 - 2026-12-02 — docs: Named the files each manual page describes in a `**Describes:**` line under its title (`docs/architecture/`, `docs/getting_started/`, `docs/guides/`, `docs/reference/`).
 - 2026-12-02 — tests: Moved the six helpers from the root of `tests/` to `tests/support/`, or to the one area that uses them (`tests/README.md`).
 - 2026-12-02 — build: Moved the choice to add `applications/` from the root CMakeLists.txt into `sushitrack_add_applications` (`cmake/SushiTrackApplications.cmake`).
