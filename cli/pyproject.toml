@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 name = "sushitrack-cli"
 version = "0.1.0"
 description = "SushiTrack developer CLI (build / test / eval / infer / run)"
-authors = [{ name = "Mustafa Garip", email = "garipm@mef.edu.tr" }]
+authors = [{ name = "Mustafa Garip", email = "mustafagarip@sushisystems.io" }]
 license = { text = "Apache-2.0" }
 requires-python = ">=3.11"
 dependencies = [
