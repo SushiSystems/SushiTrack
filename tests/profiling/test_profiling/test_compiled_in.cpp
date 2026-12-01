@@ -33,7 +33,7 @@
 
 #include <gtest/gtest.h>
 
-#include <profile_session.hpp>
+#include <support/profile_session.hpp>
 
 using namespace SushiTrack;
 

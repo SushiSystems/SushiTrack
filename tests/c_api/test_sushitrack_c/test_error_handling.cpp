@@ -42,7 +42,7 @@
 #include <SushiTrack/c_api/c_api_log_category.hpp>
 #include <SushiTrack/tracking/tracking_log_category.hpp>
 
-#include <c_detection_builders.hpp>
+#include <support/c_detection_builders.hpp>
 
 namespace
 {

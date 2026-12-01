@@ -34,7 +34,7 @@
 
 #include <gtest/gtest.h>
 
-#include <captured_log.hpp>
+#include <support/captured_log.hpp>
 #include <json_settings.hpp>
 #include <tracker_bridge_log_category.hpp>
 

@@ -31,7 +31,7 @@
 
 #include <gtest/gtest.h>
 
-#include <captured_log.hpp>
+#include <support/captured_log.hpp>
 #include <mot_detection.hpp>
 #include <support/default_params.hpp>
 #include "tolerance.hpp"

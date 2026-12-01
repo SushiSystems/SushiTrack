@@ -33,7 +33,7 @@
 #include <gtest/gtest.h>
 
 #include <byte_track_adapter.hpp>
-#include <captured_log.hpp>
+#include <support/captured_log.hpp>
 #include <oc_sort_adapter.hpp>
 #include <support/default_params.hpp>
 #include <sushitrack_adapter.hpp>

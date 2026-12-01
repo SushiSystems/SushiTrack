@@ -33,7 +33,7 @@
 
 #include <SushiTrack/c_api/sushitrack_c.h>
 
-#include <c_detection_builders.hpp>
+#include <support/c_detection_builders.hpp>
 
 using CDetections::find_by_id;
 using CDetections::make_det_with_feat;

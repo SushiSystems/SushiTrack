@@ -37,7 +37,7 @@
 
 #include <SushiProfiler/record/run_record.hpp>
 
-#include <captured_log.hpp>
+#include <support/captured_log.hpp>
 #include <mot_engine_log_category.hpp>
 
 using namespace MOTEngine;

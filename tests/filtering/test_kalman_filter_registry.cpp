@@ -36,7 +36,7 @@
 #include <SushiTrack/filtering/kalman_filter.hpp>
 #include <SushiTrack/filtering/kalman_filter_registry.hpp>
 
-#include <captured_log.hpp>
+#include <support/captured_log.hpp>
 
 using namespace SushiTrack;
 

@@ -36,7 +36,7 @@
 
 #include <gtest/gtest.h>
 
-#include <captured_log.hpp>
+#include <support/captured_log.hpp>
 #include <frame_recorder.hpp>
 #include <mot_engine_log_category.hpp>
 

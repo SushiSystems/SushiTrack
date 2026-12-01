@@ -33,7 +33,7 @@
 #include <SushiTrack/filtering/kalman_types.hpp>
 #include <SushiTrack/filtering/state_predictor.hpp>
 
-#include <measurement_builders.hpp>
+#include <filtering/measurement_builders.hpp>
 
 using namespace SushiTrack;
 

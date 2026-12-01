@@ -38,7 +38,7 @@
 #include <SushiTrack/logging/logger.hpp>
 #include <SushiTrack/tracking/tracking_log_category.hpp>
 
-#include <captured_log.hpp>
+#include <support/captured_log.hpp>
 
 using namespace SushiTrack;
 

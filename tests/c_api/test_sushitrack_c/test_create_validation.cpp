@@ -35,7 +35,7 @@
 #include <SushiTrack/c_api/create_tracker.hpp>
 #include <SushiTrack/c_api/sushitrack_c.h>
 
-#include <captured_log.hpp>
+#include <support/captured_log.hpp>
 #include <support/default_params.hpp>
 #include <support/kalman_registry_builders.hpp>
 

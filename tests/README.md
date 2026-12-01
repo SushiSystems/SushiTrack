@@ -30,11 +30,12 @@ holds no `-`, which a GoogleTest filter reads as the start of its exclusions.
 
 | Helper | What it gives the tests |
 | --- | --- |
-| `captured_log.hpp` | `CapturedLog`, which collects SushiTrack's log records for one test through SushiLog's scoped in-memory sink, `LogCapture`, and puts back the levels it set |
-| `c_detection_builders.hpp` | `CDetections`: C API detections, the frame calls and the lookups of the tracker scenarios |
-| `gating_log_fixture.hpp` | `GatingLogFixture`, which counts the gating log lines of one cost matrix call |
-| `measurement_builders.hpp` | `make_box`, the measurement the Kalman filter tests feed |
+| `support/captured_log.hpp` | `CapturedLog`, which collects SushiTrack's log records for one test through SushiLog's scoped in-memory sink, `LogCapture`, and puts back the levels it set |
+| `support/c_detection_builders.hpp` | `CDetections`: C API detections, the frame calls and the lookups of the tracker scenarios |
+| `association/gating_log_fixture.hpp` | `GatingLogFixture`, which counts the gating log lines of one cost matrix call |
+| `filtering/measurement_builders.hpp` | `make_box`, the measurement the Kalman filter tests feed |
 | `support/default_params.hpp` | `TestSupport::default_params`, the library's default parameters, read from no file |
 | `support/kalman_registry_builders.hpp` | `TestSupport::library_kalman_registry`, a `KalmanFilterRegistry` the test owns that holds the three library filters |
 | `tolerance.hpp` | `TestSupport::measure_*_error` and `is_within`, which derive a floating-point tolerance from a rounding bound; the sushicore package ships it, and `sushi_test_support` puts it on the include path |
-| `tracklet_builders.hpp` | `make_t` and `make_feat_t`, the tracklets the cost calculator tests build |
+| `support/profile_session.hpp` | `ProfiledFrames`, which runs frames of work under a SushiProfiler session and reads the zones and counters back from the record |
+| `support/tracklet_builders.hpp` | `make_t` and `make_feat_t`, the tracklets the cost calculator tests build |

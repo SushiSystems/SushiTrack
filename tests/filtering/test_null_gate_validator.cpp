@@ -34,7 +34,7 @@
 #include <SushiTrack/filtering/kalman_types.hpp>
 #include <SushiTrack/filtering/null_gate_validator.hpp>
 
-#include <measurement_builders.hpp>
+#include <filtering/measurement_builders.hpp>
 
 using namespace SushiTrack;
 

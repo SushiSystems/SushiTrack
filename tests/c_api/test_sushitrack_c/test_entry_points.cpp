@@ -33,9 +33,9 @@
 
 #include <SushiTrack/c_api/sushitrack_c.h>
 
-#include <c_detection_builders.hpp>
+#include <support/c_detection_builders.hpp>
 
-#include <captured_log.hpp>
+#include <support/captured_log.hpp>
 
 /**
  * @brief Fixture covering sushitrack_create_ex validation and success paths.

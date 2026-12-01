@@ -39,7 +39,7 @@
 #include <SushiTrack/filtering/nsa_kalman_filter.hpp>
 #include <SushiTrack/filtering/state_predictor.hpp>
 
-#include <captured_log.hpp>
+#include <support/captured_log.hpp>
 #include <support/kalman_registry_builders.hpp>
 
 using namespace SushiTrack;

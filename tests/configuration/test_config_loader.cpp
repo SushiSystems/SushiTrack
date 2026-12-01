@@ -44,8 +44,8 @@
 #include <SushiTrack/configuration/config_host.hpp>
 #include <SushiTrack/configuration/config_loader.hpp>
 
-#include <c_detection_builders.hpp>
-#include <captured_log.hpp>
+#include <support/c_detection_builders.hpp>
+#include <support/captured_log.hpp>
 
 namespace
 {

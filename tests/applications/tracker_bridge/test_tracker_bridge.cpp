@@ -31,7 +31,7 @@
 
 #include <gtest/gtest.h>
 
-#include <captured_log.hpp>
+#include <support/captured_log.hpp>
 #include <oc_sort_adapter.hpp>
 #include <throwing_tracker_adapter.hpp>
 #include <tracker_adapter.hpp>

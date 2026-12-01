@@ -34,7 +34,7 @@
 #include <SushiTrack/filtering/kalman_filter.hpp>
 #include <SushiTrack/filtering/kalman_types.hpp>
 
-#include <measurement_builders.hpp>
+#include <filtering/measurement_builders.hpp>
 #include "tolerance.hpp"
 
 using namespace SushiTrack;

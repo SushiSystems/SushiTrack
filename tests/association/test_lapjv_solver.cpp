@@ -36,7 +36,7 @@
 #include <SushiTrack/association/cost_matrix.hpp>
 #include <SushiTrack/association/lapjv_solver.hpp>
 
-#include <captured_log.hpp>
+#include <support/captured_log.hpp>
 
 using namespace SushiTrack;
 

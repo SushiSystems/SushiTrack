@@ -44,8 +44,8 @@
 #include <SushiTrack/c_api/sushitrack_c.h>
 #include <SushiTrack/profiling/memory_profile_sink.hpp>
 
-#include <c_detection_builders.hpp>
-#include <profile_session.hpp>
+#include <support/c_detection_builders.hpp>
+#include <support/profile_session.hpp>
 
 using namespace SushiTrack;
 namespace Keys = SushiTrack::ProfilerKeys;

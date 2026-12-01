@@ -41,7 +41,7 @@
 #include <SushiTrack/profiling/profiling.hpp>
 
 #include <byte_track_adapter.hpp>
-#include <captured_log.hpp>
+#include <support/captured_log.hpp>
 #include <mot_engine_log_category.hpp>
 #include <mot_runner.hpp>
 #include <oc_sort_adapter.hpp>
