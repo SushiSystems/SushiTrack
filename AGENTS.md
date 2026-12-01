@@ -1,5 +1,8 @@
 # Agent Directives
 
+Standard: sushiskills
+Company layer: sushisystems
+
 These directives apply to every automated agent operating in this repository.
 
 ## 1. Maintainability first, performance second
