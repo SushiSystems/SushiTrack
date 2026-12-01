@@ -296,7 +296,7 @@ per-pair events (the matches, the `solve` calls) stay counters and TRACE.
 
 ## 3. SushiLog gaps
 
-Read from `D:/Projects/sushilog` at `v0.2.3`: `docs/guides/LOGGING_GUIDE.md`,
+Read from the SushiLog repository at `v0.2.3`: `docs/guides/LOGGING_GUIDE.md`,
 `modules/foundation/log/include/SushiLog/log/log_record.hpp`, `log_c_sink.h`, `log_calls.hpp`,
 `log_front.hpp`.
 
@@ -310,7 +310,7 @@ Read from `D:/Projects/sushilog` at `v0.2.3`: `docs/guides/LOGGING_GUIDE.md`,
 
 ## 4. SushiProfiler gaps
 
-Read from `D:/Projects/sushiprofiler` at `633cacd`: `README.md`, `docs/design/PROFILER/*.md`,
+Read from the SushiProfiler repository at `633cacd`: `README.md`, `docs/design/PROFILER/*.md`,
 the module READMEs named in the task, `docs/reference/RECORD_FORMAT.md`,
 `docs/reference/CONFIG_FORMAT.md`, `cmake/SushiProfilerLibrary.cmake`.
 

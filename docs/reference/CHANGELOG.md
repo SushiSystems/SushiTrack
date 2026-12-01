@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 2026-12-02 — notice: Corrected the SushiLog and sushicore rows, added SushiProfiler, and ran the licence block writer from the sushicore package (`NOTICE.md`).
 - 2026-12-02 — tests: Took the tolerance helper from the sushicore package through `sushi_test_support` and removed the two copies (`cmake/SushiTrackTests.cmake`, `tests/README.md`).
 - 2026-12-02 — tests: Set the size timeouts of the CTest shards and the CLI's pytest run to 1, 10 and 120 seconds (B-36, `cmake/SushiTrackTests.cmake`, `cli/tests/conftest.py`).
 - 2026-12-02 — backlog: Moved the RW and KI entries to one table of B-<n> IDs and recorded each old ID (`docs/backlog/ID_MAP.md`).
