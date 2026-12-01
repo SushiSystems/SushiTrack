@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 2026-12-02 — deps: Moved the SushiLog pin to v0.5.2, the release the other modules pin (`cli/sushistack.deps.toml`, `NOTICE.md`).
 - 2026-12-02 — agents: Named the check command and kept only this repository's facts in the agent instructions; the doctrine they restated stays in the skills (`AGENTS.md`).
 - 2026-12-02 — notice: Corrected the SushiLog and sushicore rows, added SushiProfiler, and ran the licence block writer from the sushicore package (`NOTICE.md`).
 - 2026-12-02 — tests: Took the tolerance helper from the sushicore package through `sushi_test_support` and removed the two copies (`cmake/SushiTrackTests.cmake`, `tests/README.md`).
