@@ -41,7 +41,7 @@ K_MODULE_DEPENDENCY_FILE = 'cli/sushistack.deps.toml'
 K_MODULE_HEADINGS = ('## Standalone', '## With SushiHub')
 K_MODULE_WORKSPACE_READ = '\\bhub (?:install|add|link|doctor|status|pin)\\b|SUSHISTACK_HOME|\\.sushistack\\b|workspace\\.toml'
 
-K_DOCS_FOLLOW_SINCE = "fe2c0172d36753eeefc4957a81c29e91b342c37c"
+K_DOCS_FOLLOW_SINCE = "8c63a245e8231beaa37b65c62c748a924edc948c"
 
 # The time limits of the testing skill, read by the budget reader of sushicore.testing.
 K_TEST_TIMES: dict[str, float] = {
