@@ -20,6 +20,10 @@ concurrency:
   group: ci-${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
+env:
+  # Every pip install of every job reads the sushicore version this file pins.
+  PIP_CONSTRAINT: ${{ github.workspace }}/.github/constraints.txt
+
 jobs:
   checks:
     name: Checkers and CLI tests (${{ matrix.os }})

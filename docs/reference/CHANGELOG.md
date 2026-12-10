@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 2026-12-11 — ci: Pinned the sushicore every CI job installs to 0.24.0 (`.github/constraints.txt`).
 - 2026-12-10 — tooling: Required sushicore 0.24.0, which removes the pre-commit hook (`cli/pyproject.toml`, `tools/settings.py`).
 - 2026-12-10 — tools: Removed the pre-commit hook; the checkers run through `python -m sushicore.tools check .` and CI, and the commit-msg hook stays (`tools/hooks/`).
 - 2026-12-10 — docs: Rewrote the letter-coded phases of `SUSHITRACK_PROFILING` and of SushiProfiler in the adoption work folder to integers, and B-27's blocker to `PROFILER` phase 11 (`docs/agent/2026_10_26_PROFILER_AND_LOG_ADOPTION/`).
