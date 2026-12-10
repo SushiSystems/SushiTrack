@@ -23,7 +23,7 @@ K_FOLDER_CEILING = 60
 K_CLOSED_GRACE_DAYS = 0
 K_ARCHIVE_UNTRACKED = True
 K_TOOLING_PACKAGE = 'sushicore'
-K_TOOLING_MINIMUM_VERSION = '0.21.1'
+K_TOOLING_MINIMUM_VERSION = '0.23.0'
 K_TOOLING_SIBLING_SOURCE = 'sushicore/source'
 K_LICENSE_PROJECT = 'SushiTrack'
 K_LICENSE_HOLDER ='Mustafa Garip & Sushi Systems'
@@ -41,7 +41,6 @@ K_MODULE_DEPENDENCY_FILE = 'cli/sushistack.deps.toml'
 K_MODULE_HEADINGS = ('## Standalone', '## With SushiHub')
 K_MODULE_WORKSPACE_READ = '\\bhub (?:install|add|link|doctor|status|pin)\\b|SUSHISTACK_HOME|\\.sushistack\\b|workspace\\.toml'
 
-K_TRAILER_SINCE = "fe2c0172d36753eeefc4957a81c29e91b342c37c"
 K_DOCS_FOLLOW_SINCE = "fe2c0172d36753eeefc4957a81c29e91b342c37c"
 
 # The time limits of the testing skill, read by the budget reader of sushicore.testing.

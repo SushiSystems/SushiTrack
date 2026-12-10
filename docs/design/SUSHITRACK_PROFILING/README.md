@@ -1,6 +1,6 @@
 # SushiTrack profiling
 
-**Status:** Open — P1 to P7 written and awaiting the first build, P8 waits on SushiProfiler P9, P9 and P10 wait on a measurement
+**Status:** Open — phases 1 to 7 building, awaiting the first build; phase 8 waits on PROFILER phase 11; phases 9 and 10 planned
 **About:** SushiTrack records its frame, stages, counters and track events through SushiProfiler, and the benchmark reads its latency from the record.
 **Modules:** none
 
@@ -10,15 +10,15 @@ The timings of SushiTrack live in three places that nothing joins: a `steady_clo
 adapter's update in `mot_engine`, the Python pipeline's `time.time()`, and benchmark tables typed
 by hand with no date, commit or machine. None of them says which stage of a frame costs what, and
 the tables cannot be compared with a later run. SushiProfiler gives a library zones, counters and
-period timelines, and a record that two runs can be compared by. This topic is SushiProfiler's phase P8,
-the adoption by SushiTrack.
+period timelines, and a record that two runs can be compared by. This topic is PROFILER phase 10 of
+SushiProfiler, the adoption by SushiTrack.
 
-## Decision
+## Solution
 
 SushiProfiler is optional: a CMake option, on by default, and `[sushisystems.sushiprofiler]` sits
 in `cli/sushistack.deps.toml` either way. It is linked as the shared library, so one process holds
 one collector and a session in `mot_engine` sees the zones inside `sushitrack.dll`. The public C
-ABI gains no profiling call, so the Python path waits for SushiProfiler P9.
+ABI gains no profiling call, so the Python path waits for SushiProfiler's PROFILER phase 11.
 
 The host marks the frame period and the library records zones and counters only: `mot_engine`
 marks `sushitrack.frame` around each `adapter.update`. One record is written per tracker and
@@ -27,6 +27,10 @@ compiled into release builds and level 2 into debug builds; the budget is under 
 closed. The `[ PERF ]` line stays for one release beside the record, and `st eval` reads the record
 file itself, with no dependency on `sp`. The benchmark tables stay by hand, each with a link to its
 record, until SushiProfiler writes tables.
+
+## Literature review
+
+None.
 
 ## Design
 
@@ -53,28 +57,28 @@ detection has no identity across frames.
 
 | Id | Phase | State |
 | --- | --- | --- |
-| P1 | The profiling front and its keys: `profiling.hpp`, `profiler_keys.hpp` | building |
-| P2 | Level 1 stage zones in `Tracker::update` and the output | building |
-| P3 | Counters and instants of the frame | building |
-| P4 | Level 2 zones: `solve` and `cost_matrix` | building |
-| P5 | The environment contributor and `register_profiler_parts` | building |
-| P6 | `mot_engine` marks `sushitrack.frame` and writes a record per tracker and sequence | building |
-| P7 | `st eval` reads the latency from the record | building |
-| P8 | The Python pipeline and binding record through SushiProfiler | planned |
-| P9 | Overhead and drops measured on MOT17 and DanceTrack against the budget | planned |
-| P10 | The benchmark tables carry the date, commit and machine of their record | planned |
+| 1 | The profiling front and its keys: `profiling.hpp`, `profiler_keys.hpp` | building |
+| 2 | Level 1 stage zones in `Tracker::update` and the output | building |
+| 3 | Counters and instants of the frame | building |
+| 4 | Level 2 zones: `solve` and `cost_matrix` | building |
+| 5 | The environment contributor and `register_profiler_parts` | building |
+| 6 | `mot_engine` marks `sushitrack.frame` and writes a record per tracker and sequence | building |
+| 7 | `st eval` reads the latency from the record | building |
+| 8 | The Python pipeline and binding record through SushiProfiler | planned |
+| 9 | Overhead and drops measured on MOT17 and DanceTrack against the budget | planned |
+| 10 | The benchmark tables carry the date, commit and machine of their record | planned |
 
 ### Work
 
 <!-- work:begin -->
-- [2026_10_26_PROFILER_AND_LOG_ADOPTION](../../agent/2026_10_26_PROFILER_AND_LOG_ADOPTION/SPEC.md): P1, P2, P3, P4, P5, P6, P7
+- [2026_10_26_PROFILER_AND_LOG_ADOPTION](../../agent/2026_10_26_PROFILER_AND_LOG_ADOPTION/SPEC.md): 1, 2, 3, 4, 5, 6, 7
 <!-- work:end -->
 
 ## Open questions
 
 - Whether a second `Session::start` after `stop` in one process works. SushiProfiler states it
   nowhere (its RW-20); `mot_engine` and the tests need it, and the first build's tests confirm it.
-- Whether recording costs more than 1 % of a DanceTrack frame. P9 measures it; the estimate is
+- Whether recording costs more than 1 % of a DanceTrack frame. Phase 9 measures it; the estimate is
   about 3 % while recording and 0.3 % with the gate closed.
 - Whether a ring of 262,144 events a thread keeps a benchmark loop from dropping events before the
   consumer's wait adapts. `FrameRecorder` reports the drops and a test asserts none on a short run.

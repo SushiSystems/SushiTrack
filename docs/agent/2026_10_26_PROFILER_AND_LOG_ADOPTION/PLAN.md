@@ -300,7 +300,7 @@ a test per behaviour of its public surface, the suite name opens with `Small_`, 
 
 ### C11 Python profiling
 
-- **Waits on:** decisions 4 and 11; SushiProfiler P9 if decision 11 picks (a).
+- **Waits on:** decisions 4 and 11; PROFILER phase 11 if decision 11 picks (a).
 - **Files:** depends on the option: `include/SushiTrack/c_api/sushitrack_c.h`,
   `source/c_api/sushitrack_c.cpp`, `bindings/python/sushitrack.py`,
   `applications/inference/pipeline.py`, with tests in the home decision 18 names.

@@ -2,7 +2,7 @@
 
 **Status:** Open — analysis written 2026-10-26; section 9 holds the decisions; implementation runs with every build at the end.
 
-**Implements:** SUSHITRACK_PROFILING#P1, SUSHITRACK_PROFILING#P2, SUSHITRACK_PROFILING#P3, SUSHITRACK_PROFILING#P4, SUSHITRACK_PROFILING#P5, SUSHITRACK_PROFILING#P6, SUSHITRACK_PROFILING#P7
+**Implements:** SUSHITRACK_PROFILING 1, SUSHITRACK_PROFILING 2, SUSHITRACK_PROFILING 3, SUSHITRACK_PROFILING 4, SUSHITRACK_PROFILING 5, SUSHITRACK_PROFILING 6, SUSHITRACK_PROFILING 7
 
 SushiTrack is read at commit `main`; SushiProfiler at `633cacd` (v0.1.0 not tagged yet);
 SushiLog at tag `v0.2.3`, the version `cli/sushistack.deps.toml:17` pins. A line marked
@@ -146,9 +146,9 @@ thread serving several tracker instances becomes a lane.
 RW-10, RW-11 and RW-12 (`docs/backlog/README.md`) are all "unmeasured" and each needs a
 per-frame cost to compare; a record with `sp record compare` gives them that.
 
-### 1.7 The Python side and P9
+### 1.7 The Python side and PROFILER phase 11
 
-SushiProfiler writes no Python and has no C ABI before P9 (`PROFILER/README.md`, phase table).
+SushiProfiler writes no Python and has no C ABI before phase 11 (`PROFILER/README.md`, phase table).
 Where that matters:
 
 1. **Decode, detect, ReID and draw zones** are Python code (`pipeline.py:378-447`). With no
@@ -160,7 +160,7 @@ Where that matters:
    (`bindings/python/sushitrack.py:367`). A session started in the host exe cannot see them (gap
    S1); a Python process has no exe-side profiler at all.
 3. **A C export of session control** would let Python start and stop a session inside the DLL
-   without P9. It is a new public C surface (decision 4), and a Python stage zone would pass
+   without PROFILER phase 11. It is a new public C surface (decision 4), and a Python stage zone would pass
    `perf_counter_ns` values to an external-zone call. Whether `perf_counter_ns` and
    `std::chrono::steady_clock` share a base on Windows and Linux is unverified.
 4. **`tracker_bridge.py`** takes the same route (`applications/inference/tracker_bridge.py:47-50`
@@ -170,7 +170,7 @@ Where that matters:
    the statistics (median, bootstrap interval) are C++ (`modules/record/statistics`); a Python
    reader would recompute them or parse `sp record show` text (gap S8).
 
-Before P9, the Python path can do only these: nothing, a hand-written Python record, or
+Before PROFILER phase 11, the Python path can do only these: nothing, a hand-written Python record, or
 tracker-only records through a SushiTrack C export. Decision 11.
 
 ### 1.8 Overhead
@@ -318,7 +318,7 @@ the module READMEs named in the task, `docs/reference/RECORD_FORMAT.md`,
 | --- | --- | --- | --- |
 | S1 | **One collector per image.** `Collector` is the one process-wide object and the library builds static (`modules/capture/collector/README.md`, `cmake/SushiProfilerLibrary.cmake`, design open question 3). `sushitrack` is a shared library with hidden symbols (`source/CMakeLists.txt:12`, `cmake/SushiTrackBuildPolicy.cmake:24-25`). Zones inside `sushitrack.dll` write to the DLL's collector; a `Session` in `mot_engine.exe` opens the exe's. They do not meet. Options are in decision 3 | `CAPTURE_AND_SESSION.md` "The hot path" | every zone in 1.3; `mot_runner.cpp`; `sushitrack.py:367` |
 | S2 | **A scoped period.** `mark()` opens the next period; the last needs one more mark. A call-shaped period needs a RAII form or an `end` | `modules/capture/periods/README.md` | `mot_runner.cpp:65-78`, `Tracker::update` |
-| S3 | **No C ABI, no Python record writer, no Python zone call** (P9), and no run-time site registration for a caller whose names are not literals | `PROFILER/README.md` phases; `zones/README.md` | `pipeline.py`, `sushitrack.py`, `tracker_bridge.py` |
+| S3 | **No C ABI, no Python record writer, no Python zone call** (PROFILER phase 11), and no run-time site registration for a caller whose names are not literals | `PROFILER/README.md` phases; `zones/README.md` | `pipeline.py`, `sushitrack.py`, `tracker_bridge.py` |
 | S4 | **No date, commit or hostname fact.** `host_facts()` gives `os`, `cpu` and `hardware_threads`; a contributor may add the rest (`modules/session/environment/README.md`). The commit is the library's own to supply, the date is not any one library's | `RW-19`, `BENCHMARKS.md:7-8` | `EnvironmentContributor` of SushiTrack |
 | S5 | **No table writer that a program can read.** The record writers are `terminal` and `record` (`modules/record/record_writers/README.md`); `sp record show` prints text. `report_generator.py` needs the medians and intervals, and either parses text or recomputes C++ statistics in Python | `report_generator.py:103-135`, `:289-319` | decision 10 |
 | S6 | **"Record every period".** `window.active` runs 1 to 2^32 - 1 (`CONFIG_FORMAT.md`); a sequence of unknown length takes the maximum | `CONFIG_FORMAT.md` | `mot_engine` config |
@@ -332,7 +332,7 @@ the module READMEs named in the task, `docs/reference/RECORD_FORMAT.md`,
 Each is a question. The options are not ranked.
 
 1. **Where does the intent live?** (a) A new design topic `SUSHITRACK_PROFILING` with a phase
-   table that carries P8; (b) a phase added to `SUSHITRACK_MIGRATION`; (c) backlog entries in
+   table that carries phase 8; (b) a phase added to `SUSHITRACK_MIGRATION`; (c) backlog entries in
    `REMAINING_WORK.md` only. Also: before or after the `v0.1.0` release (RW-22), which RW-17 and
    RW-23 already block.
 2. **Is SushiProfiler required or optional?** (a) Optional: a CMake option, on by default; off,
@@ -347,7 +347,7 @@ Each is a question. The options are not ranked.
    nothing and only the host's own zones exist.
 4. **Do we add profiling calls to the public C ABI** (`sushitrack_c.h`)? (a) Start, mark, zone and
    stop calls; (b) a single `sushitrack_profile_set_config` that takes a JSON string; (c) none,
-   and the Python path waits for SushiProfiler P9. Either of (a) and (b) is an `api-stability`
+   and the Python path waits for PROFILER phase 11. Either of (a) and (b) is an `api-stability`
    change.
 5. **Who marks the frame period?** (a) `mot_runner.cpp` and `pipeline.py`, the host; the library
    records zones and counters only; (b) `Tracker::update`; (c) both, on two timelines.
@@ -372,7 +372,7 @@ Each is a question. The options are not ranked.
     results into `docs/reference/BENCHMARKS*.md`; (b) SushiProfiler gains a JSON or CSV table
     writer (S5) and the join stays in `report_generator.py`; (c) the tables stay by hand with a
     record link beside each (RW-19's weaker reading).
-11. **The Python pipeline.** (a) No records until P9; (b) a hand-written Python record by the
+11. **The Python pipeline.** (a) No records until PROFILER phase 11; (b) a hand-written Python record by the
     published format; (c) tracker-only records through a C export (decision 4) with external zones
     for the Python stages; (d) RW-23 moves inference to SushiAI and OpenCV and the question
     disappears. Which of these, and does `st infer` mark a SushiTrack timeline or SushiAI's
@@ -440,17 +440,17 @@ engineering choice that holds as the stack grows, all code written first and eve
 
 | # | Decision |
 | --- | --- |
-| 1 | (a) A design topic `SUSHITRACK_PROFILING` carrying P8; it does not wait for the v0.1.0 release |
+| 1 | (a) A design topic `SUSHITRACK_PROFILING` carrying phase 8; it does not wait for the v0.1.0 release |
 | 2 | (a) Optional, a CMake option on by default; the pin sits in `cli/sushistack.deps.toml` either way |
 | 3 | (c) SushiProfiler v0.2.0 is a shared library; SushiTrack links it |
-| 4 | (c) No profiling call in the C ABI; the Python path waits for SushiProfiler P9 |
+| 4 | (c) No profiling call in the C ABI; the Python path waits for PROFILER phase 11 |
 | 5 | (a) The host marks the frame period (`mot_runner.cpp`); the library records zones and counters only |
 | 6 | `SUSHITRACK_ZONE` beside `SUSHITRACK_LOG_*`; option `SUSHITRACK_PROFILE_LEVEL`; timeline `sushitrack.frame`; one group per area (`Associate`, `Filter`, `Detect`, `Track`); keys listed in `docs/reference/PROFILER_KEYS.md` |
 | 7 | (a) `include/SushiTrack/profiling/profiling.hpp` beside `logging/logger.hpp`; the contributor lives in the library |
 | 8 | (a) One record per tracker and sequence, a session each, under `build/profiles/`, ignored by git; the nightly check waits for RW-24 |
 | 9 | (b) `[ PERF ]` stays for one release beside the record; `st eval` reads the record file itself, with no tool dependency on `sp` |
 | 10 | (c) The tables stay by hand, each with a link to its record, until SushiProfiler RW-18 writes tables |
-| 11 | (a) No Python records until P9 |
+| 11 | (a) No Python records until PROFILER phase 11 |
 | 12 | (b) The reader refuses a wrong-typed value, an unknown key, a missing explicit file and an unregistered `kalman_type` with `INVALID_ARGUMENT`; the test pinning the old success changes |
 | 13 | One category per area: `tracking`, `association`, `filtering`, `configuration`, `c_api` |
 | 14 | (a) Applications log through the project macros; `tracker_process_c` returns a status; an empty frame still runs the tracker's update, so tracks age |

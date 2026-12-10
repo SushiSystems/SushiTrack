@@ -1,6 +1,6 @@
 # SushiTrack Migration and Rebranding
 
-**Status:** Open — P1 has two items left, P2 to P4 are built
+**Status:** Open — phase 1 building with two items left, phases 2 to 4 built
 **About:** The repository came from a project that carried another name, another licence and a layout of its own.
 **Modules:** none
 
@@ -10,7 +10,7 @@ The repository came from a project that carried another name, another licence an
 own. It has to read as a Sushi Systems repository: one identity, the Apache License 2.0,
 and the standards of `sushiskills`.
 
-## Decision
+## Solution
 
 The project is SushiTrack, a core tracking library within Sushi Systems. All intellectual
 property rights have been transferred. The code is open source under the Apache License 2.0. The owner chose a clean break: no legacy shims keep an old name
@@ -29,6 +29,10 @@ alive.
 | CLI commands | `sushitrack` and `st` |
 | C++ standard | C++17 (`cpp-code-style`) |
 | Language | English for code, comments, documentation and commits (`sushiskills`) |
+
+## Literature review
+
+None.
 
 ## Design
 
@@ -103,10 +107,10 @@ All C API declarations use the full prefix `sushitrack_`:
 
 | Id | Phase | State |
 | --- | --- | --- |
-| P1 | Licensing and repository structure: root licence files, `source/`, `third_party/`, `tools/`, the `docs/` tree, stray test discovery files | building |
-| P2 | Header tree, C++ core and C API: `include/SushiTrack/`, snake_case files, licence blocks, `sushitrack_` prefixes | built |
-| P3 | Developer CLI and Python bindings: `sushitrack_cli`, the `st` and `sushitrack` entry points, `sushitrack` module | built |
-| P4 | Test suite and full verification: tests on `<SushiTrack/*.hpp>`, `st build`, `st test`, the checkers | built |
+| 1 | Licensing and repository structure: root licence files, `source/`, `third_party/`, `tools/`, the `docs/` tree, stray test discovery files | building |
+| 2 | Header tree, C++ core and C API: `include/SushiTrack/`, snake_case files, licence blocks, `sushitrack_` prefixes | built |
+| 3 | Developer CLI and Python bindings: `sushitrack_cli`, the `st` and `sushitrack` entry points, `sushitrack` module | built |
+| 4 | Test suite and full verification: tests on `<SushiTrack/*.hpp>`, `st build`, `st test`, the checkers | built |
 
 ### Work
 
@@ -116,7 +120,7 @@ No open work.
 
 ## Open questions
 
-P1 leaves two items, each also in [the backlog](../../backlog/README.md):
+Phase 1 leaves two items, each also in [the backlog](../../backlog/README.md):
 
 - `.clang-format` and `.editorconfig` do not exist at the root.
 - The test discovery files are still written to the root: `gtest_discover_tests` runs with
