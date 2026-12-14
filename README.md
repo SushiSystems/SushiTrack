@@ -53,6 +53,21 @@ tests both, and runs the small tests under ASan and UBSan. The benchmark sequenc
 names their sources. The version numbers of the library, the binding and the CLI disagree.
 `st backlog list` prints the open work and defects.
 
+## Benchmarks
+
+Overall TrackEval results on the MOT17 and MOT20 train sets and DanceTrack, linear Kalman run,
+against the bundled ByteTrack and OC-SORT at matched parameters; latency is the mean single-threaded
+`update()` time per frame. The date, the commit and the machine of the run were not recorded.
+
+| Tracker | HOTA | IDF1 | IDSW | Latency (µs/frame) |
+| --- | --- | --- | --- | --- |
+| SushiTrack | 45.7 % | 50.2 % | 9321 | 57 |
+| ByteTrack | 40.8 % | 46.8 % | 12316 | 103 |
+| OC-SORT | 44.3 % | 49.4 % | 8757 | 223 |
+
+OC-SORT leads on DanceTrack, 45.6 % HOTA against 44.9 %, and switches identity less often overall.
+[Benchmarks](docs/reference/BENCHMARKS.md) holds each data set and the IMM run.
+
 ## Documentation
 
 [docs/README.md](docs/README.md) is the index of the manual: installing, building, the
