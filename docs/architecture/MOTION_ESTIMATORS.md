@@ -20,9 +20,9 @@ using the ByteTrack-calibrated compile-time constants
 linearly with `dt` (variance proportional to `dt^2`). `initiate` seeds the
 position/size block from the measurement and zeroes velocity, with the initial
 covariance widened by the init multipliers. `project` maps the state to
-measurement space and adds measurement noise; the projected LLT decomposition is
-cached (mutex-protected) and reused for gating within a frame. `predict` and
-`update` invalidate the cache. `mahalanobis_distance` computes the squared
+measurement space and adds measurement noise. A gate query factors the projected
+covariance of the state it is given, once for a batch of measurements without
+scores. `mahalanobis_distance` computes the squared
 distance in 4-D measurement space; `is_in_gate`/`get_gate_flags`/`get_gate_sq_distances`
 apply the chi-squared threshold.
 

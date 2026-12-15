@@ -518,7 +518,7 @@ commit, profile level and run date to a record's environment. The design and its
 ## Thread safety
 
 `Tracklet` state accessors (`get_mean`, `get_covariance`, `get_measurement`) are
-mutex-protected. The `KalmanFilter` projected-LLT cache is mutex-protected. A single tracker instance is not designed for concurrent
+mutex-protected. A single tracker instance is not designed for concurrent
 `update` calls; construct one instance per stream.
 
 ---

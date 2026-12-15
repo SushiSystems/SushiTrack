@@ -52,14 +52,44 @@ namespace SushiTrack
     using StateHMean = Eigen::Matrix<float, 1, 4, Eigen::RowMajor>;
     using StateHCov = Eigen::Matrix<float, 4, 4, Eigen::RowMajor>;
 
+    namespace
+    {
+        using InnovationFactor = Eigen::LLT<StateHCov>;
+
+        /**
+         * @brief Factors an innovation covariance, loading its diagonal first when it is not
+         *        positive definite.
+         * @param site Name of the caller in the record of a regularization.
+         */
+        InnovationFactor factor_innovation(StateHCov innovation_cov, const char* site)
+        {
+            InnovationFactor factor(innovation_cov);
+            if (factor.info() != Eigen::Success)
+            {
+                Detail::report_regularized_covariance(Detail::ConditionedFilter::Kalman, site);
+                innovation_cov.diagonal().array() += 1e-6f;
+                factor.compute(innovation_cov);
+            }
+            return factor;
+        }
+
+        /** @brief Returns the squared Mahalanobis distance of @p measurement under @p factor. */
+        float squared_distance(const InnovationFactor& factor, const StateHMean& projected_mean,
+                               const DetectBox& measurement)
+        {
+            Eigen::Matrix<float, 4, 1> whitened = (measurement - projected_mean).transpose();
+            factor.matrixL().solveInPlace(whitened);
+            return whitened.squaredNorm();
+        }
+    } // namespace
+
     /**
      * @brief Initializes the Kalman filter with the configured coordinate system.
      * @param enable_xyah Flag for using [center_x, center_y, aspect_ratio, height] format.
      */
     KalmanFilter::KalmanFilter(bool enable_xyah) : enable_xyah_(enable_xyah)
     {
-        motion_mat_.setIdentity();
-        update_mat_.setIdentity();
+
     }
 
     /**
@@ -115,12 +145,6 @@ namespace SushiTrack
      */
     void KalmanFilter::predict(StateMean& mean, StateCov& covariance, float dt)
     {
-        Eigen::Matrix<float, 8, 8> local_motion_mat = motion_mat_;
-        for (size_t i = 0; i < 4; ++i)
-        {
-            local_motion_mat(i, 4 + i) = dt;
-        }
-
         StateMean std_vec;
         if (enable_xyah_)
         {
@@ -148,19 +172,15 @@ namespace SushiTrack
             std_vec(7) = dynamic_vel_mult_ * K_STD_WEIGHT_VELOCITY * height * dt;
         }
 
-        StateMean tmp = std_vec.array().square();
-        StateCov motion_cov = tmp.asDiagonal();
-
         dynamic_pos_mult_ = 1.0f;
         dynamic_size_mult_ = 1.0f;
         dynamic_vel_mult_ = 1.0f;
 
-        mean = (local_motion_mat * mean.transpose()).transpose();
-        covariance.noalias() =
-            (local_motion_mat * covariance * local_motion_mat.transpose()).eval();
-        covariance += motion_cov;
-
-        invalidate_llt_cache();
+        // F is [I, dt I; 0, I], so F P F' is one block row addition and one block column addition.
+        mean.head<4>() += dt * mean.tail<4>();
+        covariance.topRows<4>() += dt * covariance.bottomRows<4>();
+        covariance.leftCols<4>() += dt * covariance.rightCols<4>();
+        covariance.diagonal() += std_vec.array().square().matrix().transpose();
     }
 
     /**
@@ -176,65 +196,16 @@ namespace SushiTrack
         StateHMean projected_mean;
         StateHCov projected_cov;
         project(projected_mean, projected_cov, mean, covariance, score);
+        const InnovationFactor factor = factor_innovation(projected_cov, "update");
 
-        Eigen::Matrix<float, 4, 8> cross_cov = (covariance * update_mat_.transpose()).transpose();
+        // With S = L L' and W = L^-1 H P, the gain terms are K S K' = W'W and K y = W' (L^-1 y).
+        Eigen::Matrix<float, 4, 8> gain_root = covariance.leftCols<4>().transpose();
+        factor.matrixL().solveInPlace(gain_root);
+        Eigen::Matrix<float, 4, 1> whitened = (measurement - projected_mean).transpose();
+        factor.matrixL().solveInPlace(whitened);
 
-        auto llt = projected_cov.llt();
-        if (llt.info() != Eigen::Success)
-        {
-            Detail::report_regularized_covariance(Detail::ConditionedFilter::Kalman, "update");
-            projected_cov.diagonal().array() += 1e-6f;
-            llt = projected_cov.llt();
-        }
-
-        Eigen::Matrix<float, 8, 4> kalman_gain = llt.solve(cross_cov).transpose();
-        Eigen::Matrix<float, 1, 4> innovation = measurement - projected_mean;
-
-        mean = (mean.array() + (innovation * kalman_gain.transpose()).array()).matrix();
-        covariance.noalias() -= kalman_gain * projected_cov * kalman_gain.transpose();
-
-        invalidate_llt_cache();
-    }
-
-    /**
-     * @brief Retrieves the cached LLT decomposition for a projected covariance.
-     * @param mean Current state mean.
-     * @param covariance Current state covariance.
-     * @param out_projected_mean Output projected mean vector.
-     * @return Reference to the cached LLT solver instance.
-     */
-    const Eigen::LLT<StateHCov>& KalmanFilter::get_cached_llt(const StateMean& mean,
-                                                              const StateCov& covariance,
-                                                              StateHMean& out_projected_mean) const
-    {
-        std::lock_guard<std::mutex> lock(llt_cache_mutex_);
-
-        // Validate cache by address; mutations call invalidate_llt_cache() to clear validity.
-        if (llt_cache_valid_ && &mean == cached_mean_ptr_ && &covariance == cached_cov_ptr_)
-        {
-            out_projected_mean = cached_projected_mean_;
-            return cached_llt_;
-        }
-
-        StateHCov projected_cov;
-        project(out_projected_mean, projected_cov, mean, covariance);
-
-        cached_llt_ = projected_cov.llt();
-
-        if (cached_llt_.info() != Eigen::Success)
-        {
-            Detail::report_regularized_covariance(Detail::ConditionedFilter::Kalman,
-                                                  "projection");
-            projected_cov.diagonal().array() += 1e-6f;
-            cached_llt_ = projected_cov.llt();
-        }
-
-        cached_mean_ptr_ = &mean;
-        cached_cov_ptr_ = &covariance;
-        cached_projected_mean_ = out_projected_mean;
-        llt_cache_valid_ = true;
-
-        return cached_llt_;
+        mean.noalias() += whitened.transpose() * gain_root;
+        covariance.noalias() -= gain_root.transpose() * gain_root;
     }
 
     /**
@@ -245,31 +216,15 @@ namespace SushiTrack
     float KalmanFilter::mahalanobis_distance(const StateMean& mean, const StateCov& covariance,
                                              const DetectBox& measurement, float score) const
     {
-        if (score > 0.0f)
-        {
-            StateHMean projected_mean;
-            StateHCov projected_cov;
-            project(projected_mean, projected_cov, mean, covariance, score);
-
-            auto llt = projected_cov.llt();
-            if (llt.info() != Eigen::Success)
-            {
-                Detail::report_regularized_covariance(Detail::ConditionedFilter::Kalman,
-                                                      "score-aware gate");
-                projected_cov.diagonal().array() += 1e-6f;
-                llt = projected_cov.llt();
-            }
-            Eigen::Matrix<float, 1, 4> diff = measurement - projected_mean;
-            Eigen::Matrix<float, 1, 4> z = llt.solve(diff.transpose()).transpose();
-            return (diff * z.transpose())(0, 0);
-        }
+        const bool is_scored = score > 0.0f;
 
         StateHMean projected_mean;
-        const auto& llt = get_cached_llt(mean, covariance, projected_mean);
+        StateHCov projected_cov;
+        project(projected_mean, projected_cov, mean, covariance, is_scored ? score : 0.0f);
 
-        Eigen::Matrix<float, 1, 4> diff = measurement - projected_mean;
-        Eigen::Matrix<float, 1, 4> z = llt.solve(diff.transpose()).transpose();
-        return (diff * z.transpose())(0, 0);
+        const InnovationFactor factor =
+            factor_innovation(projected_cov, is_scored ? "score-aware gate" : "projection");
+        return squared_distance(factor, projected_mean, measurement);
     }
 
     /**
@@ -300,42 +255,27 @@ namespace SushiTrack
         std::vector<bool> flags;
         flags.reserve(measurements.size());
 
-        const bool use_scores = (scores.size() == measurements.size());
+        StateHMean projected_mean;
+        StateHCov projected_cov;
 
-        if (use_scores)
+        if (scores.size() == measurements.size())
         {
             // Per-measurement projection so score-scaled noise applies during gating.
             for (size_t i = 0; i < measurements.size(); ++i)
             {
-                StateHMean projected_mean;
-                StateHCov projected_cov;
                 project(projected_mean, projected_cov, mean, covariance, scores[i]);
-
-                auto llt = projected_cov.llt();
-                if (llt.info() != Eigen::Success)
-                {
-                    Detail::report_regularized_covariance(Detail::ConditionedFilter::Kalman,
-                                                          "gate flags");
-                    projected_cov.diagonal().array() += 1e-6f;
-                    llt = projected_cov.llt();
-                }
-                Eigen::Matrix<float, 1, 4> diff = measurements[i] - projected_mean;
-                Eigen::Matrix<float, 1, 4> z = llt.solve(diff.transpose()).transpose();
-                flags.push_back((diff * z.transpose())(0, 0) <= chi2_thresh);
+                const InnovationFactor factor = factor_innovation(projected_cov, "gate flags");
+                flags.push_back(squared_distance(factor, projected_mean, measurements[i]) <=
+                                chi2_thresh);
             }
             return flags;
         }
 
-        StateHMean projected_mean;
-        const auto& llt = get_cached_llt(mean, covariance, projected_mean);
+        project(projected_mean, projected_cov, mean, covariance);
+        const InnovationFactor factor = factor_innovation(projected_cov, "projection");
 
         for (const auto& measurement : measurements)
-        {
-            Eigen::Matrix<float, 1, 4> diff = measurement - projected_mean;
-            Eigen::Matrix<float, 1, 4> z = llt.solve(diff.transpose()).transpose();
-            float dist = (diff * z.transpose())(0, 0);
-            flags.push_back(dist <= chi2_thresh);
-        }
+            flags.push_back(squared_distance(factor, projected_mean, measurement) <= chi2_thresh);
 
         return flags;
     }
@@ -353,40 +293,25 @@ namespace SushiTrack
         std::vector<float> dists;
         dists.reserve(measurements.size());
 
-        const bool use_scores = (scores.size() == measurements.size());
+        StateHMean projected_mean;
+        StateHCov projected_cov;
 
-        if (use_scores)
+        if (scores.size() == measurements.size())
         {
             for (size_t i = 0; i < measurements.size(); ++i)
             {
-                StateHMean projected_mean;
-                StateHCov projected_cov;
                 project(projected_mean, projected_cov, mean, covariance, scores[i]);
-
-                auto llt = projected_cov.llt();
-                if (llt.info() != Eigen::Success)
-                {
-                    Detail::report_regularized_covariance(Detail::ConditionedFilter::Kalman,
-                                                          "gate distances");
-                    projected_cov.diagonal().array() += 1e-6f;
-                    llt = projected_cov.llt();
-                }
-                Eigen::Matrix<float, 1, 4> diff = measurements[i] - projected_mean;
-                Eigen::Matrix<float, 1, 4> z = llt.solve(diff.transpose()).transpose();
-                dists.push_back((diff * z.transpose())(0, 0));
+                const InnovationFactor factor = factor_innovation(projected_cov, "gate distances");
+                dists.push_back(squared_distance(factor, projected_mean, measurements[i]));
             }
             return dists;
         }
 
-        StateHMean projected_mean;
-        const auto& llt = get_cached_llt(mean, covariance, projected_mean);
+        project(projected_mean, projected_cov, mean, covariance);
+        const InnovationFactor factor = factor_innovation(projected_cov, "projection");
 
         for (const auto& measurement : measurements)
-        {
-            Eigen::Matrix<float, 1, 4> diff = measurement - projected_mean;
-            Eigen::Matrix<float, 1, 4> z = llt.solve(diff.transpose()).transpose();
-            dists.push_back((diff * z.transpose())(0, 0));
-        }
+            dists.push_back(squared_distance(factor, projected_mean, measurement));
 
         return dists;
     }
@@ -429,11 +354,9 @@ namespace SushiTrack
                 K_STD_WEIGHT_POSITION * width, K_STD_WEIGHT_POSITION * height;
         }
 
-        projected_mean = (update_mat_ * mean.transpose()).transpose();
-        projected_cov = update_mat_ * covariance * update_mat_.transpose();
-
-        Eigen::Matrix<float, 4, 4> diag = std_vec.asDiagonal();
-        projected_cov += diag.array().square().matrix();
+        projected_mean = mean.head<4>();
+        projected_cov = covariance.topLeftCorner<4, 4>();
+        projected_cov.diagonal() += std_vec.array().square().matrix().transpose();
     }
 
 } // namespace SushiTrack

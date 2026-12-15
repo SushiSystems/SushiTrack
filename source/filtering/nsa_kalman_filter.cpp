@@ -119,10 +119,8 @@ namespace SushiTrack
                 K_STD_WEIGHT_POSITION * height * linear_std_scale;
         }
 
-        projected_mean = (update_mat_ * mean.transpose()).transpose();
-        projected_cov = update_mat_ * covariance * update_mat_.transpose();
-
-        Eigen::Matrix<float, 4, 4> diag = std_vec.asDiagonal();
-        projected_cov += diag.array().square().matrix();
+        projected_mean = mean.head<4>();
+        projected_cov = covariance.topLeftCorner<4, 4>();
+        projected_cov.diagonal() += std_vec.array().square().matrix().transpose();
     }
 } // namespace SushiTrack

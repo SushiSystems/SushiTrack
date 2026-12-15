@@ -80,4 +80,4 @@ SushiTrack logs through SushiLog under one category per area, `tracking`, `assoc
 
 ## Thread safety
 
-`Tracklet` state access is mutex-protected for `get_mean`/`get_covariance`/`get_measurement`. The `KalmanFilter` LLT projection cache is mutex-protected.
+`Tracklet` state access is mutex-protected for `get_mean`/`get_covariance`/`get_measurement`.

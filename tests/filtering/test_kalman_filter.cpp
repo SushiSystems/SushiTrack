@@ -263,3 +263,83 @@ TEST(Small_KalmanFilterTest, XyahUpdateWithTheStartBoxKeepsTheMean)
 
     EXPECT_EQ(mean, make_state(50.f, 50.f, 0.5f, 100.f, 0.f, 0.f, 0.f, 0.f));
 }
+
+namespace
+{
+    /** @brief Returns a symmetric positive definite covariance with no zero entry. */
+    StateCov make_full_covariance()
+    {
+        StateCov cov;
+        for (int row = 0; row < 8; ++row)
+            for (int col = 0; col < 8; ++col)
+                cov(row, col) =
+                    1.0f / static_cast<float>(1 + row + col) + (row == col ? 2.0f : 0.0f);
+        return cov;
+    }
+
+    /** @brief Returns the largest difference off the diagonal between @p after and F @p before F'. */
+    double worst_off_diagonal_error(const StateCov& after, const StateCov& before, double dt)
+    {
+        Eigen::Matrix<double, 8, 8> transition = Eigen::Matrix<double, 8, 8>::Identity();
+        transition.topRightCorner<4, 4>().diagonal().setConstant(dt);
+        Eigen::Matrix<double, 8, 8> error =
+            after.cast<double>() - transition * before.cast<double>() * transition.transpose();
+        error.diagonal().setZero();
+        return error.cwiseAbs().maxCoeff();
+    }
+} // namespace
+
+/**
+ * @brief A squared gate distance is computed from the state it is given, also when that state
+ *        stands at the address of one the filter has gated before.
+ */
+TEST(Small_KalmanFilterTest, GateDistanceFollowsAStateChangedInPlace)
+{
+    KalmanFilter kf;
+    StateMean mean;
+    StateCov cov;
+    const DetectBox box = make_box(100.f, 200.f, 50.f, 80.f);
+    kf.initiate(mean, cov, box);
+    static_cast<void>(kf.mahalanobis_distance(mean, cov, box));
+
+    mean(0) += 40.0f;
+
+    EXPECT_FLOAT_EQ(kf.mahalanobis_distance(mean, cov, box),
+                    KalmanFilter().mahalanobis_distance(mean, cov, box));
+}
+
+/**
+ * @brief A predict takes a full covariance to F P F' plus a diagonal noise. The oracle is the
+ *        dense product in double precision; entries are at most 8, bound 32 u times that.
+ */
+TEST(Small_KalmanFilterTest, PredictTakesAFullCovarianceThroughTheTransition)
+{
+    KalmanFilter kf;
+    StateMean mean = make_state(100.f, 200.f, 50.f, 80.f, 1.f, 2.f, 3.f, 4.f);
+    const StateCov before = make_full_covariance();
+    StateCov cov = before;
+
+    kf.predict(mean, cov, 0.5f);
+
+    EXPECT_LT(worst_off_diagonal_error(cov, before, 0.5),
+              256.0 * TestSupport::unit_roundoff<float>());
+}
+
+/**
+ * @brief An update multiplies the position variance by R / S. From the state of the gain test
+ *        above, P_xx = 41.015625, R = 6.25 and S = 47.265625.
+ */
+TEST(Small_KalmanFilterTest, UpdateScalesThePositionVarianceByNoiseOverInnovation)
+{
+    KalmanFilter kf;
+    StateMean mean;
+    StateCov cov;
+    kf.initiate(mean, cov, make_box(100.f, 200.f, 50.f, 80.f));
+    kf.predict(mean, cov, 1.0f);
+
+    kf.update(mean, cov, make_box(110.f, 200.f, 50.f, 80.f), 0.9f);
+
+    const double bound = 128.0 * TestSupport::unit_roundoff<float>() * 41.015625;
+    EXPECT_TRUE(TestSupport::is_within(
+        TestSupport::measure_error(cov(0, 0), 41.015625 * 6.25 / 47.265625, bound)));
+}

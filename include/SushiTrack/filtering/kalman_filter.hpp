@@ -33,7 +33,6 @@
 
 #pragma once
 
-#include <mutex>
 #include <vector>
 
 #include <Eigen/Dense>
@@ -160,19 +159,6 @@ namespace SushiTrack
 
             bool enable_xyah_;
 
-            Eigen::Matrix<float, 8, 8, Eigen::RowMajor> motion_mat_;
-            Eigen::Matrix<float, 4, 8, Eigen::RowMajor> update_mat_;
-
-            using StateHMean = Eigen::Matrix<float, 1, 4, Eigen::RowMajor>;
-            using StateHCov = Eigen::Matrix<float, 4, 4, Eigen::RowMajor>;
-
-            mutable const KalmanTypes::StateMean* cached_mean_ptr_ = nullptr;
-            mutable const KalmanTypes::StateCov* cached_cov_ptr_ = nullptr;
-            mutable StateHMean cached_projected_mean_;
-            mutable Eigen::LLT<StateHCov> cached_llt_;
-            mutable bool llt_cache_valid_ = false;
-            mutable std::mutex llt_cache_mutex_;
-
             /**
              * @brief Projects state distribution into measurement space.
              * @param projected_mean Output projected mean vector.
@@ -183,25 +169,6 @@ namespace SushiTrack
                                  Eigen::Matrix<float, 4, 4, Eigen::RowMajor>& projected_cov,
                                  const KalmanTypes::StateMean& mean,
                                  const KalmanTypes::StateCov& covariance, float score = 0.0f) const;
-
-            /**
-             * @brief Retrieves cached LLT decomposition of projected covariance.
-             * @param mean State mean vector.
-             * @param covariance State covariance matrix.
-             * @param out_projected_mean Output projected mean.
-             * @return Reference to cached LLT solver.
-             */
-            [[nodiscard]] const Eigen::LLT<StateHCov>&
-            get_cached_llt(const KalmanTypes::StateMean& mean,
-                           const KalmanTypes::StateCov& covariance,
-                           StateHMean& out_projected_mean) const;
-
-            /** @brief Resets the validation cache state. */
-            inline void invalidate_llt_cache() const
-            {
-                std::lock_guard<std::mutex> lock(llt_cache_mutex_);
-                llt_cache_valid_ = false;
-            }
     };
 
 } // namespace SushiTrack
