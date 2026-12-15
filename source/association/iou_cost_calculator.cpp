@@ -37,6 +37,47 @@
 namespace SushiTrack
 {
     /**
+     * @brief Returns the per-box numbers of @p box.
+     * @param box Box of a tracklet or a detection.
+     */
+    IoUCostCalculator::BoxTerms IoUCostCalculator::terms_of(const Rect<float>& box) const
+    {
+        const float offset = iou_plus_one_ ? 1.0f : 0.0f;
+        return {box.x(),
+                box.y(),
+                box.x() + box.width(),
+                box.y() + box.height(),
+                (box.width() + offset) * (box.height() + offset),
+                box.width() * box.height()};
+    }
+
+    /**
+     * @brief Returns the cost of pairing @p a with @p b.
+     * @return 1 minus the IoU, or 1e4 when the two areas differ by more than the allowed ratio.
+     */
+    float IoUCostCalculator::pair_cost(const BoxTerms& a, const BoxTerms& b) const
+    {
+        // The area ratio is compared by a product, so a pair that does not overlap costs no division.
+        const float larger = std::max(a.raw_area, b.raw_area);
+        const float smaller = std::max(1e-6f, std::min(a.raw_area, b.raw_area));
+        if (larger > max_area_ratio_ * smaller)
+            return 1e4f;
+
+        const float offset = iou_plus_one_ ? 1.0f : 0.0f;
+        const float iw = std::min(a.right, b.right) - std::max(a.left, b.left) + offset;
+        if (!(iw > 0))
+            return 1.0f;
+
+        const float ih = std::min(a.bottom, b.bottom) - std::max(a.top, b.top) + offset;
+        if (!(ih > 0))
+            return 1.0f;
+
+        const float intersection = iw * ih;
+        const float united = a.area + b.area - intersection;
+        return 1.0f - (intersection / std::max(1e-6f, united));
+    }
+
+    /**
      * @brief Computes association costs using Intersection over Union (IoU).
      * @param a Input collection of source tracklets for association.
      * @param b Input collection of candidate tracklets for association.
@@ -51,40 +92,17 @@ namespace SushiTrack
         if (a.empty() || b.empty())
             return;
 
-        const float offset = iou_plus_one_ ? 1.0f : 0.0f;
+        columns_.resize(b.size());
+        for (size_t j = 0; j < b.size(); ++j)
+            columns_[j] = terms_of(b[j]->get_rect());
 
         for (size_t i = 0; i < a.size(); ++i)
         {
-            const auto& r1 = a[i]->get_rect();
-            float area1 = (r1.width() + offset) * (r1.height() + offset);
+            const BoxTerms row = terms_of(a[i]->get_rect());
+            float* costs = out_matrix.data() + i * b.size();
 
-            for (size_t j = 0; j < b.size(); ++j)
-            {
-                const auto& r2 = b[j]->get_rect();
-                float area2 = (r2.width() + offset) * (r2.height() + offset);
-
-                float iw = std::min(r1.x() + r1.width(), r2.x() + r2.width()) -
-                           std::max(r1.x(), r2.x()) + offset;
-
-                if (iw > 0)
-                {
-                    float ih = std::min(r1.y() + r1.height(), r2.y() + r2.height()) -
-                               std::max(r1.y(), r2.y()) + offset;
-                    if (ih > 0)
-                    {
-                        float ua = area1 + area2 - iw * ih;
-                        out_matrix(i, j) = 1.0f - (iw * ih / std::max(1e-6f, ua));
-                    }
-                }
-
-                float raw_area1 = r1.width() * r1.height();
-                float raw_area2 = r2.width() * r2.height();
-                float ratio = (raw_area1 > raw_area2) ? (raw_area1 / std::max(1e-6f, raw_area2))
-                                                      : (raw_area2 / std::max(1e-6f, raw_area1));
-
-                if (ratio > max_area_ratio_)
-                    out_matrix(i, j) = 1e4f;
-            }
+            for (size_t j = 0; j < columns_.size(); ++j)
+                costs[j] = pair_cost(row, columns_[j]);
         }
     }
 
@@ -96,32 +114,6 @@ namespace SushiTrack
      */
     float IoUCostCalculator::calculate_single(const TrackletPtr& a, const TrackletPtr& b) const
     {
-        const float offset = iou_plus_one_ ? 1.0f : 0.0f;
-        const auto& r1 = a->get_rect();
-        const auto& r2 = b->get_rect();
-        float area1 = (r1.width() + offset) * (r1.height() + offset);
-        float area2 = (r2.width() + offset) * (r2.height() + offset);
-
-        float raw_area1 = r1.width() * r1.height();
-        float raw_area2 = r2.width() * r2.height();
-        float ratio = (raw_area1 > raw_area2) ? (raw_area1 / std::max(1e-6f, raw_area2))
-                                              : (raw_area2 / std::max(1e-6f, raw_area1));
-
-        if (ratio > max_area_ratio_)
-            return 1e4f;
-
-        float iw =
-            std::min(r1.x() + r1.width(), r2.x() + r2.width()) - std::max(r1.x(), r2.x()) + offset;
-        if (iw > 0)
-        {
-            float ih = std::min(r1.y() + r1.height(), r2.y() + r2.height()) -
-                       std::max(r1.y(), r2.y()) + offset;
-            if (ih > 0)
-            {
-                float ua = area1 + area2 - iw * ih;
-                return 1.0f - (iw * ih / std::max(1e-6f, ua));
-            }
-        }
-        return 1.0f;
+        return pair_cost(terms_of(a->get_rect()), terms_of(b->get_rect()));
     }
 } // namespace SushiTrack

@@ -32,6 +32,7 @@
 #include <vector>
 
 #include <SushiTrack/association/cost_calculator.hpp>
+#include <SushiTrack/detection/rect.hpp>
 
 namespace SushiTrack
 {
@@ -77,7 +78,25 @@ namespace SushiTrack
                                                  const TrackletPtr& b) const override;
 
         private:
+            /** @brief Holds the numbers of one box that every pair it takes part in reads. */
+            struct BoxTerms
+            {
+                    float left;
+                    float top;
+                    float right;
+                    float bottom;
+                    float area;
+                    float raw_area;
+            };
+
+            /** @brief Returns the per-box numbers of @p box. */
+            [[nodiscard]] BoxTerms terms_of(const Rect<float>& box) const;
+
+            /** @brief Returns the cost of pairing @p a with @p b. */
+            [[nodiscard]] float pair_cost(const BoxTerms& a, const BoxTerms& b) const;
+
             float max_area_ratio_;
             bool iou_plus_one_;
+            std::vector<BoxTerms> columns_; ///< Scratch for the boxes of one call's columns.
     };
 } // namespace SushiTrack

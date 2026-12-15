@@ -34,6 +34,7 @@
 #include <vector>
 
 #include <SushiTrack/association/cost_calculator.hpp>
+#include <SushiTrack/detection/rect.hpp>
 
 namespace SushiTrack
 {
@@ -86,16 +87,35 @@ namespace SushiTrack
                                                  const TrackletPtr& b) const override;
 
         private:
+            /** @brief Holds the centre of one box. */
+            struct Centre
+            {
+                    float x;
+                    float y;
+            };
+
+            /** @brief Holds where a track was last observed and the unit direction it travels in. */
+            struct Motion
+            {
+                    Centre origin;
+                    float direction_x;
+                    float direction_y;
+            };
+
+            /** @brief Returns the centre of @p box. */
+            [[nodiscard]] static Centre centre_of(const Rect<float>& box);
+
+            /** @brief Returns the last observation and direction of @p track. */
+            [[nodiscard]] static Motion motion_of(const Tracklet& track);
+
             /**
-             * @brief Bounded directional bonus for one track/detection pair.
+             * @brief Returns the bounded directional bonus for one track/detection pair.
              *
-             * @param track Source tracklet supplying the observed direction.
-             * @param det Candidate detection.
              * @param weight Effective bound for this track (full for Cruising, scaled for Maneuvering).
              * @return Value in [-weight, +weight]; positive when aligned with travel.
              */
-            [[nodiscard]] float momentum_bonus(const TrackletPtr& track, const TrackletPtr& det,
-                                               float weight) const;
+            [[nodiscard]] static float momentum_bonus(const Motion& motion, const Centre& detection,
+                                                      float weight);
 
             /**
              * @brief Per-track effective momentum weight, or 0 when the track must be skipped.
@@ -111,5 +131,6 @@ namespace SushiTrack
             float min_velocity_;
             int max_age_;
             float maneuver_weight_scale_;
+            std::vector<Centre> centres_; ///< Scratch for the detection centres of one call.
     };
 } // namespace SushiTrack

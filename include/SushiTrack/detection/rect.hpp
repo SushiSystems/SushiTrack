@@ -72,22 +72,59 @@ namespace SushiTrack
              * @param width Horizontal dimension.
              * @param height Vertical dimension.
              */
-            Rect(const T& x, const T& y, const T& width, const T& height);
+            Rect(const T& x, const T& y, const T& width, const T& height)
+                : tlwh({x, y, width, height})
+            {
 
-            /**
-             * @brief Destroys the Rect instance.
-             */
-            ~Rect();
+            }
 
-            [[nodiscard]] const T& x() const;      ///< Returns Top-Left X coordinate.
-            [[nodiscard]] const T& y() const;      ///< Returns Top-Left Y coordinate.
-            [[nodiscard]] const T& width() const;  ///< Returns width dimension.
-            [[nodiscard]] const T& height() const; ///< Returns height dimension.
+            /** @brief Returns the top-left X coordinate. */
+            [[nodiscard]] const T& x() const
+            {
+                return tlwh[0];
+            }
 
-            [[nodiscard]] T& x(); ///< Returns reference to Top-Left X coordinate for modification.
-            [[nodiscard]] T& y(); ///< Returns reference to Top-Left Y coordinate for modification.
-            [[nodiscard]] T& width();  ///< Returns reference to width dimension for modification.
-            [[nodiscard]] T& height(); ///< Returns reference to height dimension for modification.
+            /** @brief Returns the top-left Y coordinate. */
+            [[nodiscard]] const T& y() const
+            {
+                return tlwh[1];
+            }
+
+            /** @brief Returns the width. */
+            [[nodiscard]] const T& width() const
+            {
+                return tlwh[2];
+            }
+
+            /** @brief Returns the height. */
+            [[nodiscard]] const T& height() const
+            {
+                return tlwh[3];
+            }
+
+            /** @brief Returns the top-left X coordinate for modification. */
+            [[nodiscard]] T& x()
+            {
+                return tlwh[0];
+            }
+
+            /** @brief Returns the top-left Y coordinate for modification. */
+            [[nodiscard]] T& y()
+            {
+                return tlwh[1];
+            }
+
+            /** @brief Returns the width for modification. */
+            [[nodiscard]] T& width()
+            {
+                return tlwh[2];
+            }
+
+            /** @brief Returns the height for modification. */
+            [[nodiscard]] T& height()
+            {
+                return tlwh[3];
+            }
 
             /**
              * @brief Converts dimensions to TLBR [x1, y1, x2, y2] format.

@@ -62,28 +62,42 @@ namespace SushiTrack
         }
     }
 
-    float ObservationMomentumDecorator::momentum_bonus(const TrackletPtr& track,
-                                                       const TrackletPtr& det, float weight) const
+    /**
+     * @brief Returns the centre of @p box.
+     */
+    ObservationMomentumDecorator::Centre
+    ObservationMomentumDecorator::centre_of(const Rect<float>& box)
+    {
+        return {box.x() + box.width() * 0.5f, box.y() + box.height() * 0.5f};
+    }
+
+    /**
+     * @brief Returns the last observation and direction of @p track.
+     */
+    ObservationMomentumDecorator::Motion
+    ObservationMomentumDecorator::motion_of(const Tracklet& track)
+    {
+        return {centre_of(track.get_last_observation()), track.get_obs_velocity_x(),
+                track.get_obs_velocity_y()};
+    }
+
+    /**
+     * @brief Returns the bounded directional bonus for one track/detection pair.
+     * @param weight Effective bound for the track; zero or less gives no bonus.
+     */
+    float ObservationMomentumDecorator::momentum_bonus(const Motion& motion,
+                                                       const Centre& detection, float weight)
     {
         if (weight <= 0.0f)
             return 0.0f;
 
-        const auto& lo = track->get_last_observation();
-        const float ocx = lo.x() + lo.width() * 0.5f;
-        const float ocy = lo.y() + lo.height() * 0.5f;
-
-        const auto& dr = det->get_rect();
-        const float dcx = dr.x() + dr.width() * 0.5f;
-        const float dcy = dr.y() + dr.height() * 0.5f;
-
-        const float ddx = dcx - ocx;
-        const float ddy = dcy - ocy;
+        const float ddx = detection.x - motion.origin.x;
+        const float ddy = detection.y - motion.origin.y;
         const float dn = std::sqrt(ddx * ddx + ddy * ddy);
         if (dn < 1e-3f)
             return 0.0f;
 
-        const float cos_theta =
-            (track->get_obs_velocity_x() * ddx + track->get_obs_velocity_y() * ddy) / dn;
+        const float cos_theta = (motion.direction_x * ddx + motion.direction_y * ddy) / dn;
         return std::clamp(weight * cos_theta, -weight, weight);
     }
 
@@ -103,19 +117,24 @@ namespace SushiTrack
 
         constexpr float K_SENTINEL = 1e3f;
 
+        centres_.resize(b.size());
+        for (size_t j = 0; j < b.size(); ++j)
+            centres_[j] = centre_of(b[j]->get_rect());
+
         for (size_t i = 0; i < a.size(); ++i)
         {
-            // Per-row gate first so skipped tracks avoid the detection loop.
             const float weight = effective_weight(a[i]);
             if (weight <= 0.0f)
                 continue;
 
-            for (size_t j = 0; j < b.size(); ++j)
+            const Motion motion = motion_of(*a[i]);
+            float* costs = out_matrix.data() + i * b.size();
+
+            for (size_t j = 0; j < centres_.size(); ++j)
             {
-                float c = out_matrix(i, j);
-                if (c >= K_SENTINEL)
+                if (costs[j] >= K_SENTINEL)
                     continue;
-                out_matrix(i, j) = c - momentum_bonus(a[i], b[j], weight);
+                costs[j] -= momentum_bonus(motion, centres_[j], weight);
             }
         }
     }
@@ -132,6 +151,6 @@ namespace SushiTrack
         float c = inner_->calculate_single(a, b);
         if (c >= 1e3f)
             return c;
-        return c - momentum_bonus(a, b, effective_weight(a));
+        return c - momentum_bonus(motion_of(*a), centre_of(b->get_rect()), effective_weight(a));
     }
 } // namespace SushiTrack

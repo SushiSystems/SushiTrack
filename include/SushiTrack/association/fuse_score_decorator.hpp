@@ -78,5 +78,6 @@ namespace SushiTrack
 
         private:
             std::shared_ptr<CostCalculator> inner_;
+            std::vector<float> scores_; ///< Scratch for the detection scores of one call.
     };
 } // namespace SushiTrack

@@ -52,15 +52,18 @@ namespace SushiTrack
 
         constexpr float K_SENTINEL = 1e3f;
 
+        scores_.resize(b.size());
         for (size_t j = 0; j < b.size(); ++j)
+            scores_[j] = std::clamp(b[j]->get_score(), 0.0f, 1.0f);
+
+        for (size_t i = 0; i < a.size(); ++i)
         {
-            const float score = std::clamp(b[j]->get_score(), 0.0f, 1.0f);
-            for (size_t i = 0; i < a.size(); ++i)
+            float* costs = out_matrix.data() + i * b.size();
+            for (size_t j = 0; j < scores_.size(); ++j)
             {
-                float c = out_matrix(i, j);
-                if (c >= K_SENTINEL)
+                if (costs[j] >= K_SENTINEL)
                     continue;
-                out_matrix(i, j) = 1.0f - (1.0f - c) * score;
+                costs[j] = 1.0f - (1.0f - costs[j]) * scores_[j];
             }
         }
     }
