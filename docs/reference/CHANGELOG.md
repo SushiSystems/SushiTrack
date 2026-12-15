@@ -7,6 +7,7 @@
 - 2026-12-16 — core: Fixed gate distances from a stale state by removing the factorisation cache of `KalmanFilter`; C++ consumers recompile (`source/filtering/kalman_filter.cpp`).
 - 2026-12-16 — core: Fixed a track lost to a NaN or negative `dt` in time-aware mode; such a frame uses the nominal frame interval (`source/tracking/tracker.cpp`).
 - 2026-12-16 — core: Fixed undefined behaviour in a tracklet whose feature history limit is 0 (`include/SushiTrack/tracking/tracklet.hpp`).
+- 2026-12-16 — c_api: Fixed tracks of one state changing order between calls by sorting the output stably (`source/c_api/sushitrack_c.cpp`).
 - 2026-12-15 — tooling: Required sushicore 0.25.4, whose unlinked checker leaves Unity projects out (`cli/pyproject.toml`, `tools/settings.py`).
 - 2026-12-15 — tooling: Required sushicore 0.25.3, which reads binary Unity references and FindAssets type filters (`cli/pyproject.toml`, `tools/settings.py`).
 - 2026-12-15 — docs: Added the headline tracker comparison to the root README (`README.md`).

@@ -91,7 +91,7 @@ namespace
                                         int* out_count)
     {
         SUSHITRACK_ZONE(Keys::K_ZONE_OUTPUT, Keys::K_GROUP_TRACK);
-        std::sort(results.begin(), results.end(),
+        std::stable_sort(results.begin(), results.end(),
                   [](const auto& a, const auto& b)
                   {
                       auto priority = [](SushiTrack::TrackState state)

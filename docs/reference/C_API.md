@@ -34,7 +34,7 @@ Source: not compiled
 
 C++ callers may build the tracker with `SushiTrack::create_tracker(params, registry, &hdl)` (`include/SushiTrack/c_api/create_tracker.hpp`), which returns what `sushitrack_create_ex` returns but takes its Kalman filters from a `KalmanFilterRegistry` the caller owns; the registry must outlive the tracker.
 
-`sushitrack_update` and `sushitrack_get_tracklets` return a `sushitrack_status_t` and write the number of tracks through `out_count`. Output tracks are sorted by lifecycle priority (`Tracked` < `Tentative` < `Lost` < `Removed`). `out_tracks` may be `NULL` only when `max_tracks` is 0. A detection whose box or score is NaN or infinite is ignored, and the tracker logs a WARN.
+`sushitrack_update` and `sushitrack_get_tracklets` return a `sushitrack_status_t` and write the number of tracks through `out_count`. Output tracks are sorted by lifecycle priority (`Tracked` < `Tentative` < `Lost` < `Removed`), and tracks of one state keep the tracker's order. `out_tracks` may be `NULL` only when `max_tracks` is 0. A detection whose box or score is NaN or infinite is ignored, and the tracker logs a WARN.
 
 | Status | Meaning for `sushitrack_update` | `out_count` |
 |---|---|---|
