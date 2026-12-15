@@ -11,7 +11,7 @@ The runtime is organised around interfaces that the tracker depends on. Concrete
 | `GatedStatePredictor` | Unified predictor + validator | `KalmanFilter`, `NSAKalmanFilter` |
 | `KalmanFactory` | Per-tracklet predictor factory | `GenericKalmanFactory` (registry-driven) |
 | `CostCalculator` | Pairwise association cost | `IoUCostCalculator`, `DIoUCostCalculator`, `GIoUCostCalculator`, `SIoUCostCalculator`, `CosineCostCalculator`, `ReIDFirstCostCalculator`, `PureReIDCostCalculator`, `FusedCostCalculator`, `GatedIoUCostCalculator`, `FuseScoreDecorator` |
-| `AssignmentSolver` | Bipartite assignment | `LAPJVSolver` (Jonker–Volgenant with active-row/column reduction) |
+| `AssignmentSolver` | Bipartite assignment | `LAPJVSolver` (Jonker–Volgenant, one solve per group of matchable pairs) |
 | `TimingPolicy` | dt normalisation, expiry | `FrameTimingPolicy`, `WallClockTimingPolicy` |
 
 `KalmanFilterRegistry` is a plug-in registry. The library's Kalman variants register themselves in the process-wide instance through `KalmanFilterRegistrar<T>` and become selectable by `kalman_type`; a caller may own another instance and pass it to `GenericKalmanFactory` or `SushiTrack::create_tracker`.

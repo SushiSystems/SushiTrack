@@ -31,6 +31,8 @@
 #include <limits>
 #include <vector>
 
+#include <cstdint>
+
 #include <gtest/gtest.h>
 
 #include <SushiTrack/association/cost_matrix.hpp>
@@ -379,4 +381,98 @@ TEST(Small_LAPJVSolverTest, NonFiniteCostPairStaysUnmatched)
     EXPECT_EQ(matches, (std::vector<std::vector<int>>{{1, 1}}));
     EXPECT_EQ(a_unm, std::vector<int>{0});
     EXPECT_EQ(b_unm, std::vector<int>{0});
+}
+
+namespace
+{
+    /** @brief Returns the largest total of `thresh - cost` any matching of the rows from @p row can reach. */
+    double best_gain(const CostMatrix& cost, int n_rows, int n_cols, float thresh, int row,
+                     unsigned used_columns)
+    {
+        if (row == n_rows)
+            return 0.0;
+
+        double best = best_gain(cost, n_rows, n_cols, thresh, row + 1, used_columns);
+        for (int col = 0; col < n_cols; ++col)
+        {
+            const float value = cost(static_cast<size_t>(row), static_cast<size_t>(col));
+            if ((used_columns & (1U << col)) != 0U || value > thresh)
+                continue;
+            best = std::max(best, static_cast<double>(thresh) - value +
+                                      best_gain(cost, n_rows, n_cols, thresh, row + 1,
+                                                used_columns | (1U << col)));
+        }
+        return best;
+    }
+
+    /**
+     * @brief Solves 300 seeded matrices of 2 to 6 rows and columns and returns the largest amount
+     *        by which a solution fell short of the exhaustive optimum.
+     */
+    double worst_shortfall_over_seeded_matrices()
+    {
+        constexpr float K_THRESH = 0.7f;
+        LAPJVSolver solver;
+        std::uint32_t state = 12345U;
+        const auto draw = [&state]()
+        {
+            state = state * 1664525U + 1013904223U;
+            return state >> 16;
+        };
+
+        double worst = 0.0;
+        for (int sample = 0; sample < 300; ++sample)
+        {
+            const int n_rows = 2 + static_cast<int>(draw() % 5U);
+            const int n_cols = 2 + static_cast<int>(draw() % 5U);
+            CostMatrix cost;
+            cost.resize(static_cast<size_t>(n_rows), static_cast<size_t>(n_cols));
+            for (int i = 0; i < n_rows * n_cols; ++i)
+                cost.data()[i] = static_cast<float>(draw() % 65U) / 64.0f;
+
+            std::vector<std::vector<int>> matches;
+            std::vector<int> a_unm, b_unm;
+            solver.solve(cost, n_rows, n_cols, K_THRESH, matches, a_unm, b_unm);
+
+            double gain = 0.0;
+            for (const auto& pair : matches)
+                gain += static_cast<double>(K_THRESH) -
+                        cost(static_cast<size_t>(pair[0]), static_cast<size_t>(pair[1]));
+            worst = std::max(worst, best_gain(cost, n_rows, n_cols, K_THRESH, 0, 0U) - gain);
+        }
+        return worst;
+    }
+} // namespace
+
+/**
+ * @brief A pair over the threshold takes no part in the optimum: the 0.10 pair (0, 0) is matched
+ *        although (0, 1), (1, 0) and (2, 2) together would match one more row.
+ */
+TEST(Small_LAPJVSolverTest, ACheapPairIsNotDisplacedByAPairOverTheThreshold)
+{
+    LAPJVSolver solver;
+    CostMatrix cost;
+    cost.resize(3, 3, 1e4f);
+    cost(0, 0) = 0.10f;
+    cost(0, 1) = 0.69f;
+    cost(1, 0) = 0.75f;
+    cost(1, 2) = 0.68f;
+    cost(2, 2) = 0.69f;
+    std::vector<std::vector<int>> matches;
+    std::vector<int> a_unm, b_unm;
+
+    solver.solve(cost, 3, 3, 0.7f, matches, a_unm, b_unm);
+
+    EXPECT_EQ(matches, (std::vector<std::vector<int>>{{0, 0}, {1, 2}}));
+    EXPECT_EQ(a_unm, std::vector<int>{2});
+    EXPECT_EQ(b_unm, std::vector<int>{1});
+}
+
+/**
+ * @brief The matches minimize the matched costs plus the threshold per unmatched pair. The oracle
+ *        is an exhaustive search over every matching of each matrix.
+ */
+TEST(Small_LAPJVSolverTest, MatchesReachTheExhaustiveOptimum)
+{
+    EXPECT_NEAR(worst_shortfall_over_seeded_matrices(), 0.0, 1e-6);
 }

@@ -48,7 +48,7 @@ Visual features are L2-normalised and exponentially smoothed (`feature_momentum`
 
 ## Primary association mode
 
-`primary_assoc_mode=1` (default) runs a single global LAPJV solve over the high-confidence pool. `primary_assoc_mode=0` retains a legacy age-cascade path.
+`primary_assoc_mode=1` (default) solves one assignment over the whole high-confidence pool. `primary_assoc_mode=0` retains a legacy age-cascade path.
 
 ## Duplicate suppression
 
@@ -64,7 +64,7 @@ Visual features are L2-normalised and exponentially smoothed (`feature_momentum`
 
 ## LAPJV solver
 
-`LAPJVSolver` runs the Jonker–Volgenant algorithm with active-row/column reduction. Workspace buffers are reused across frames to remove per-frame heap pressure.
+`LAPJVSolver` splits the problem into groups of tracks and detections that are connected by a pair at or under the match threshold, and solves each group on its own. A group with one track or one detection takes its cheapest pair. A larger one goes to the Jonker–Volgenant algorithm, where leaving a track and a detection unmatched costs the threshold. Workspace buffers are reused across frames.
 
 ## Timing policies
 

@@ -34,8 +34,8 @@
 #include <SushiTrack/association/lapjv_solver.hpp>
 
 #include <algorithm>
+#include <cstddef>
 #include <limits>
-#include <stdexcept>
 #include <vector>
 
 #include <SushiTrack/association/association_log_category.hpp>
@@ -45,16 +45,170 @@
 #include <SushiTrack/profiling/profiler_keys.hpp>
 #include <SushiTrack/profiling/profiling.hpp>
 
+#include <association/admissible_groups.hpp>
 #include <detection/finite_value.hpp>
 
 namespace SushiTrack
 {
     namespace
     {
-        /// @brief Stands in for a pair that may not match: a non-finite cost, or a cell the
-        ///        sparse matrix leaves unset.
-        constexpr float K_UNMATCHABLE_COST = 1e4f;
+        /** @brief Stands in for a non-finite cost inside a group. */
+        constexpr double K_UNMATCHABLE_COST = 1e4;
+
+        /** @brief Stands in for half the threshold when the caller sets none. */
+        constexpr double K_UNLIMITED_HALF_THRESHOLD = 1e6;
+
+        /** @brief Reports whether a pair of cost @p value may be matched under @p thresh. */
+        bool is_admissible(float value, float thresh)
+        {
+            return !is_non_finite(value) && value <= thresh;
+        }
     } // namespace
+
+    /**
+     * @brief Holds the buffers of one solver and solves one group into them.
+     */
+    struct LAPJVSolver::Workspace
+    {
+            Detail::AdmissibleGroups groups;
+            std::vector<int> row_match;
+            std::vector<char> col_matched;
+            std::vector<double> cost_data;
+            std::vector<double*> cost_rows;
+            std::vector<int> x;
+            std::vector<int> y;
+            LAPJVWorkspace jonker_volgenant;
+
+            /** @brief Writes the matches of @p group into `row_match`. */
+            void match_group(const CostMatrix& cost, int group, float thresh);
+
+            /** @brief Matches the cheapest pair of a group that has one row or one column. */
+            void match_cheapest_pair(const CostMatrix& cost, int group, float thresh);
+
+            /** @brief Matches a group of several rows and columns by the extended assignment. */
+            void match_by_assignment(const CostMatrix& cost, int group, float thresh);
+    };
+
+    void LAPJVSolver::Workspace::match_group(const CostMatrix& cost, int group, float thresh)
+    {
+        if (groups.row_count(group) == 1 || groups.col_count(group) == 1)
+            match_cheapest_pair(cost, group, thresh);
+        else
+            match_by_assignment(cost, group, thresh);
+    }
+
+    void LAPJVSolver::Workspace::match_cheapest_pair(const CostMatrix& cost, int group,
+                                                     float thresh)
+    {
+        const int* rows = groups.rows_of(group);
+        const int* cols = groups.cols_of(group);
+
+        int best_row = -1;
+        int best_col = -1;
+        float best_cost = 0.0f;
+        for (int r = 0; r < groups.row_count(group); ++r)
+        {
+            for (int c = 0; c < groups.col_count(group); ++c)
+            {
+                const float value = cost(static_cast<std::size_t>(rows[r]),
+                                         static_cast<std::size_t>(cols[c]));
+                if (!is_admissible(value, thresh))
+                    continue;
+                if (best_row < 0 || value < best_cost)
+                {
+                    best_row = rows[r];
+                    best_col = cols[c];
+                    best_cost = value;
+                }
+            }
+        }
+
+        if (best_row >= 0)
+            row_match[static_cast<std::size_t>(best_row)] = best_col;
+    }
+
+    void LAPJVSolver::Workspace::match_by_assignment(const CostMatrix& cost, int group,
+                                                     float thresh)
+    {
+        const int* rows = groups.rows_of(group);
+        const int* cols = groups.cols_of(group);
+        const int group_rows = groups.row_count(group);
+        const int group_cols = groups.col_count(group);
+
+        // A dummy cell costs half the threshold, so an unmatched row and column cost the threshold.
+        const double unmatched = thresh < std::numeric_limits<float>::max()
+                                     ? 0.5 * static_cast<double>(thresh)
+                                     : K_UNLIMITED_HALF_THRESHOLD;
+
+        const int n = group_rows + group_cols;
+        const auto side = static_cast<std::size_t>(n);
+        if (cost_data.size() < side * side)
+            cost_data.resize(side * side);
+        cost_rows.resize(side);
+        x.resize(side);
+        y.resize(side);
+        for (std::size_t i = 0; i < side; ++i)
+            cost_rows[i] = cost_data.data() + i * side;
+
+        for (int r = 0; r < group_rows; ++r)
+        {
+            double* line = cost_rows[static_cast<std::size_t>(r)];
+            for (int c = 0; c < group_cols; ++c)
+            {
+                const float value = cost(static_cast<std::size_t>(rows[r]),
+                                         static_cast<std::size_t>(cols[c]));
+                line[c] = is_non_finite(value) ? K_UNMATCHABLE_COST : static_cast<double>(value);
+            }
+            std::fill(line + group_cols, line + n, unmatched);
+        }
+        for (int r = group_rows; r < n; ++r)
+        {
+            double* line = cost_rows[static_cast<std::size_t>(r)];
+            std::fill(line, line + group_cols, unmatched);
+            std::fill(line + group_cols, line + n, 0.0);
+        }
+
+        const int result =
+            lapjv_internal(side, cost_rows.data(), x.data(), y.data(), &jonker_volgenant);
+        if (result != 0)
+        {
+            SUSHITRACK_THROW(
+                "LAPJV assignment failed - cost matrix may be numerically unstable (result={})",
+                result);
+        }
+
+        for (int r = 0; r < group_rows; ++r)
+        {
+            const int c = x[static_cast<std::size_t>(r)];
+            if (c < 0 || c >= group_cols)
+                continue;
+            if (is_admissible(cost(static_cast<std::size_t>(rows[r]),
+                                   static_cast<std::size_t>(cols[c])),
+                              thresh))
+                row_match[static_cast<std::size_t>(rows[r])] = cols[c];
+        }
+    }
+
+    LAPJVSolver::LAPJVSolver() : workspace_(std::make_unique<Workspace>())
+    {
+
+    }
+
+    LAPJVSolver::~LAPJVSolver() = default;
+
+    LAPJVSolver::LAPJVSolver(const LAPJVSolver& /*other*/) : LAPJVSolver()
+    {
+
+    }
+
+    LAPJVSolver& LAPJVSolver::operator=(const LAPJVSolver& /*other*/)
+    {
+        return *this;
+    }
+
+    LAPJVSolver::LAPJVSolver(LAPJVSolver&& other) noexcept = default;
+
+    LAPJVSolver& LAPJVSolver::operator=(LAPJVSolver&& other) noexcept = default;
 
     /**
      * @brief Solves the assignment problem for a given cost matrix and threshold.
@@ -87,223 +241,55 @@ namespace SushiTrack
             return;
         }
 
-        ws_.resize_mappings(n_rows, n_cols);
+        Workspace& work = *workspace_;
+        work.groups.build(cost, n_rows, n_cols, thresh);
 
-        std::fill(ws_.row_active.begin(), ws_.row_active.begin() + n_rows, 0);
-        std::fill(ws_.col_active.begin(), ws_.col_active.begin() + n_cols, 0);
-
-        int num_active_rows = 0;
-        int num_active_cols = 0;
-        int non_finite_costs = 0;
-
-        for (int i = 0; i < n_rows; ++i)
-        {
-            for (int j = 0; j < n_cols; ++j)
-            {
-                if (is_non_finite(cost(i, j)))
-                {
-                    ++non_finite_costs;
-                }
-                else if (cost(i, j) <= thresh)
-                {
-                    if (!ws_.row_active[i])
-                    {
-                        ws_.row_active[i] = 1;
-                        num_active_rows++;
-                    }
-                    if (!ws_.col_active[j])
-                    {
-                        ws_.col_active[j] = 1;
-                        num_active_cols++;
-                    }
-                }
-            }
-        }
-
-        if (non_finite_costs > 0)
+        if (work.groups.non_finite_count() > 0)
         {
             static LogThrottle non_finite_throttle;
             SUSHITRACK_LOG_WARN_LIMITED(K_ASSOCIATION_LOG_CATEGORY, non_finite_throttle,
                                         "Cost matrix of {} x {} holds {} non-finite costs; those "
                                         "pairs stay unmatched.",
-                                        n_rows, n_cols, non_finite_costs);
+                                        n_rows, n_cols, work.groups.non_finite_count());
         }
 
-        SUSHITRACK_LOG_TRACE(K_ASSOCIATION_LOG_CATEGORY, "Problem size: {} x {}, active: {} x {}",
-                             n_rows, n_cols, num_active_rows, num_active_cols);
+        SUSHITRACK_LOG_TRACE(K_ASSOCIATION_LOG_CATEGORY, "Problem size: {} x {}, groups: {}", n_rows,
+                             n_cols, work.groups.count());
 
-        if (num_active_rows == 0 || num_active_cols == 0)
-        {
-            for (int i = 0; i < n_rows; ++i)
-            {
-                a_unmatched.push_back(i);
-            }
-            for (int j = 0; j < n_cols; ++j)
-            {
-                b_unmatched.push_back(j);
-            }
-            return;
-        }
+        work.row_match.assign(static_cast<std::size_t>(n_rows), -1);
+        work.col_matched.assign(static_cast<std::size_t>(n_cols), 0);
+        for (int group = 0; group < work.groups.count(); ++group)
+            work.match_group(cost, group, thresh);
 
-        int r_idx = 0;
+        // Rows with no admissible pair come first, then the rows that lost theirs, both ascending.
         for (int i = 0; i < n_rows; ++i)
         {
-            if (ws_.row_active[i])
-            {
-                ws_.sparse_to_real_row[r_idx++] = i;
-            }
-            else
+            if (!work.groups.has_admissible_pair(i))
+                a_unmatched.push_back(i);
+        }
+
+        for (int i = 0; i < n_rows; ++i)
+        {
+            if (!work.groups.has_admissible_pair(i))
+                continue;
+
+            const int j = work.row_match[static_cast<std::size_t>(i)];
+            if (j < 0)
             {
                 a_unmatched.push_back(i);
+                continue;
             }
-        }
-
-        int c_idx = 0;
-        for (int j = 0; j < n_cols; ++j)
-        {
-            if (ws_.col_active[j])
-            {
-                ws_.sparse_to_real_col[c_idx++] = j;
-            }
-        }
-
-        ws_.sparse_cost.resize(num_active_rows, num_active_cols, K_UNMATCHABLE_COST);
-        for (int sr = 0; sr < num_active_rows; ++sr)
-        {
-            int rr = ws_.sparse_to_real_row[sr];
-            for (int sc = 0; sc < num_active_cols; ++sc)
-            {
-                int rc = ws_.sparse_to_real_col[sc];
-                const float value = cost(rr, rc);
-                ws_.sparse_cost(sr, sc) = is_non_finite(value) ? K_UNMATCHABLE_COST : value;
-            }
-        }
-
-        exec_lapjv(ws_.sparse_cost, ws_.sparse_rowsol, ws_.sparse_colsol, true, thresh);
-
-        std::fill(ws_.matched_cols.begin(), ws_.matched_cols.begin() + n_cols, 0);
-
-        for (int sr = 0; sr < num_active_rows; ++sr)
-        {
-            int rr = ws_.sparse_to_real_row[sr];
-            int sc = ws_.sparse_rowsol[sr];
-
-            if (sc >= 0 && sc < num_active_cols)
-            {
-                int rc = ws_.sparse_to_real_col[sc];
-                if (ws_.sparse_cost(sr, sc) <= thresh)
-                {
-                    matches.push_back({rr, rc});
-                    ws_.matched_cols[rc] = 1;
-                }
-                else
-                {
-                    a_unmatched.push_back(rr);
-                }
-            }
-            else
-            {
-                a_unmatched.push_back(rr);
-            }
+            matches.push_back({i, j});
+            work.col_matched[static_cast<std::size_t>(j)] = 1;
         }
 
         for (int j = 0; j < n_cols; ++j)
         {
-            if (!ws_.matched_cols[j])
-            {
+            if (!work.col_matched[static_cast<std::size_t>(j)])
                 b_unmatched.push_back(j);
-            }
         }
 
         SUSHITRACK_LOG_TRACE(K_ASSOCIATION_LOG_CATEGORY, "Assignments found: {}", matches.size());
-    }
-
-    /**
-     * @brief Executes the Jonker-Volgenant algorithm on a cost matrix.
-     * @param cost Input cost matrix.
-     * @param extend_cost Flag indicating whether to pad matrix to square format.
-     */
-    void LAPJVSolver::exec_lapjv(const CostMatrix& cost, std::vector<int>& rowsol,
-                                 std::vector<int>& colsol, bool extend_cost, float cost_limit)
-    {
-        int nr = static_cast<int>(cost.rows());
-        int nc = static_cast<int>(cost.cols());
-
-        rowsol.assign(nr, -1);
-        colsol.assign(nc, -1);
-
-        int n = 0;
-        if (extend_cost || cost_limit < std::numeric_limits<float>::max())
-        {
-            n = nr + nc;
-            ws_.resize(n);
-
-            float fill_val =
-                (cost_limit < std::numeric_limits<float>::max()) ? (cost_limit * 1.1f) : 1e6f;
-
-            std::fill(ws_.cost_data.begin(), ws_.cost_data.begin() + (static_cast<size_t>(n) * n),
-                      static_cast<double>(fill_val));
-
-            for (int i = nr; i < n; ++i)
-            {
-                for (int j = nc; j < n; ++j)
-                {
-                    ws_.cost_ptr[i][j] = 0.0;
-                }
-            }
-            for (int i = 0; i < nr; ++i)
-            {
-                for (int j = 0; j < nc; ++j)
-                {
-                    ws_.cost_ptr[i][j] = static_cast<double>(cost(i, j));
-                }
-            }
-        }
-        else
-        {
-            if (nr != nc)
-            {
-                SUSHITRACK_THROW("LAPJV requires square matrix if not extending (nr={}, nc={})", nr,
-                                 nc);
-            }
-
-            n = nr;
-            ws_.resize(n);
-            for (int i = 0; i < n; ++i)
-            {
-                for (int j = 0; j < n; ++j)
-                {
-                    ws_.cost_ptr[i][j] = static_cast<double>(cost(i, j));
-                }
-            }
-        }
-
-        int result = lapjv_internal(static_cast<size_t>(n), ws_.cost_ptr.data(), ws_.x_c.data(),
-                                    ws_.y_c.data(), &ws_.jv_ws);
-
-        if (result != 0)
-        {
-            SUSHITRACK_THROW(
-                "LAPJV assignment failed - cost matrix may be numerically unstable (result={})",
-                result);
-        }
-
-        for (int i = 0; i < nr; ++i)
-        {
-            int j = ws_.x_c[i];
-            if (j < nc)
-            {
-                rowsol[i] = j;
-            }
-        }
-        for (int j = 0; j < nc; ++j)
-        {
-            int i = ws_.y_c[j];
-            if (i < nr)
-            {
-                colsol[j] = i;
-            }
-        }
     }
 
 } // namespace SushiTrack

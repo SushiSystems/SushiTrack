@@ -33,22 +33,38 @@
 
 #pragma once
 
-#include <cstdint>
 #include <limits>
+#include <memory>
 #include <vector>
 
 #include <SushiTrack/association/assignment_solver.hpp>
 #include <SushiTrack/association/cost_matrix.hpp>
-#include <SushiTrack/association/lapjv.hpp>
 
 namespace SushiTrack
 {
     /**
-     * @brief Implementation of Jonker-Volgenant (LAPJV) assignment algorithm.
+     * @brief Solves the thresholded assignment problem with the Jonker-Volgenant algorithm.
+     *
+     * Minimizes the sum of the matched costs plus the threshold for every pair left unmatched, so a
+     * pair is matched only when it costs at most the threshold. Each connected group of such pairs
+     * is solved alone.
      */
     class LAPJVSolver final : public AssignmentSolver
     {
         public:
+            /** @brief Creates a solver with an empty workspace. */
+            LAPJVSolver();
+            ~LAPJVSolver() override;
+
+            /** @brief Creates a solver with a workspace of its own; a solver holds only scratch. */
+            LAPJVSolver(const LAPJVSolver& other);
+            /** @brief Keeps this solver's workspace; a solver holds only scratch. */
+            LAPJVSolver& operator=(const LAPJVSolver& other);
+            /** @brief Takes over the workspace of @p other. */
+            LAPJVSolver(LAPJVSolver&& other) noexcept;
+            /** @brief Takes over the workspace of @p other. */
+            LAPJVSolver& operator=(LAPJVSolver&& other) noexcept;
+
             /**
              * @brief Solves linear assignment problem for a given cost matrix.
              * @param cost Input matrix containing assignment costs.
@@ -59,77 +75,9 @@ namespace SushiTrack
                        std::vector<int>& b_unmatched) override;
 
         private:
-            /**
-             * @brief Executes core Jonker-Volgenant algorithm.
-             * @param cost Cost matrix to be processed.
-             */
-            void exec_lapjv(const CostMatrix& cost, std::vector<int>& rowsol,
-                            std::vector<int>& colsol, bool extend_cost = true,
-                            float cost_limit = std::numeric_limits<float>::max());
+            struct Workspace;
 
-            /**
-             * @brief Internal memory workspace for algorithm execution.
-             */
-            struct InternalWorkspace
-            {
-                    std::vector<double> cost_data;
-                    std::vector<double*> cost_ptr;
-                    std::vector<int> x_c;
-                    std::vector<int> y_c;
-                    LAPJVWorkspace jv_ws;
-
-                    std::vector<uint8_t> row_active;
-                    std::vector<uint8_t> col_active;
-                    std::vector<uint8_t> matched_cols;
-                    std::vector<int> sparse_to_real_row;
-                    std::vector<int> sparse_to_real_col;
-                    std::vector<int> sparse_rowsol;
-                    std::vector<int> sparse_colsol;
-                    CostMatrix sparse_cost;
-
-                    /**
-                     * @brief Allocates or resizes core algorithm buffers.
-                     * @param n Required dimension for the buffers.
-                     */
-                    void resize(size_t n)
-                    {
-                        x_c.resize(n);
-                        y_c.resize(n);
-                        if (cost_data.size() < n * n)
-                            cost_data.resize(n * n);
-
-                        cost_ptr.resize(n);
-                        for (size_t i = 0; i < n; ++i)
-                            cost_ptr[i] = &cost_data[i * n];
-
-                        jv_ws.resize(n);
-                    }
-
-                    /**
-                     * @brief Allocates or resizes mapping buffers for matrix reduction.
-                     * @param nr Required number of rows.
-                     * @param nc Required number of columns.
-                     */
-                    void resize_mappings(size_t nr, size_t nc)
-                    {
-                        if (row_active.size() < nr)
-                            row_active.resize(nr);
-                        if (col_active.size() < nc)
-                            col_active.resize(nc);
-                        if (matched_cols.size() < nc)
-                            matched_cols.resize(nc);
-                        if (sparse_to_real_row.size() < nr)
-                            sparse_to_real_row.resize(nr);
-                        if (sparse_to_real_col.size() < nc)
-                            sparse_to_real_col.resize(nc);
-                        if (sparse_rowsol.size() < nr)
-                            sparse_rowsol.resize(nr);
-                        if (sparse_colsol.size() < nc)
-                            sparse_colsol.resize(nc);
-                    }
-            };
-
-            InternalWorkspace ws_;
+            std::unique_ptr<Workspace> workspace_; ///< Buffers reused from call to call.
     };
 
 } // namespace SushiTrack

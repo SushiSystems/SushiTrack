@@ -200,7 +200,7 @@ existing track but do not seed new ones.
 
 `primary_assoc_mode` selects the primary-stage solve:
 
-- `1` (default): a single global LAPJV over the union of candidate tracks and
+- `1` (default): one assignment over the union of candidate tracks and
   high-confidence detections, matching the reference BYTETracker assignment.
 - `0`: a legacy age-cascade: tracks are bucketed by frames-since-last-seen and
   each bucket is solved independently, favouring the freshest tracks in
@@ -307,12 +307,14 @@ are skipped because their stored direction is meaningless.
 
 ## Assignment solver
 
-`LAPJVSolver` (`source/association/lapjv_solver.cpp`, `source/association/lapjv.cpp`) solves the linear
-assignment with the Jonker–Volgenant algorithm (column reduction,
-reduction-transfer, augmenting-path search with dual updates). Pairs at or above
-the stage cost limit are treated as non-edges, so the solver returns matches
-plus the unmatched rows and columns. Workspace buffers are retained across
-frames to avoid per-frame heap allocation.
+`LAPJVSolver` (`source/association/lapjv_solver.cpp`) solves the linear assignment and
+returns the matches plus the unmatched rows and columns. Pairs above the stage cost
+limit are non-edges. The remaining pairs split the problem into independent groups
+(`source/association/admissible_groups.cpp`). A group with one row or one column takes
+its cheapest pair; a larger group goes to the Jonker–Volgenant algorithm
+(`source/association/lapjv.cpp`: column reduction, reduction-transfer, augmenting-path
+search with dual updates), with an unmatched row and column priced at the cost limit.
+Workspace buffers are retained across frames.
 
 ---
 
