@@ -1,4 +1,4 @@
-# SushiTrack profiling
+# Profiling
 
 **Status:** Open — phases 1 to 7 building, awaiting the first build; phase 8 waits on PROFILER phase 11; phases 9 and 10 planned
 **About:** SushiTrack records its frame, stages, counters and track events through SushiProfiler, and the benchmark reads its latency from the record.

@@ -25,7 +25,7 @@
  * @file profile_loss.hpp
  * @brief Declares account_for_lost_events, which adds up what a profile record lost and warns.
  * @author Mustafa Garip
- * @see docs/design/SUSHITRACK_PROFILING/README.md
+ * @see docs/design/PROFILING/README.md
  */
 
 #pragma once

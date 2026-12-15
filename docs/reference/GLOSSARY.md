@@ -49,6 +49,8 @@
 A topic is a module or a subject that spans modules, and it has one design document.
 The list is generated in `docs/design/README.md`.
 
-**SUSHITRACK_PROFILING**: SushiTrack records its frame, stages, counters and track events through SushiProfiler. See [the design](../design/SUSHITRACK_PROFILING/README.md).
+**WEAK_CPU**: SushiTrack runs correctly and within a small frame budget on one or two cores of an ARM or a low-end x86 CPU. See [the design](../design/WEAK_CPU/README.md).
 
-**SUSHITRACK_MIGRATION**: The repository came from a project that carried another name, another licence and a layout of its own. See [the design](../design/SUSHITRACK_MIGRATION/README.md).
+**PROFILING**: SushiTrack records its frame, stages, counters and track events through SushiProfiler. See [the design](../design/PROFILING/README.md).
+
+**MIGRATION**: The repository came from a project that carried another name, another licence and a layout of its own. See [the design](../design/MIGRATION/README.md).

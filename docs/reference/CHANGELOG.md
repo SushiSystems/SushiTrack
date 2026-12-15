@@ -16,6 +16,7 @@
 - 2026-12-16 — core: Fixed undefined behaviour in a tracklet whose feature history limit is 0 (`include/SushiTrack/tracking/tracklet.hpp`).
 - 2026-12-16 — core: Wrote the Kalman predict and update as block operations and hoisted per-box work out of the cost loops (`source/`).
 - 2026-12-16 — c_api: Fixed tracks of one state changing order between calls by sorting the output stably (`source/c_api/sushitrack_c.cpp`).
+- 2026-12-16 — docs: Dropped the `SUSHITRACK_` prefix from the design topic names and opened the `WEAK_CPU` and `CLI` topics (`docs/design/`).
 - 2026-12-15 — tooling: Required sushicore 0.25.4, whose unlinked checker leaves Unity projects out (`cli/pyproject.toml`, `tools/settings.py`).
 - 2026-12-15 — tooling: Required sushicore 0.25.3, which reads binary Unity references and FindAssets type filters (`cli/pyproject.toml`, `tools/settings.py`).
 - 2026-12-15 — docs: Added the headline tracker comparison to the root README (`README.md`).
@@ -27,7 +28,7 @@
 - 2026-12-11 — ci: Pinned the sushicore every CI job installs to 0.24.0 (`.github/constraints.txt`).
 - 2026-12-10 — tooling: Required sushicore 0.24.0, which removes the pre-commit hook (`cli/pyproject.toml`, `tools/settings.py`).
 - 2026-12-10 — tools: Removed the pre-commit hook; the checkers run through `python -m sushicore.tools check .` and CI, and the commit-msg hook stays (`tools/hooks/`).
-- 2026-12-10 — docs: Rewrote the letter-coded phases of `SUSHITRACK_PROFILING` and of SushiProfiler in the adoption work folder to integers, and B-27's blocker to `PROFILER` phase 11 (`docs/agent/2026_10_26_PROFILER_AND_LOG_ADOPTION/`).
+- 2026-12-10 — docs: Rewrote the letter-coded phases of `PROFILING` and of SushiProfiler in the adoption work folder to integers, and B-27's blocker to `PROFILER` phase 11 (`docs/agent/2026_10_26_PROFILER_AND_LOG_ADOPTION/`).
 - 2026-12-10 — docs: Moved the two design topics to the six sections with phases numbered from 1, removed the commit backlog line from the agent block, required sushicore 0.23.0 (`docs/design/`, `AGENTS.md`, `tools/settings.py`).
 - 2026-12-02 — build: Asked the installed sushicore package for its cmake folder when the configure did not pass it, so a configure from a preset finds the test support module without the CLI (`cmake/SushiTrackTests.cmake`).
 - 2026-12-02 — docs: Named the files each manual page describes in a `**Describes:**` line under its title (`docs/architecture/`, `docs/getting_started/`, `docs/guides/`, `docs/reference/`).
@@ -120,9 +121,9 @@
 - 2026-10-26 — applications: Logged the bridge and `mot_engine` through the project macros, and wrote a profile record per pair (`applications/benchmarks/mot_engine/frame_recorder.hpp`).
 - 2026-10-26 — cli: Made `st eval` read each latency from the profile record, with `[ PERF ]` as the fallback and `N/A` for neither (`cli/sushitrack_cli/services/profile_record.py`).
 - 2026-10-26 — cli: Warned on an unknown config key, a bad integer, an uncreatable cache folder and a PERF line that does not parse (`cli/sushitrack_cli/config.py`).
-- 2026-10-26 — docs: Opened the SushiTrack profiling design topic and the profiler keys page (`docs/design/SUSHITRACK_PROFILING/README.md`).
+- 2026-10-26 — docs: Opened the SushiTrack profiling design topic and the profiler keys page (`docs/design/PROFILING/README.md`).
 - 2026-10-26 — deps: Upgraded sushicore to 0.9.5 and moved the Sushi library pins to `[sushisystems.<name>]` tables (`cli/sushistack.deps.toml`).
-- 2026-10-21 — docs: Reshaped the migration design document into the five sections with a phase table, and copied the design format checker (`docs/design/SUSHITRACK_MIGRATION/README.md`, `sushicore.tools.documentation.check_design_format`).
+- 2026-10-21 — docs: Reshaped the migration design document into the five sections with a phase table, and copied the design format checker (`docs/design/MIGRATION/README.md`, `sushicore.tools.documentation.check_design_format`).
 - 2026-10-21 — ci: Added the nightly workflow, which runs `ci.yml` with ThreadSanitizer against SushiLog's main, then the quarantined tests without gating (`.github/workflows/nightly.yml`, `ci.yml`, `.github/actions/sushilog/action.yml`).
 - 2026-10-21 — ci: Pinned the actions of `release.yml` to the commit hashes `ci.yml` uses (`.github/workflows/release.yml`).
 - 2026-10-21 — docs: Corrected the size KI-10 gives for the benchmark annotations in the history (`KNOWN_ISSUES.md`).

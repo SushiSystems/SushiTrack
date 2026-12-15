@@ -25,7 +25,7 @@
  * @file frame_recorder.hpp
  * @brief Declares FrameRecorder, which writes the frame timeline of one run as a record.
  * @author Mustafa Garip
- * @see docs/design/SUSHITRACK_PROFILING/README.md
+ * @see docs/design/PROFILING/README.md
  */
 
 #pragma once

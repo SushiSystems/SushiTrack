@@ -25,7 +25,7 @@
  * @file profiling.hpp
  * @brief Declares the SUSHITRACK_ZONE, SUSHITRACK_COUNTER and SUSHITRACK_INSTANT macros.
  * @author Mustafa Garip
- * @see docs/design/SUSHITRACK_PROFILING/README.md
+ * @see docs/design/PROFILING/README.md
  */
 
 #pragma once

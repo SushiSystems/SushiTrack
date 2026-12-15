@@ -1,4 +1,4 @@
-# SushiTrack Migration and Rebranding
+# Migration and rebranding
 
 **Status:** Open — phase 1 building with two items left, phases 2 to 4 built
 **About:** The repository came from a project that carried another name, another licence and a layout of its own.

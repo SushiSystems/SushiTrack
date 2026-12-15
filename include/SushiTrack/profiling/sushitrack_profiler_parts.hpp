@@ -25,7 +25,7 @@
  * @file sushitrack_profiler_parts.hpp
  * @brief Declares register_profiler_parts, which adds SushiTrack's facts to a registry.
  * @author Mustafa Garip
- * @see docs/design/SUSHITRACK_PROFILING/README.md
+ * @see docs/design/PROFILING/README.md
  */
 
 #pragma once

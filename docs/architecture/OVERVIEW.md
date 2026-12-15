@@ -511,7 +511,7 @@ SushiProfiler header. The names, groups and units are in
 [Profiler keys](../reference/PROFILER_KEYS.md). `register_profiler_parts`
 (`include/SushiTrack/profiling/sushitrack_profiler_parts.hpp`) adds the library's name, version,
 commit, profile level and run date to a record's environment. The design and its phases are in
-`docs/design/SUSHITRACK_PROFILING/README.md`.
+`docs/design/PROFILING/README.md`.
 
 ---
 

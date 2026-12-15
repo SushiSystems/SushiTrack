@@ -2,7 +2,7 @@
 
 **Status:** Open — analysis written 2026-10-26; section 9 holds the decisions; implementation runs with every build at the end.
 
-**Implements:** SUSHITRACK_PROFILING 1, SUSHITRACK_PROFILING 2, SUSHITRACK_PROFILING 3, SUSHITRACK_PROFILING 4, SUSHITRACK_PROFILING 5, SUSHITRACK_PROFILING 6, SUSHITRACK_PROFILING 7
+**Implements:** PROFILING 1, PROFILING 2, PROFILING 3, PROFILING 4, PROFILING 5, PROFILING 6, PROFILING 7
 
 SushiTrack is read at commit `main`; SushiProfiler at `633cacd` (v0.1.0 not tagged yet);
 SushiLog at tag `v0.2.3`, the version `cli/sushistack.deps.toml:17` pins. A line marked
@@ -331,8 +331,8 @@ the module READMEs named in the task, `docs/reference/RECORD_FORMAT.md`,
 
 Each is a question. The options are not ranked.
 
-1. **Where does the intent live?** (a) A new design topic `SUSHITRACK_PROFILING` with a phase
-   table that carries phase 8; (b) a phase added to `SUSHITRACK_MIGRATION`; (c) backlog entries in
+1. **Where does the intent live?** (a) A new design topic `PROFILING` with a phase
+   table that carries phase 8; (b) a phase added to `MIGRATION`; (c) backlog entries in
    `REMAINING_WORK.md` only. Also: before or after the `v0.1.0` release (RW-22), which RW-17 and
    RW-23 already block.
 2. **Is SushiProfiler required or optional?** (a) Optional: a CMake option, on by default; off,
@@ -440,7 +440,7 @@ engineering choice that holds as the stack grows, all code written first and eve
 
 | # | Decision |
 | --- | --- |
-| 1 | (a) A design topic `SUSHITRACK_PROFILING` carrying phase 8; it does not wait for the v0.1.0 release |
+| 1 | (a) A design topic `PROFILING` carrying phase 8; it does not wait for the v0.1.0 release |
 | 2 | (a) Optional, a CMake option on by default; the pin sits in `cli/sushistack.deps.toml` either way |
 | 3 | (c) SushiProfiler v0.2.0 is a shared library; SushiTrack links it |
 | 4 | (c) No profiling call in the C ABI; the Python path waits for PROFILER phase 11 |

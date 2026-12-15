@@ -25,7 +25,7 @@
  * @file memory_profile_sink.hpp
  * @brief Declares MemoryProfileSink, the in-memory ProfileSink that groups events by frame.
  * @author Mustafa Garip
- * @see docs/design/SUSHITRACK_PROFILING/README.md
+ * @see docs/design/PROFILING/README.md
  */
 
 #pragma once
