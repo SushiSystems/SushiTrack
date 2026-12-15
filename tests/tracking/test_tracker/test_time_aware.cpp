@@ -29,6 +29,7 @@
 
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <vector>
 
 #include <gtest/gtest.h>
@@ -151,6 +152,23 @@ class Small_TrackerTimeAwareTest : public ::testing::Test
         }
 
         /**
+         * @brief Feeds a box that moves 100 px/s for eight frames, shows its next position on a
+         *        frame carrying @p dt, and reports whether the first id is still a tracked track.
+         */
+        bool stays_tracked_through_a_frame_of(float dt)
+        {
+            EXPECT_GE(update_frame(hdl_, make_det(100.0f, 200.0f), out_.data(), 8, 0.04f), 1);
+            const int64_t id = out_[0].track_id;
+            for (int i = 1; i < 8; ++i)
+                update_frame(hdl_, make_det(100.0f + 4.0f * static_cast<float>(i), 200.0f),
+                             out_.data(), 8, 0.04f);
+
+            const int n = update_frame(hdl_, make_det(132.0f, 200.0f), out_.data(), 8, dt);
+            const sushitrack_track_t* track = find_by_id(out_, n, id);
+            return track != nullptr && track->state == 1;
+        }
+
+        /**
          * @brief Holds a box for five frames, shows it once more after a stall of 10 s, then
          *        for four frames of 0.04 s, and counts the frames that did not show its id.
          */
@@ -253,4 +271,22 @@ TEST_F(Small_TrackerTimeAwareTest, IrregularFrameIntervalsKeepIdentityStable)
 TEST_F(Small_TrackerTimeAwareTest, StalledFrameDoesNotLoseTheTrack)
 {
     EXPECT_EQ(frames_without_the_id_after_a_stall(), 0);
+}
+
+/**
+ * @brief A dt that is not a number is replaced by the nominal frame interval, so the track keeps
+ *        following its box.
+ */
+TEST_F(Small_TrackerTimeAwareTest, ANotANumberDtDoesNotBreakTheTrack)
+{
+    EXPECT_TRUE(stays_tracked_through_a_frame_of(std::numeric_limits<float>::quiet_NaN()));
+}
+
+/**
+ * @brief A negative dt is replaced by the nominal frame interval, so the prediction does not run
+ *        backwards.
+ */
+TEST_F(Small_TrackerTimeAwareTest, ANegativeDtDoesNotBreakTheTrack)
+{
+    EXPECT_TRUE(stays_tracked_through_a_frame_of(-10.0f));
 }

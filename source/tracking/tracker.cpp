@@ -106,10 +106,20 @@ namespace SushiTrack
     std::vector<Tracker::TrackletPtr> Tracker::update(const ObjectVector& objects, float dt)
     {
         SUSHITRACK_ZONE(Keys::K_ZONE_UPDATE, Keys::K_GROUP_TRACK);
+        const float nominal_dt = 1.0f / static_cast<float>(std::max(1, config_.frame_rate));
         float effective_dt = dt;
         if (!config_.time_aware)
         {
-            effective_dt = 1.0f / static_cast<float>(std::max(1, config_.frame_rate));
+            effective_dt = nominal_dt;
+        }
+        else if (is_non_finite(dt) || dt < 0.0f)
+        {
+            effective_dt = nominal_dt;
+            static LogThrottle time_step_throttle;
+            SUSHITRACK_LOG_WARN_LIMITED(K_TRACKING_LOG_CATEGORY, time_step_throttle,
+                                        "Frame {}: dt {} is not a finite, non-negative interval; "
+                                        "the nominal frame interval of {} s is used.",
+                                        frame_id_ + 1, dt, effective_dt);
         }
 
         SUSHITRACK_LOG_TRACE(K_TRACKING_LOG_CATEGORY,
