@@ -35,9 +35,16 @@ question, and the C API never exposes `Tracker` to an outside consumer.
 
 ## Compiler flags
 
-Every build type uses `/O2 /Ot /fp:fast /arch:AVX2` on MSVC and `-O3 -ffast-math -funroll-loops
--mavx2` on GCC and Clang. `-mavx2` is added only on an x86 host, where it matches the MSVC flag;
-on ARM it would fail to compile.
+Every build type uses `/O2 /Ot /fp:fast` on MSVC and `-O3 -ffast-math -funroll-loops` on GCC and
+Clang. The instruction set of an x86 build is the cache variable `SUSHITRACK_X86_ISA`:
+
+| Value | Flags | Runs on |
+|---|---|---|
+| `baseline` (default) | none | Every x86-64 CPU, including Atom, Celeron and Pentium parts without AVX |
+| `avx2` | `-mavx2 -mfma`, or `/arch:AVX2` on MSVC | Intel Haswell and AMD Excavator or later; an older CPU stops on an illegal instruction |
+| `native` | `-march=native`, GCC and Clang only | The CPU that compiled it, and CPUs that have all its extensions |
+
+A processor that is not x86 takes none of these flags: AArch64 has NEON in its baseline.
 
 ## Sanitizers
 

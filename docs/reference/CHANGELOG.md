@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 2026-12-16 — build: Stopped compiling x86 builds for AVX2 by default, which crashed on CPUs without it, and added `SUSHITRACK_X86_ISA` with `baseline`, `avx2` and `native` (`cmake/SushiTrackBuildPolicy.cmake`).
 - 2026-12-15 — tooling: Required sushicore 0.25.4, whose unlinked checker leaves Unity projects out (`cli/pyproject.toml`, `tools/settings.py`).
 - 2026-12-15 — tooling: Required sushicore 0.25.3, which reads binary Unity references and FindAssets type filters (`cli/pyproject.toml`, `tools/settings.py`).
 - 2026-12-15 — docs: Added the headline tracker comparison to the root README (`README.md`).

@@ -26,7 +26,7 @@ truth): `numpy==2.4.4`, `pandas==3.0.2`, `scipy==1.17.1`, `pytest==9.0.3`, `absl
 The environment file and the Dockerfile name no `sushicore`: `cli/pyproject.toml` holds the one
 pin, and the CLI install resolves it.
 
-Compiler flags: MSVC compiles with `/W3 /O2 /Ot /fp:fast /arch:AVX2 /DNDEBUG`; GCC/Clang compile with `-Wall -O3 -ffast-math -funroll-loops -DNDEBUG` (plus `-mavx2` on x86_64, mirroring the MSVC flag). Library is built `SHARED` with hidden-by-default symbol visibility on every platform; only functions carrying `SUSHITRACK_API` (`include/SushiTrack/c_api/sushitrack_export.hpp`) are exported, via `__declspec(dllexport)`/`dllimport` on Windows and `__attribute__((visibility("default")))` on GCC/Clang. Outputs are unified under `${CMAKE_BINARY_DIR}/bin` and `${CMAKE_BINARY_DIR}/lib`.
+Compiler flags: MSVC compiles with `/W3 /O2 /Ot /fp:fast /DNDEBUG`; GCC/Clang compile with `-Wall -O3 -ffast-math -funroll-loops -DNDEBUG`. An x86 build adds no instruction-set flag unless `SUSHITRACK_X86_ISA` asks for one; [Build system](../architecture/BUILD_SYSTEM.md#compiler-flags) has the values. Library is built `SHARED` with hidden-by-default symbol visibility on every platform; only functions carrying `SUSHITRACK_API` (`include/SushiTrack/c_api/sushitrack_export.hpp`) are exported, via `__declspec(dllexport)`/`dllimport` on Windows and `__attribute__((visibility("default")))` on GCC/Clang. Outputs are unified under `${CMAKE_BINARY_DIR}/bin` and `${CMAKE_BINARY_DIR}/lib`.
 
 ## Standalone
 

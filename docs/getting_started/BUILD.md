@@ -21,6 +21,7 @@ The CMake options `st build` sets:
 
 | Option | Default | Effect |
 |---|---|---|
+| `SUSHITRACK_X86_ISA` | baseline | Instruction set of an x86 build: `baseline`, `avx2` or `native`; [Build system](../architecture/BUILD_SYSTEM.md#compiler-flags) says which CPUs run each |
 | `SUSHITRACK_BUILD_TESTS` | ON | Builds `sushitrack_tests` from the mirror under `tests/`; `--no-test` turns it off |
 | `SUSHITRACK_BUILD_APPLICATIONS` | ON | Builds `tracker_bridge` and the `mot_engine` benchmark under `applications/` |
 | `SUSHITRACK_ENABLE_LOGGING` | ON | Compiles log calls below ERROR; OFF keeps ERROR and FATAL only |
