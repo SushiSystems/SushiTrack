@@ -2,8 +2,9 @@
 
 **Describes:** `applications/benchmarks/mot_engine`
 
-The per-sequence results of the run with `kalman_type=2`; [Benchmarks](BENCHMARKS.md) holds the
-summary and the setup.
+History: the per-sequence results of an earlier run with `kalman_type=2`, on code older than
+2026-12-16, at a date and on a machine that were not recorded. [Benchmarks](BENCHMARKS.md) holds
+the current numbers, which use `kalman_type=0`.
 
 Configuration:
 

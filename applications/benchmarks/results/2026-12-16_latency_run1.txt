@@ -1,0 +1,235 @@
+
+──────────────────────────────────────────────────────────────────────────── Bench ────────────────────────────────────────────────────────────────────────────
+[INFO] dancetrack.sushitrack warm-up: 8.6 us/frame
+[INFO] dancetrack.bytetrack warm-up: 19.2 us/frame
+[INFO] dancetrack.ocsort warm-up: 42.8 us/frame
+[INFO] mot17.sushitrack warm-up: 12.6 us/frame
+[INFO] mot17.bytetrack warm-up: 49.6 us/frame
+[INFO] mot17.ocsort warm-up: 82.7 us/frame
+[INFO] mot20.sushitrack warm-up: 86.6 us/frame
+[INFO] mot20.bytetrack warm-up: 423.0 us/frame
+[INFO] mot20.ocsort warm-up: 802.9 us/frame
+[INFO] dancetrack.sushitrack warm-up: 6.4 us/frame
+[INFO] dancetrack.bytetrack warm-up: 21.7 us/frame
+[INFO] dancetrack.ocsort warm-up: 37.7 us/frame
+[INFO] mot17.sushitrack warm-up: 12.4 us/frame
+[INFO] mot17.bytetrack warm-up: 46.3 us/frame
+[INFO] mot17.ocsort warm-up: 78.0 us/frame
+[INFO] mot20.sushitrack warm-up: 84.2 us/frame
+[INFO] mot20.bytetrack warm-up: 405.1 us/frame
+[INFO] mot20.ocsort warm-up: 806.6 us/frame
+[INFO] dancetrack.sushitrack warm-up: 6.3 us/frame
+[INFO] dancetrack.bytetrack warm-up: 18.1 us/frame
+[INFO] dancetrack.ocsort warm-up: 37.2 us/frame
+[INFO] mot17.sushitrack warm-up: 12.6 us/frame
+[INFO] mot17.bytetrack warm-up: 46.0 us/frame
+[INFO] mot17.ocsort warm-up: 78.3 us/frame
+[INFO] mot20.sushitrack warm-up: 83.5 us/frame
+[INFO] mot20.bytetrack warm-up: 399.1 us/frame
+[INFO] mot20.ocsort warm-up: 790.7 us/frame
+[INFO] dancetrack.sushitrack sample 1/15: 6.4 us/frame
+[INFO] dancetrack.bytetrack sample 1/15: 18.2 us/frame
+[INFO] dancetrack.ocsort sample 1/15: 37.3 us/frame
+[INFO] mot17.sushitrack sample 1/15: 12.4 us/frame
+[INFO] mot17.bytetrack sample 1/15: 46.6 us/frame
+[INFO] mot17.ocsort sample 1/15: 78.4 us/frame
+[INFO] mot20.sushitrack sample 1/15: 83.6 us/frame
+[INFO] mot20.bytetrack sample 1/15: 398.8 us/frame
+[INFO] mot20.ocsort sample 1/15: 907.0 us/frame
+[INFO] dancetrack.sushitrack sample 2/15: 6.6 us/frame
+[INFO] dancetrack.bytetrack sample 2/15: 19.3 us/frame
+[INFO] dancetrack.ocsort sample 2/15: 39.8 us/frame
+[INFO] mot17.sushitrack sample 2/15: 12.7 us/frame
+[INFO] mot17.bytetrack sample 2/15: 48.8 us/frame
+[INFO] mot17.ocsort sample 2/15: 82.6 us/frame
+[INFO] mot20.sushitrack sample 2/15: 84.9 us/frame
+[INFO] mot20.bytetrack sample 2/15: 412.5 us/frame
+[INFO] mot20.ocsort sample 2/15: 860.1 us/frame
+[INFO] dancetrack.sushitrack sample 3/15: 6.9 us/frame
+[INFO] dancetrack.bytetrack sample 3/15: 19.7 us/frame
+[INFO] dancetrack.ocsort sample 3/15: 41.2 us/frame
+[INFO] mot17.sushitrack sample 3/15: 13.8 us/frame
+[INFO] mot17.bytetrack sample 3/15: 47.8 us/frame
+[INFO] mot17.ocsort sample 3/15: 83.8 us/frame
+[INFO] mot20.sushitrack sample 3/15: 84.6 us/frame
+[INFO] mot20.bytetrack sample 3/15: 425.6 us/frame
+[INFO] mot20.ocsort sample 3/15: 921.2 us/frame
+[INFO] dancetrack.sushitrack sample 4/15: 6.3 us/frame
+[INFO] dancetrack.bytetrack sample 4/15: 18.2 us/frame
+[INFO] dancetrack.ocsort sample 4/15: 36.5 us/frame
+[INFO] mot17.sushitrack sample 4/15: 12.2 us/frame
+[INFO] mot17.bytetrack sample 4/15: 45.3 us/frame
+[INFO] mot17.ocsort sample 4/15: 77.6 us/frame
+[INFO] mot20.sushitrack sample 4/15: 82.4 us/frame
+[INFO] mot20.bytetrack sample 4/15: 420.1 us/frame
+[INFO] mot20.ocsort sample 4/15: 805.7 us/frame
+[INFO] dancetrack.sushitrack sample 5/15: 6.4 us/frame
+[INFO] dancetrack.bytetrack sample 5/15: 18.3 us/frame
+[INFO] dancetrack.ocsort sample 5/15: 37.3 us/frame
+[INFO] mot17.sushitrack sample 5/15: 13.0 us/frame
+[INFO] mot17.bytetrack sample 5/15: 48.2 us/frame
+[INFO] mot17.ocsort sample 5/15: 81.6 us/frame
+[INFO] mot20.sushitrack sample 5/15: 84.0 us/frame
+[INFO] mot20.bytetrack sample 5/15: 410.8 us/frame
+[INFO] mot20.ocsort sample 5/15: 826.7 us/frame
+[INFO] dancetrack.sushitrack sample 6/15: 6.4 us/frame
+[INFO] dancetrack.bytetrack sample 6/15: 18.2 us/frame
+[INFO] dancetrack.ocsort sample 6/15: 38.5 us/frame
+[INFO] mot17.sushitrack sample 6/15: 22.9 us/frame
+[INFO] mot17.bytetrack sample 6/15: 74.5 us/frame
+[INFO] mot17.ocsort sample 6/15: 84.7 us/frame
+[INFO] mot20.sushitrack sample 6/15: 87.2 us/frame
+[INFO] mot20.bytetrack sample 6/15: 623.5 us/frame
+[INFO] mot20.ocsort sample 6/15: 916.8 us/frame
+[INFO] dancetrack.sushitrack sample 7/15: 6.8 us/frame
+[INFO] dancetrack.bytetrack sample 7/15: 19.6 us/frame
+[INFO] dancetrack.ocsort sample 7/15: 39.0 us/frame
+[INFO] mot17.sushitrack sample 7/15: 13.0 us/frame
+[INFO] mot17.bytetrack sample 7/15: 48.2 us/frame
+[INFO] mot17.ocsort sample 7/15: 83.9 us/frame
+[INFO] mot20.sushitrack sample 7/15: 87.0 us/frame
+[INFO] mot20.bytetrack sample 7/15: 399.6 us/frame
+[INFO] mot20.ocsort sample 7/15: 888.6 us/frame
+[INFO] dancetrack.sushitrack sample 8/15: 6.7 us/frame
+[INFO] dancetrack.bytetrack sample 8/15: 18.5 us/frame
+[INFO] dancetrack.ocsort sample 8/15: 38.2 us/frame
+[INFO] mot17.sushitrack sample 8/15: 12.7 us/frame
+[INFO] mot17.bytetrack sample 8/15: 47.5 us/frame
+[INFO] mot17.ocsort sample 8/15: 81.5 us/frame
+[INFO] mot20.sushitrack sample 8/15: 84.7 us/frame
+[INFO] mot20.bytetrack sample 8/15: 409.2 us/frame
+[INFO] mot20.ocsort sample 8/15: 801.0 us/frame
+[INFO] dancetrack.sushitrack sample 9/15: 6.7 us/frame
+[INFO] dancetrack.bytetrack sample 9/15: 18.4 us/frame
+[INFO] dancetrack.ocsort sample 9/15: 38.6 us/frame
+[INFO] mot17.sushitrack sample 9/15: 12.9 us/frame
+[INFO] mot17.bytetrack sample 9/15: 48.6 us/frame
+[INFO] mot17.ocsort sample 9/15: 80.6 us/frame
+[INFO] mot20.sushitrack sample 9/15: 88.1 us/frame
+[INFO] mot20.bytetrack sample 9/15: 394.3 us/frame
+[INFO] mot20.ocsort sample 9/15: 863.5 us/frame
+[INFO] dancetrack.sushitrack sample 10/15: 6.4 us/frame
+[INFO] dancetrack.bytetrack sample 10/15: 19.2 us/frame
+[INFO] dancetrack.ocsort sample 10/15: 38.8 us/frame
+[INFO] mot17.sushitrack sample 10/15: 13.2 us/frame
+[INFO] mot17.bytetrack sample 10/15: 45.8 us/frame
+[INFO] mot17.ocsort sample 10/15: 79.7 us/frame
+[INFO] mot20.sushitrack sample 10/15: 90.3 us/frame
+[INFO] mot20.bytetrack sample 10/15: 429.7 us/frame
+[INFO] mot20.ocsort sample 10/15: 978.7 us/frame
+[INFO] dancetrack.sushitrack sample 11/15: 6.9 us/frame
+[INFO] dancetrack.bytetrack sample 11/15: 19.7 us/frame
+[INFO] dancetrack.ocsort sample 11/15: 39.8 us/frame
+[INFO] mot17.sushitrack sample 11/15: 12.8 us/frame
+[INFO] mot17.bytetrack sample 11/15: 48.8 us/frame
+[INFO] mot17.ocsort sample 11/15: 81.3 us/frame
+[INFO] mot20.sushitrack sample 11/15: 83.3 us/frame
+[INFO] mot20.bytetrack sample 11/15: 686.4 us/frame
+[INFO] mot20.ocsort sample 11/15: 845.7 us/frame
+[INFO] dancetrack.sushitrack sample 12/15: 6.7 us/frame
+[INFO] dancetrack.bytetrack sample 12/15: 18.7 us/frame
+[INFO] dancetrack.ocsort sample 12/15: 38.5 us/frame
+[INFO] mot17.sushitrack sample 12/15: 12.5 us/frame
+[INFO] mot17.bytetrack sample 12/15: 47.5 us/frame
+[INFO] mot17.ocsort sample 12/15: 80.1 us/frame
+[INFO] mot20.sushitrack sample 12/15: 83.3 us/frame
+[INFO] mot20.bytetrack sample 12/15: 401.9 us/frame
+[INFO] mot20.ocsort sample 12/15: 853.3 us/frame
+[INFO] dancetrack.sushitrack sample 13/15: 6.3 us/frame
+[INFO] dancetrack.bytetrack sample 13/15: 18.4 us/frame
+[INFO] dancetrack.ocsort sample 13/15: 38.9 us/frame
+[INFO] mot17.sushitrack sample 13/15: 13.0 us/frame
+[INFO] mot17.bytetrack sample 13/15: 47.8 us/frame
+[INFO] mot17.ocsort sample 13/15: 82.5 us/frame
+[INFO] mot20.sushitrack sample 13/15: 83.8 us/frame
+[INFO] mot20.bytetrack sample 13/15: 412.5 us/frame
+[INFO] mot20.ocsort sample 13/15: 829.7 us/frame
+[INFO] dancetrack.sushitrack sample 14/15: 6.4 us/frame
+[INFO] dancetrack.bytetrack sample 14/15: 18.9 us/frame
+[INFO] dancetrack.ocsort sample 14/15: 38.5 us/frame
+[INFO] mot17.sushitrack sample 14/15: 12.7 us/frame
+[INFO] mot17.bytetrack sample 14/15: 48.8 us/frame
+[INFO] mot17.ocsort sample 14/15: 82.2 us/frame
+[INFO] mot20.sushitrack sample 14/15: 83.9 us/frame
+[INFO] mot20.bytetrack sample 14/15: 419.3 us/frame
+[INFO] mot20.ocsort sample 14/15: 872.3 us/frame
+[INFO] dancetrack.sushitrack sample 15/15: 6.4 us/frame
+[INFO] dancetrack.bytetrack sample 15/15: 18.5 us/frame
+[INFO] dancetrack.ocsort sample 15/15: 38.7 us/frame
+[INFO] mot17.sushitrack sample 15/15: 12.6 us/frame
+[INFO] mot17.bytetrack sample 15/15: 46.1 us/frame
+[INFO] mot17.ocsort sample 15/15: 77.8 us/frame
+[INFO] mot20.sushitrack sample 15/15: 84.7 us/frame
+[INFO] mot20.bytetrack sample 15/15: 412.0 us/frame
+[INFO] mot20.ocsort sample 15/15: 872.7 us/frame
+[INFO] machine.cpu AMD Ryzen 5 7600X 6-Core Processor
+[INFO] machine.os Windows-10-10.0.19044-SP0
+[INFO] build.type release
+[INFO] build.isa baseline
+[INFO] build.compiler clang++.exe
+[INFO] tracker SushiTrack,ByteTrack,OCSORT
+[INFO] pinned.cpus 10
+[INFO] samples 15 runs
+[INFO] dancetrack.sushitrack.frames 41742 frames
+[INFO] dancetrack.sushitrack.latency.median 6.4 us/frame
+[INFO] dancetrack.sushitrack.latency.min 6.3 us/frame
+[INFO] dancetrack.sushitrack.latency.q1 6.4 us/frame
+[INFO] dancetrack.sushitrack.latency.q3 6.7 us/frame
+[INFO] dancetrack.sushitrack.latency.max 6.9 us/frame
+[INFO] dancetrack.sushitrack.throughput.median 155087 frames/s
+[INFO] dancetrack.bytetrack.frames 41742 frames
+[INFO] dancetrack.bytetrack.latency.median 18.5 us/frame
+[INFO] dancetrack.bytetrack.latency.min 18.2 us/frame
+[INFO] dancetrack.bytetrack.latency.q1 18.3 us/frame
+[INFO] dancetrack.bytetrack.latency.q3 19.3 us/frame
+[INFO] dancetrack.bytetrack.latency.max 19.7 us/frame
+[INFO] dancetrack.bytetrack.throughput.median 54137 frames/s
+[INFO] dancetrack.ocsort.frames 41742 frames
+[INFO] dancetrack.ocsort.latency.median 38.6 us/frame
+[INFO] dancetrack.ocsort.latency.min 36.5 us/frame
+[INFO] dancetrack.ocsort.latency.q1 38.2 us/frame
+[INFO] dancetrack.ocsort.latency.q3 39.0 us/frame
+[INFO] dancetrack.ocsort.latency.max 41.2 us/frame
+[INFO] dancetrack.ocsort.throughput.median 25896 frames/s
+[INFO] mot17.sushitrack.frames 21247 frames
+[INFO] mot17.sushitrack.latency.median 12.8 us/frame
+[INFO] mot17.sushitrack.latency.min 12.2 us/frame
+[INFO] mot17.sushitrack.latency.q1 12.6 us/frame
+[INFO] mot17.sushitrack.latency.q3 13.0 us/frame
+[INFO] mot17.sushitrack.latency.max 22.9 us/frame
+[INFO] mot17.sushitrack.throughput.median 78282 frames/s
+[INFO] mot17.bytetrack.frames 21247 frames
+[INFO] mot17.bytetrack.latency.median 47.8 us/frame
+[INFO] mot17.bytetrack.latency.min 45.3 us/frame
+[INFO] mot17.bytetrack.latency.q1 46.6 us/frame
+[INFO] mot17.bytetrack.latency.q3 48.8 us/frame
+[INFO] mot17.bytetrack.latency.max 74.5 us/frame
+[INFO] mot17.bytetrack.throughput.median 20901 frames/s
+[INFO] mot17.ocsort.frames 21247 frames
+[INFO] mot17.ocsort.latency.median 81.5 us/frame
+[INFO] mot17.ocsort.latency.min 77.6 us/frame
+[INFO] mot17.ocsort.latency.q1 79.7 us/frame
+[INFO] mot17.ocsort.latency.q3 82.6 us/frame
+[INFO] mot17.ocsort.latency.max 84.7 us/frame
+[INFO] mot17.ocsort.throughput.median 12271 frames/s
+[INFO] mot20.sushitrack.frames 17862 frames
+[INFO] mot20.sushitrack.latency.median 84.6 us/frame
+[INFO] mot20.sushitrack.latency.min 82.4 us/frame
+[INFO] mot20.sushitrack.latency.q1 83.6 us/frame
+[INFO] mot20.sushitrack.latency.q3 87.0 us/frame
+[INFO] mot20.sushitrack.latency.max 90.3 us/frame
+[INFO] mot20.sushitrack.throughput.median 11815 frames/s
+[INFO] mot20.bytetrack.frames 17862 frames
+[INFO] mot20.bytetrack.latency.median 412.5 us/frame
+[INFO] mot20.bytetrack.latency.min 394.3 us/frame
+[INFO] mot20.bytetrack.latency.q1 401.9 us/frame
+[INFO] mot20.bytetrack.latency.q3 425.6 us/frame
+[INFO] mot20.bytetrack.latency.max 686.4 us/frame
+[INFO] mot20.bytetrack.throughput.median 2424 frames/s
+[INFO] mot20.ocsort.frames 17862 frames
+[INFO] mot20.ocsort.latency.median 863.5 us/frame
+[INFO] mot20.ocsort.latency.min 801.0 us/frame
+[INFO] mot20.ocsort.latency.q1 829.7 us/frame
+[INFO] mot20.ocsort.latency.q3 907.0 us/frame
+[INFO] mot20.ocsort.latency.max 978.7 us/frame
+[INFO] mot20.ocsort.throughput.median 1158 frames/s

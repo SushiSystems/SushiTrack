@@ -55,18 +55,18 @@ names their sources. The version numbers of the library, the binding and the CLI
 
 ## Benchmarks
 
-Overall TrackEval results on the MOT17 and MOT20 train sets and DanceTrack, linear Kalman run,
-against the bundled ByteTrack and OC-SORT at matched parameters; latency is the mean single-threaded
-`update()` time per frame. The date, the commit and the machine of the run were not recorded.
+Against the bundled ByteTrack and OC-SORT at matched parameters, measured on 2026-12-16. Scores are
+over the MOT17 and MOT20 train sets and DanceTrack. Time is the median `update()` per frame on one
+core of a Ryzen 5 7600X, in a release build without AVX.
 
-| Tracker | HOTA | IDF1 | IDSW | Latency (µs/frame) |
-| --- | --- | --- | --- | --- |
-| SushiTrack | 45.7 % | 50.2 % | 9321 | 57 |
-| ByteTrack | 40.8 % | 46.8 % | 12316 | 103 |
-| OC-SORT | 44.3 % | 49.4 % | 8757 | 223 |
+| Tracker | HOTA | IDF1 | IDSW | MOT17, µs/frame | MOT20, µs/frame | DanceTrack, µs/frame |
+| --- | --- | --- | --- | --- | --- | --- |
+| SushiTrack | 45.9 % | 50.3 % | 9370 | 12.8 | 84.6 | 6.4 |
+| ByteTrack | 40.8 % | 46.8 % | 12316 | 47.8 | 412.5 | 18.5 |
+| OC-SORT | 44.3 % | 49.4 % | 8757 | 81.5 | 863.5 | 38.6 |
 
-OC-SORT leads on DanceTrack, 45.6 % HOTA against 44.9 %, and switches identity less often overall.
-[Benchmarks](docs/reference/BENCHMARKS.md) holds each data set and the IMM run.
+OC-SORT leads on DanceTrack, 45.6 % HOTA against 45.1 %, and switches identity less often.
+[Benchmarks](docs/reference/BENCHMARKS.md) holds each data set, the spread and the raw output.
 
 ## Documentation
 

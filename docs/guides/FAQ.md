@@ -137,24 +137,12 @@ default.
 
 ## How does SushiTrack compare with ByteTrack and OC-SORT?
 
-[Benchmarks](../reference/BENCHMARKS.md) records two runs on the MOT17 and MOT20 train sets and on
-DanceTrack against the bundled ByteTrack and OC-SORT references. In the linear Kalman run
-(`kalman_type=0`, with the tentative lifecycle, OCM and ORU on and ReID off) the overall figures
-are:
+It takes the least time per frame of the three on MOT17, MOT20 and DanceTrack and has the highest
+HOTA on MOT17 and MOT20. OC-SORT scores higher on DanceTrack and switches identity less often.
+[Benchmarks](../reference/BENCHMARKS.md) has the tables, the machine and the raw output.
 
-| Tracker | HOTA | Latency (µs/frame) |
-| --- | --- | --- |
-| SushiTrack | 45.7 % | 57 |
-| ByteTrack | 40.8 % | 103 |
-| OC-SORT | 44.3 % | 223 |
-
-On DanceTrack alone, OC-SORT scores 45.6 % HOTA in that run and SushiTrack 44.9 %. The second run
-changes only `kalman_type` to 2, the IMM estimator: SushiTrack reaches 45.8 % overall HOTA at
-218 µs per frame. Latency is the mean per-frame `update()` time, single-threaded, excluding I/O.
-The date, the commit and the machine of the runs were not recorded.
-
-`st eval --compare` runs all three trackers side by side and prints the same metrics table; see
-the [evaluation pipeline](EVALUATION.md).
+`st eval --compare` scores all three trackers side by side and `st bench --compare` times them; see
+the [evaluation pipeline](EVALUATION.md) and the [command line reference](../reference/CLI.md#st-bench).
 
 ## How does SushiTrack relate to the other Sushi Systems parts?
 

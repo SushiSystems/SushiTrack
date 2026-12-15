@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 2026-12-16 — docs: Recorded scores and single-core time per frame of the three trackers, with machine, commit, date and raw output (`docs/reference/BENCHMARKS.md`).
 - 2026-12-16 — docs: Removed `services/test_label`, a file that does not exist, from the service list of the CLI package page (B-50).
 - 2026-12-16 — cli: Split `st` into one module per command, on the command surface the Sushi CLIs share (`cli/sushitrack_cli/commands/`).
 - 2026-12-16 — cli: Added `st bench`, which times the trackers per frame on a chosen number of cores (`cli/sushitrack_cli/services/bench.py`).
