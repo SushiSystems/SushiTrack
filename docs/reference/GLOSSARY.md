@@ -40,7 +40,7 @@
 | TrackEval | The MOTChallenge evaluator under `third_party/TrackEval`; it computes HOTA, CLEAR and Identity metrics |
 | HOTA, DetA, AssA | Higher-order tracking accuracy and its detection and association parts |
 | MOTA, IDF1, IDSW | The CLEAR accuracy, the identity F1 score and the count of identity switches |
-| Deploy package | The `package/` tree `st deploy` assembles for a consumer outside this repository |
+| Deploy package | The `package/` tree `st package` assembles for a consumer outside this repository |
 | `st` | The developer CLI of this repository, also installed as `sushitrack` |
 | `sushicore` | The Sushi Systems package that gives every Sushi CLI its console, configuration layering and build driver |
 

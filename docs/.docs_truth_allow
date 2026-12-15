@@ -6,7 +6,7 @@
 ^(on_predict_start|on_predict_postprocess_end|add_callback|tracker_type|YOLO)$ # Ultralytics names the integration guide hooks into
 ^(asarray|argmax|tolist|zip)$ # numpy calls and a Python builtin in the Ultralytics example
 ^ultralytics/.*$ # a file of the Ultralytics package the integration guide edits
-^package/.*$ # the folder st deploy writes; it does not exist until a deploy runs
+^package/.*$ # the folder st package writes; it does not exist until one runs
 ^example/example\.c$ # a file inside a deploy package
 ^cli/config\.local\.toml$ # the per-machine override file, which git ignores
 ^third_party/(weight|video)/.*$ # the downloaded checkpoints and clips the inference guide names, which git ignores

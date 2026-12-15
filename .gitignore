@@ -8,7 +8,7 @@ bin/
 lib/
 out/
 
-# Deploy packages (written by `st deploy`)
+# Deploy packages (written by `st package`)
 package/
 
 # Benchmark sequences, kept on each machine; see docs/reference/DATA_LAYOUT.md

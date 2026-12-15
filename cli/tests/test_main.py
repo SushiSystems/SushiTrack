@@ -25,4 +25,4 @@ def test_running_the_package_prints_the_help_page():
         cwd=K_CLI_FOLDER, capture_output=True, text=True, timeout=120, check=False)
 
     assert result.returncode == 0, result.stderr
-    assert "Project" in [line.rstrip() for line in result.stdout.splitlines()]
+    assert "Build" in [line.rstrip() for line in result.stdout.splitlines()]

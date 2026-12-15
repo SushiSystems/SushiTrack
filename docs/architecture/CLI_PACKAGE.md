@@ -8,7 +8,8 @@ The CLI lives in `cli/` as the package `sushitrack-cli`. Its commands are in the
 | File | Purpose |
 |---|---|
 | `cli/pyproject.toml` | Package metadata; installed with pipx, provides the `st` and `sushitrack` entry points |
-| `cli/sushitrack_cli/cli.py` | Typer command declarations delegating to the service layer, plus the `container` sub-app and the shared `sushicore` surfaces |
+| `cli/sushitrack_cli/cli.py` | Builds the Typer application by calling each row of `commands.REGISTRATIONS`, and the two entry functions |
+| `cli/sushitrack_cli/commands/` | One module per command word, each with a `register(app)`: it declares the arguments, the help panel and the examples, and hands over to a service. `build`, `run`, `bench` and `check` are declared through `sushicore.command_surface`. `declaration.py` holds what the modules share |
 | `cli/sushitrack_cli/aliases.py` | The old command spellings `st` still answers to, each with its last day |
 | `cli/sushitrack_cli/errors.py` | The failures `st` prints as one line with exit code 1 |
 | `cli/sushitrack_cli/config.py` | Layered TOML config, `ST_*` overrides, project-root and path resolution via `sushicore.module_config` |
@@ -18,8 +19,8 @@ The CLI lives in `cli/` as the package `sushitrack-cli`. Its commands are in the
 | `cli/sushitrack_cli/process.py` | The `sushicore` process runner every service shares |
 | `cli/sushitrack_cli/workspace.py` | The `Workspace` each service acts through: the console, the runner, the capturer and the environment; `st` passes none, so the real ones apply |
 | `cli/sushitrack_cli/__main__.py` | Entry for `python -m sushitrack_cli` |
-| `cli/sushitrack_cli/services/` | build, tests (ctest and the pytest suite), test_label (the `--label` selection), label (`st eval`, `st clean --predictions`), infer, evaluate (TrackEval), deploy, docker, diag, artifacts, checks, runner |
-| `cli/sushitrack_cli/templates/` | The example sources and READMEs `st deploy` writes into a package |
+| `cli/sushitrack_cli/services/` | build, tests (ctest and the pytest suite), label (`st eval`, `st clean --predictions`), infer, evaluate (TrackEval), deploy (`st package`), docker, diag, artifacts, checks (`st doctor`), conformance (`st check`), runner, bench with its affinity adapters and machine description |
+| `cli/sushitrack_cli/templates/` | The example sources and READMEs `st package` writes into a package |
 | `cli/config.toml` | Tracked CLI defaults (`cli`, `paths`, `build`, `docker`, `test`, `tool` sections) |
 | `cli/tests/` | The pytest suite for the CLI, mirroring `cli/sushitrack_cli/`; `st test --cli` runs it, with no build |
 | `cli/sushistack.deps.toml` | SushiStack dependency fragment: the SushiLog pin and GoogleTest, the only port SushiTrack does not vendor |

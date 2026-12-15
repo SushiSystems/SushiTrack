@@ -25,7 +25,7 @@ library with `SUSHITRACK_LIB` or `lib_path`; see [Finding the library](#finding-
 Used in place, with `bindings/python` on `PYTHONPATH`, the module finds the library under
 `build/` by itself.
 
-`st deploy python` assembles a package that carries both; see
+`st package python` assembles a package that carries both; see
 [Deploy packages](../../docs/guides/DEPLOY_PACKAGES.md).
 
 ## Use

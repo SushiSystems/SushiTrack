@@ -177,3 +177,18 @@ def test_an_integer_field_that_cannot_read_its_value_keeps_it_and_warns(tmp_path
 
     assert cfg.build_jobs == 0
     assert said == ["env:ST_JOBS: 'many' is not an integer; keeping 0"]
+
+
+def test_a_tool_section_is_not_reported_as_an_unknown_setting(tmp_path):
+    """Loads a config.toml with a [tool] table without warning about its keys."""
+    marker = tmp_path / "include" / "SushiTrack" / "c_api" / "sushitrack_c.h"
+    marker.parent.mkdir(parents=True)
+    marker.write_text("", encoding="utf-8")
+    (tmp_path / "cli").mkdir()
+    (tmp_path / "cli" / "config.toml").write_text(
+        '[tool]\ncmake_exe = "cmake"\nctest_exe = "ctest"\n', encoding="utf-8")
+    warnings: list[str] = []
+
+    load_config(tmp_path, warn=warnings.append)
+
+    assert warnings == []

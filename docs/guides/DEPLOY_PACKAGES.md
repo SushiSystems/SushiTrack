@@ -2,7 +2,7 @@
 
 **Describes:** `cli/sushitrack_cli/services/deploy.py`
 
-`st build --deploy {cpp,python}` builds the library and then
+`st package {cpp,python}` builds the library and then
 assembles a **self-contained, copy-and-run package** under `package/` at the
 repository root. The package bundles what a downstream project needs (the
 compiled library, the headers or binding, a default config, and a working
@@ -16,16 +16,16 @@ get a Linux package (`.so`). There is no cross-compilation: to ship both
 platforms, run the deploy once on each.
 
 ```bash
-st build --deploy cpp        # C/C++ package
-st build --deploy python     # Python package
-st clean --yes && st build --deploy cpp   # clean rebuild, then deploy
+st package cpp --type release      # C/C++ package
+st package python --type release   # Python package
+st package cpp --no-build          # assemble from what is already built
 ```
 
 Deploy reuses the same artefacts a plain `st build` produces; it never needs
 a test target. If the shared library (or, on Windows, its import library) is
 missing, the deploy fails with an explicit message telling you to build first.
 
-## `--deploy cpp` layout
+## `st package cpp` layout
 
 Targets a C or C++ consumer through the **C ABI** (`SushiTrack/c_api/sushitrack_c.h`). That header
 includes `SushiTrack/c_api/sushitrack_export.hpp`, which holds preprocessor macros only, and nothing
@@ -67,7 +67,7 @@ resolvable at load time (DLL on `PATH`/beside the exe on Windows; RPATH or
 `sushitrack_create_from_config("sushitrack.json")` to pick up the bundled config, and
 edit that JSON to retune the algorithm without recompiling.
 
-## `--deploy python` layout
+## `st package python` layout
 
 Targets a Python consumer. The native library is bundled **inside** the package
 directory, beside the binding module, so the package is portable with no build

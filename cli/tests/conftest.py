@@ -28,7 +28,8 @@ if importlib.util.find_spec("sushicore") is None:  # pragma: no cover - import g
 from sushicore.console_memory import RecordingConsole  # noqa: E402  (after the guard)
 from sushicore.proc_memory import RecordingRunner  # noqa: E402
 
-from sushitrack_cli.workspace import Workspace  # noqa: E402  (needs cli/ on the path)
+from sushitrack_cli.config import ENV_OVERRIDES  # noqa: E402  (needs cli/ on the path)
+from sushitrack_cli.workspace import Workspace  # noqa: E402
 
 
 #: The timeout of each size, in seconds; see docs/guides/TESTING.md.
@@ -48,6 +49,13 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
         raise pytest.UsageError(f"every test carries exactly one size: {', '.join(wrong)}")
     for item in items:
         item.add_marker(pytest.mark.timeout(K_SIZE_TIMEOUTS[_sizes_of(item)[0]]))
+
+
+@pytest.fixture(autouse=True)
+def _no_overrides_from_the_shell(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Removes the settings the shell overrides, so a test reads only what it wrote."""
+    for variable in ENV_OVERRIDES.values():
+        monkeypatch.delenv(variable, raising=False)
 
 
 def said(console: RecordingConsole, fragment: str) -> bool:

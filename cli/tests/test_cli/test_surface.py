@@ -17,6 +17,8 @@ from pathlib import Path
 import pytest
 from typer.testing import CliRunner
 
+from sushicore.command_surface import assert_registers_verbs
+
 from sushitrack_cli import cli
 
 pytestmark = pytest.mark.medium
@@ -29,8 +31,8 @@ K_PUBLISH_LIST = (
     'sections = ["guides"]\n'
 )
 K_VISIBLE = {
-    "build", "test", "run", "clean", "deploy", "container build", "container run",
-    "docs bundle", "eval", "infer", "status", "config", "paths", "env",
+    "build", "test", "check", "run", "bench", "clean", "package", "container build",
+    "container run", "docs bundle", "eval", "infer", "status", "config", "where", "env",
     "setup", "doctor", "link", "unlink",
 }
 K_SUSHICORE_GROUPS = ("backlog", "design")
@@ -64,6 +66,42 @@ def test_version_names_the_distribution_and_its_version():
 def test_describe_lists_every_visible_command_and_no_hidden_one():
     """Lists exactly the visible commands in the catalogue."""
     assert _described() == K_VISIBLE
+
+
+def test_every_canonical_verb_is_registered():
+    """Registers each verb of the command surface the Sushi CLIs share."""
+    assert_registers_verbs(cli.app)
+
+
+@pytest.mark.parametrize("word, expected", [
+    ("build", {"--type", "--sanitize", "--jobs", "--no-test", "--report"}),
+    ("run", {"--type", "--pick", "--all", "--no-build"}),
+    ("bench", {"--type", "--cores", "--samples", "--benchmark", "--no-build"}),
+    ("check", {"--report", "--rule"}),
+    ("package", {"--type", "--no-build"}),
+    ("eval", {"--type"}),
+])
+def test_a_command_offers_the_shared_flags(word, expected, monkeypatch):
+    """Lists the flags a user of another Sushi CLI reaches for on the word's help page."""
+    monkeypatch.setenv("COLUMNS", "200")
+    result = _invoke(word, "--help")
+    assert result.exit_code == 0, result.output
+    assert expected <= set(_plain(result.output).replace(",", " ").split())
+
+
+@pytest.mark.parametrize("old", ["deploy", "paths"])
+def test_an_old_word_is_absent_from_the_catalogue(old):
+    """Keeps a renamed word out of `st --describe`."""
+    assert old not in _described()
+
+
+def test_the_paths_word_still_prints_the_directories(tmp_path, monkeypatch, session):
+    """Runs `st where` when the old `paths` word is typed."""
+    _marked_checkout(tmp_path)
+    monkeypatch.chdir(tmp_path)
+    result = _invoke("paths", workspace=session.workspace)
+    assert result.exit_code == 0, result.output
+    assert session.said("Resolved paths")
 
 
 def test_test_offers_the_sanitizer_and_the_own_suite():
@@ -172,7 +210,7 @@ def _broken_checkout(root) -> None:
 def test_a_malformed_config_gives_one_line_and_exit_one(function, tmp_path):
     """Prints one `st:` line and exits 1 for a config.toml that is not TOML."""
     _broken_checkout(tmp_path)
-    script = ("import sys; sys.argv = ['st', 'paths']; from sushitrack_cli import cli; "
+    script = ("import sys; sys.argv = ['st', 'where']; from sushitrack_cli import cli; "
               f"cli.{function}()")
     environment = {**os.environ, "PYTHONPATH": str(Path(cli.__file__).resolve().parents[1])}
     finished = subprocess.run([sys.executable, "-c", script], cwd=tmp_path, env=environment,

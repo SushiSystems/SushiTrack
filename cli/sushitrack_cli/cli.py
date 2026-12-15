@@ -2,387 +2,41 @@
 # SushiTrack - https://github.com/SushiSystems/SushiTrack
 # Copyright (c) 2026-present Mustafa Garip & Sushi Systems
 # Licensed under the Apache License 2.0. See LICENSE.
-"""The SushiTrack developer CLI (`st` / `sushitrack`).
+"""Builds the SushiTrack developer CLI (`st` / `sushitrack`) and runs it.
 
-Thin Typer layer: each command parses arguments and delegates to :mod:`sushitrack_cli.services`,
-handing them the context object as their workspace; `st` leaves it unset, so the services use the
-real console and runner.
+Each command word is declared by its module in :mod:`sushitrack_cli.commands`; the work behind it
+is in :mod:`sushitrack_cli.services`.
 """
 
 from __future__ import annotations
 
 import sys
-import types
+from collections.abc import Sequence
 from pathlib import Path
-from typing import List, Optional, Sequence
 
 import typer
 from sushicore import entry as core_entry
-from sushicore.diag_commands import register_diagnostic_commands
-from sushicore.backlog import register_backlog_commands
-from sushicore.docs_bundle import register_docs_commands
-from sushicore.design import register_design_commands
-from sushicore.provision.commands import ModuleProvision, register_provision_commands
-from sushicore.clean_command import CleanExtra, register_clean_command
 from sushicore.root_options import register_root_options
-from sushicore.run_options import list_all_option, old_pick_option, pick_option
-from sushicore.testing import register_test_command
-from sushicore.typer_help import help_group
 
 from . import console
-from .aliases import ALIASES
-from .config import PROFILE, context, find_project_root, load_tool
-from .services import build as build_svc
-from .services import deploy as deploy_svc
-from .services import diag as diag_svc
-from .services import docker as docker_svc
-from .services import infer as infer_svc
-from .services import label as label_svc
-from .services import runner as run_svc
-from .services import tests as test_svc
-from .services.checks import st_checks
-from .services.build import BuildType, Sanitizer
-from .services.deploy import DeployKind
+from .commands import REGISTRATIONS
+from .commands.declaration import StHelpGroup
+from .config import PROFILE
 
-K_PROJECT = "Project"
-K_BENCHMARK = "Benchmark"
-K_DIAGNOSTICS = "Diagnostics"
 K_DISTRIBUTION = "sushitrack-cli"
 K_PROGRAMS = ("st", "sushitrack")
-K_FORWARDING = {"allow_extra_args": True, "ignore_unknown_options": True}
-
-_help_group = help_group(console.current)
 
 app = typer.Typer(
     name="st",
-    cls=_help_group,
-    help="SushiTrack developer CLI: build, test, run, eval, infer, container and docs.",
+    cls=StHelpGroup,
+    help="SushiTrack developer CLI: build, test, run and measure the tracker.",
     no_args_is_help=True,
     add_completion=False,
     rich_markup_mode="rich",
 )
 register_root_options(app, distribution=K_DISTRIBUTION)
-
-
-def _sanitize_option() -> typer.models.OptionInfo:
-    """Returns the default of a `--sanitize` parameter."""
-    return typer.Option(None, "--sanitize", case_sensitive=False,
-                        help="Sanitizer build: address (ASan and UBSan) | thread (TSan).")
-
-
-@app.command(
-    "build",
-    rich_help_panel=K_PROJECT,
-    epilog="st build\n"
-           "st build --type release  # Its own tree, build/default-release\n"
-           "st build --report  # Time and memory per kind of edge\n"
-           "st build --no-test  # Library only\n"
-           "st build --sanitize address  # ASan and UBSan; thread for TSan\n"
-           "st build --deploy cpp  # Build, then assemble package/",
-)
-def build(
-    ctx: typer.Context,
-    type: Optional[BuildType] = typer.Option(
-        None, "--type", "-t", case_sensitive=False,
-        help="Build type: debug | release | relwithdebinfo | minsizerel "
-             "(default: debug, or the configured build type). Each type has its own tree."),
-    no_test: bool = typer.Option(
-        False, "--no-test",
-        help="Skip the test targets (library only). Tests are built by default."),
-    jobs: Optional[int] = typer.Option(
-        None, "--jobs", "-j", help="Parallel build jobs (default: the hardware threads)."),
-    deploy: Optional[DeployKind] = typer.Option(
-        None, "--deploy", case_sensitive=False,
-        help="After building, assemble package/ for the given consumer."),
-    define: Optional[list[str]] = typer.Option(
-        None, "-D", metavar="VAR=VALUE",
-        help="Extra -D option passed straight to cmake (repeatable)."),
-    sanitize: Optional[Sanitizer] = _sanitize_option(),
-    report: bool = typer.Option(
-        False, "--report",
-        help="After the build, print the time and peak memory per kind of edge and the lowest "
-             "free memory. Writes build_report.json into the tree."),
-):
-    """Configure and build the project in the tree of its build type.
-
-    The tree is build/<name>-<type>: build/default-debug, build/default-release,
-    build/asan-debug. cmake configure runs only when the settings differ from what
-    the tree was configured with; a tree is never given another build type.
-    """
-    cfg, paths = context()
-    build_type = build_svc.normalize_build_type(type.value) if type else None
-    code = build_svc.build(
-        cfg, paths, build_type=build_type, jobs=jobs,
-        tests=not no_test,
-        defines=[f"-D{item}" for item in (define or [])], sanitizer=sanitize,
-        report=report, workspace=ctx.obj)
-    if code != 0 or not deploy:
-        raise typer.Exit(code)
-    raise typer.Exit(deploy_svc.deploy(paths, deploy.value, workspace=ctx.obj))
-
-
-register_test_command(app, test_svc.module_tests(context, panel=K_PROJECT))
-
-
-@app.command(
-    "run",
-    rich_help_panel=K_PROJECT,
-    context_settings=K_FORWARDING,
-    epilog="st run  # Pick an example from a list\n"
-           "st run --pick --all  # Pick from every program, tests and benchmarks included\n"
-           "st run sushitrack_tests\n"
-           "st run sushitrack_tests -- --gtest_filter='Small_TrackletTest.*'",
-)
-def run(
-    ctx: typer.Context,
-    target: Optional[str] = typer.Argument(
-        None, help="Executable name (exact, then substring match). "
-                    "Omit to pick from a list."),
-    pick: bool = pick_option(),
-    select: bool = old_pick_option(ALIASES, "st run --select", "--select", "-s"),
-    list_all: bool = list_all_option(),
-):
-    """Run a built executable."""
-    cfg, paths = context()
-    raise typer.Exit(run_svc.run(cfg, paths, target=target, pick=pick or select,
-                                 list_all=list_all, forwarded=list(ctx.args),
-                                 workspace=ctx.obj))
-
-
-register_clean_command(
-    app, lambda ctx: build_svc.clean_target(context()[1], workspace=ctx.obj),
-    program=PROFILE.program, panel=K_PROJECT,
-    names={None: build_svc.K_DEFAULT_TREE,
-           **{sanitizer.value: name for sanitizer, name in build_svc.K_SANITIZER_TREES.items()}},
-    build_types=[build_type.value for build_type in BuildType], whole_build=True,
-    with_all=build_svc.package_folders,
-    extra=CleanExtra("--predictions",
-                     "Select the pred/ folder of every benchmark sequence, which a clean of the "
-                     "build never takes.",
-                     lambda target: label_svc.prediction_folders(target.paths)))
-
-
-@app.command(
-    "deploy", rich_help_panel=K_PROJECT,
-    epilog="st deploy cpp\nst deploy python",
-)
-def deploy_cmd(
-    ctx: typer.Context,
-    kind: DeployKind = typer.Argument(..., help="Consumer flavour to assemble."),
-):
-    """Assemble package/ from the current build for C/C++ or Python consumers."""
-    _, paths = context()
-    raise typer.Exit(deploy_svc.deploy(paths, kind.value, workspace=ctx.obj))
-
-
-container_app = typer.Typer(
-    cls=_help_group,
-    help="Build the developer image and start a container from it.",
-    no_args_is_help=True,
-)
-app.add_typer(container_app, name="container", rich_help_panel=K_PROJECT)
-
-docker_alias_app = typer.Typer(
-    cls=_help_group,
-    help="The old spelling of `st container`.",
-    no_args_is_help=True,
-)
-app.add_typer(docker_alias_app, name="docker", hidden=True)
-
-
-@container_app.command(
-    "build",
-    context_settings=K_FORWARDING,
-    epilog="st container build\nst container build --no-cache",
-)
-def container_build(
-    ctx: typer.Context,
-    no_cache: bool = typer.Option(
-        False, "--no-cache", help="Rebuild every layer, ignoring Docker's cache."),
-):
-    """Build the SushiTrack Docker image."""
-    cfg, paths = context()
-    raise typer.Exit(docker_svc.build(cfg, paths, no_cache=no_cache,
-                                      forwarded=list(ctx.args), workspace=ctx.obj))
-
-
-@container_app.command(
-    "run",
-    context_settings=K_FORWARDING,
-    epilog="st container run\nst container run -- bash -lc 'echo hi'",
-)
-def container_run(
-    ctx: typer.Context,
-    no_gpu: bool = typer.Option(
-        False, "--no-gpu",
-        help="Omit --gpus all (no GPU available, or a CPU-only run)."),
-):
-    """Start the developer container with this repo mounted.
-
-    Args after `--` are the command to run inside the container, in place of
-    an interactive bash: st container run -- bash -lc 'echo hi'
-    """
-    cfg, paths = context()
-    raise typer.Exit(docker_svc.run(cfg, paths, no_gpu=no_gpu,
-                                    command=list(ctx.args) or None,
-                                    workspace=ctx.obj))
-
-
-ALIASES.command(docker_alias_app, "build", container_build, "st docker build",
-                hidden=False, context_settings=K_FORWARDING)
-ALIASES.command(docker_alias_app, "run", container_run, "st docker run",
-                hidden=False, context_settings=K_FORWARDING)
-
-register_docs_commands(
-    app,
-    program=PROFILE.program,
-    panel=K_PROJECT,
-    project_root=find_project_root,
-    report=lambda line: console.success(line),
-    group_cls=_help_group,
-)
-register_backlog_commands(
-    app,
-    program=PROFILE.program,
-    panel=K_PROJECT,
-    project_root=find_project_root,
-    group_cls=_help_group,
-)
-register_design_commands(
-    app,
-    program=PROFILE.program,
-    panel=K_PROJECT,
-    project_root=find_project_root,
-    group_cls=_help_group,
-)
-
-
-@app.command(
-    "eval",
-    rich_help_panel=K_BENCHMARK,
-    epilog="st eval  # every benchmark\n"
-           "st eval --benchmark mot17 --compare\n"
-           "st eval --scenario MOT17-04-DPM --compare\n"
-           "st eval --eval-only --export ./results\n"
-           "st eval --trackeval --private",
-)
-def evaluate(
-    ctx: typer.Context,
-    benchmark: Optional[str] = typer.Option(
-        None, "--benchmark", "-b", metavar="NAME",
-        help="Benchmark under applications/benchmarks/ to run: mot17, mot20 or dancetrack "
-             "(default: every benchmark)."),
-    scenario: Optional[str] = typer.Option(
-        None, "--scenario", metavar="NAME",
-        help="Sequence name or substring filter (default: every sequence)."),
-    tracker: Optional[str] = typer.Option(
-        None, "--tracker", metavar="NAME",
-        help="Tracker to run: sushitrack | bytetrack | ocsort."),
-    compare: bool = typer.Option(
-        False, "--compare", help="Run every tracker side by side."),
-    eval_only: bool = typer.Option(
-        False, "--eval-only",
-        help="Skip inference; re-score the existing pred/*.txt files."),
-    trackeval: bool = typer.Option(
-        False, "--trackeval",
-        help="Score with the official TrackEval script instead of the "
-             "internal runner."),
-    export: Optional[str] = typer.Option(
-        None, "--export", metavar="DIR",
-        help="Write CSV/JSON metric exports to DIR."),
-    private: bool = typer.Option(
-        False, "--private",
-        help="Only MOT sequences with private (YOLOX) detections."),
-    public: bool = typer.Option(
-        False, "--public",
-        help="Exclude MOT sequences with private detections."),
-):
-    """Run the MOT benchmarks and print TrackEval metrics.
-
-    Drives the mot_engine program over each benchmark's det.txt-backed sequences, then
-    scores the predictions (HOTA / DetA / AssA / MOTA / IDF1 / IDSW / latency).
-    """
-    cfg, paths = context()
-    key = label_svc.resolve_tracker(tracker or cfg.test_tracker)
-    raise typer.Exit(label_svc.evaluate_sequences(
-        cfg, paths, benchmark=benchmark, scenario=scenario, tracker=key, compare=compare,
-        eval_only=eval_only, trackeval=trackeval, export=export,
-        private=private, public=public, workspace=ctx.obj))
-
-
-@app.command(
-    "infer",
-    rich_help_panel=K_BENCHMARK,
-    context_settings=K_FORWARDING,
-    epilog="st infer -n yolox-x -c third_party/weight/mot17x.pth.tar "
-           "--source third_party/video/MOT17-04.mp4 --num-classes 1 --legacy\n"
-           "st infer --source 0 --tracker sushitrack --no-save --no-screen --stress",
-)
-def infer(
-    ctx: typer.Context,
-    source: Optional[str] = typer.Option(
-        None, "--source", metavar="PATH", help="Video path or camera index (required)."),
-    tracker: Optional[str] = typer.Option(
-        None, "--tracker", metavar="NAME",
-        help="Tracker to drive: sushitrack | bytetrack | ocsort."),
-    name: str = typer.Option("yolox-s", "--name", "-n", help="YOLOX model name."),
-    ckpt: Optional[str] = typer.Option(None, "--ckpt", "-c", help="YOLOX checkpoint path."),
-    device: str = typer.Option("gpu", "--device", help="cpu or gpu."),
-    conf: float = typer.Option(0.1, "--conf", help="Detection confidence threshold."),
-    nms: float = typer.Option(0.45, "--nms", help="NMS threshold."),
-    tsize: Optional[tuple[int, int]] = typer.Option(
-        None, "--tsize", metavar="H W",
-        help="Inference resolution H W (square: pass the same value twice)."),
-    num_classes: int = typer.Option(80, "--num-classes", help="YOLOX class count."),
-    legacy: bool = typer.Option(False, "--legacy", help="Legacy YOLOX normalisation."),
-    stress: bool = typer.Option(False, "--stress", help="Headless maximum-throughput mode."),
-    no_save: bool = typer.Option(False, "--no-save", help="Do not write an output video."),
-    save_name: Optional[str] = typer.Option(
-        None, "--save_name", help="Output video filename."),
-    mot_label: bool = typer.Option(
-        False, "--mot-label", help="Write detections to output/det.txt."),
-    no_screen: bool = typer.Option(False, "--no-screen", help="Disable the UI display."),
-    reid: bool = typer.Option(False, "--reid", help="Enable OSNet ReID embedding extraction."),
-    reid_model: str = typer.Option(
-        "osnet_x1_0.onnx", "--reid-model", help="Path to the ReID ONNX model."),
-):
-    """Run the YOLOX video inference pipeline through tracker_bridge.
-
-    Example: st infer --source clip.mp4 -c weights/mot17x.pth.tar --tsize 800 1440
-    """
-    cfg, paths = context()
-    args = types.SimpleNamespace(
-        source=source, tracker=tracker, name=name, ckpt=ckpt, device=device,
-        conf=conf, nms=nms, tsize=tsize, num_classes=num_classes, legacy=legacy,
-        stress=stress, no_save=no_save, save_name=save_name, mot_label=mot_label,
-        no_screen=no_screen, reid=reid, reid_model=reid_model,
-        forwarded=list(ctx.args))
-    raise typer.Exit(infer_svc.run(cfg, paths, args, workspace=ctx.obj))
-
-
-@app.command("status", rich_help_panel=K_DIAGNOSTICS, epilog="st status")
-def status(ctx: typer.Context):
-    """Show what is built, what is missing and which data sets are present."""
-    raise typer.Exit(diag_svc.status(*context(), workspace=ctx.obj))
-
-
-@app.command("paths", rich_help_panel=K_DIAGNOSTICS, epilog="st paths")
-def paths(ctx: typer.Context):
-    """Print the resolved project directories."""
-    raise typer.Exit(diag_svc.paths_show(*context(), workspace=ctx.obj))
-
-
-register_diagnostic_commands(
-    app, diag_svc.Diagnostics(context), program=PROFILE.program, panel=K_DIAGNOSTICS)
-
-register_provision_commands(app, ModuleProvision(
-    profile=PROFILE,
-    project_root=find_project_root,
-    load_config=load_tool,
-    console=console.current,
-    extra_checks=lambda: st_checks(context()[1]),
-    panel=K_DIAGNOSTICS,
-))
+for _register in REGISTRATIONS:
+    _register(app)
 
 
 def _program_name() -> str:

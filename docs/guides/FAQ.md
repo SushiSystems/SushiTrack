@@ -84,7 +84,7 @@ tracker.close()
 Source: not compiled
 
 `bindings/python/sushitrack.py` is a `ctypes` binding with no dependency outside the standard
-library. For a project outside this repository, `st build --deploy python` assembles `package/`
+library. For a project outside this repository, `st package python` assembles `package/`
 with the binding and the native library side by side; copy its `sushitrack/` directory into your
 source tree. The [binding README](../../bindings/python/README.md) lists the constructor arguments
 and the order in which the module looks for the library, and
@@ -101,7 +101,7 @@ Fill a `sushitrack_params_t` with `sushitrack_get_default_params`, create the tr
 `sushitrack_track_t` records through its last argument. The
 [C API reference](../reference/C_API.md) has the status codes and the track fields.
 
-`st build --deploy cpp` assembles `package/` with the headers, the library, a default
+`st package cpp` assembles `package/` with the headers, the library, a default
 `sushitrack.json` and `example/example.c` with its `CMakeLists.txt`. Add `package/include` to the
 include path and link against `package/lib/sushitrack.lib` on Windows or
 `package/lib/libsushitrack.so` on Linux. [Deploy packages](DEPLOY_PACKAGES.md) covers how the
@@ -113,7 +113,7 @@ SushiTrack builds on Windows and Linux. The compilers listed are MSVC 19.20 or l
 later and Clang 10 or later. The library is built as a shared library with hidden-by-default
 symbol visibility on every platform; only functions carrying `SUSHITRACK_API` are exported.
 
-A deploy package is platform-specific: `st build --deploy` copies the artefacts of the operating
+A deploy package is platform-specific: `st package` copies the artefacts of the operating
 system it runs on, a `.dll` and `.lib` on Windows or a `.so` on Linux. There is no
 cross-compilation, so shipping both platforms means running the deploy once on each.
 

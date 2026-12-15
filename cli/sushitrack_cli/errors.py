@@ -19,3 +19,7 @@ class UnknownBuildTypeError(SushiTrackCliError):
 
 class UnknownTrackerError(SushiTrackCliError):
     """Reports a tracker name the registry does not hold."""
+
+
+class AffinityError(SushiTrackCliError):
+    """Reports a request to pin a run to CPUs that this process cannot honour."""

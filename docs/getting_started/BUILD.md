@@ -13,8 +13,8 @@ st build --type release       # debug (default) | release | relwithdebinfo | min
 st build -j 4                 # parallel jobs (default: the hardware threads)
 st build --report             # time and peak memory per kind of edge
 st build -D CMAKE_UNITY_BUILD=ON   # extra -D passed straight to cmake
-st build --deploy cpp         # build, then assemble package/ for C/C++ consumers
-st build --deploy python      # build, then assemble package/ for Python consumers
+st package cpp --type release     # build, then assemble package/ for C/C++ consumers
+st package python --type release  # build, then assemble package/ for Python consumers
 ```
 
 The CMake options `st build` sets:
@@ -56,5 +56,5 @@ Artefacts land in `bin` of the tree, for example `build/default-debug/bin`: `sus
 run is in [Test suites](../guides/TESTING.md); how the tree is laid out is in
 [Build system](../architecture/BUILD_SYSTEM.md).
 
-`--deploy` additionally assembles a self-contained, redistributable `package/`
+`st package` assembles a self-contained, redistributable `package/`
 directory at the repository root; see [Deploy packages](../guides/DEPLOY_PACKAGES.md).

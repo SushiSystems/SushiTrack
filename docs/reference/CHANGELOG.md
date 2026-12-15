@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+- 2026-12-16 — docs: Removed `services/test_label`, a file that does not exist, from the service list of the CLI package page (B-50).
+- 2026-12-16 — cli: Split `st` into one module per command, on the command surface the Sushi CLIs share (`cli/sushitrack_cli/commands/`).
+- 2026-12-16 — cli: Added `st bench`, which times the trackers per frame on a chosen number of cores (`cli/sushitrack_cli/services/bench.py`).
+- 2026-12-16 — cli: Added `st check`, which runs the repository's checkers (`cli/sushitrack_cli/services/conformance.py`).
+- 2026-12-16 — cli: Renamed `deploy` to `package` and `paths` to `where`; the old words answer until 2027-03-25 (`cli/sushitrack_cli/aliases.py`).
+- 2026-12-16 — cli: Stopped warning that the keys of the `[tool]` section are not settings (`cli/sushitrack_cli/config.py`).
 - 2026-12-16 — build: Stopped compiling x86 builds for AVX2 by default, which crashed on CPUs without it, and added `SUSHITRACK_X86_ISA` with `baseline`, `avx2` and `native` (`cmake/SushiTrackBuildPolicy.cmake`).
 - 2026-12-16 — core: Fixed the solver letting a pair over the match threshold displace a valid match, and split it into independent groups (`source/association/lapjv_solver.cpp`).
 - 2026-12-16 — core: Fixed gate distances from a stale state by removing the factorisation cache of `KalmanFilter`; C++ consumers recompile (`source/filtering/kalman_filter.cpp`).

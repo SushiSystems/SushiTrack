@@ -2,7 +2,7 @@
 # SushiTrack - https://github.com/SushiSystems/SushiTrack
 # Copyright (c) 2026-present Mustafa Garip & Sushi Systems
 # Licensed under the Apache License 2.0. See LICENSE.
-"""Tests that st's help screen groups its commands under three headings, in order."""
+"""Tests that st's help screen groups its commands under the shared panels, in order."""
 
 from __future__ import annotations
 
@@ -15,25 +15,13 @@ from sushitrack_cli.cli import app
 pytestmark = pytest.mark.medium
 
 K_GROUPS = {
-    "Project": ["build", "test", "run", "clean", "deploy", "container", "docs"],
-    "Benchmark": ["eval", "infer"],
-    "Diagnostics": ["status", "config", "paths", "env", "setup", "doctor", "link", "unlink"],
+    "Build": ["build", "test", "check", "clean", "package", "docs"],
+    "Run": ["run", "bench"],
+    "Tracking": ["eval", "infer"],
+    "Environment": ["setup", "doctor", "link", "unlink", "config", "env", "where", "status",
+                    "container"],
+    "Records": ["backlog", "design"],
 }
-
-K_EXAMPLES = {
-    "build": "st build --type debug",
-    "test": "st test --suite unit",
-    "run": "st run unit_test",
-    "clean": "st clean",
-    "deploy": "st deploy cpp",
-    "eval": "st eval --compare",
-    "config": "st config",
-    "paths": "st paths",
-    "env": "st env --all",
-}
-
-# Commands whose --help is forwarded to the program they run, so Typer draws no page.
-K_FORWARDING = {"infer"}
 
 
 def _run(*args: str) -> str:
@@ -56,7 +44,7 @@ def _commands_by_heading(page: str) -> dict[str, list[str]]:
     return grouped
 
 
-def test_root_help_lists_the_three_groups_in_order():
+def test_root_help_lists_the_groups_in_order():
     lines = [line.rstrip() for line in _run("--help").splitlines()]
     positions = [lines.index(heading) for heading in K_GROUPS if heading in lines]
     assert positions == sorted(positions)

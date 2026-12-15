@@ -171,3 +171,24 @@ def deploy(paths, kind, workspace=None):
         return 1
     console.success(f"Package ready at {pkg_dir}")
     return 0
+
+
+def package(context, kind: str, build_type: str | None = None, build: bool = True,
+            workspace=None) -> int:
+    """Builds unless told not to, then assembles ``package/`` from that tree.
+
+    Args:
+        context: Returns the (config, paths) pair for the build type it is given.
+        kind: The consumer flavour, "cpp" or "python".
+        build_type: The tree to package; none takes the configured one.
+        build: False assembles from what is already built.
+        workspace: What the run prints and builds through; none uses the real ones.
+    """
+    from .build import build as build_tree  # services.build imports this module
+
+    cfg, paths = context(build_type=build_type)
+    if build:
+        code = build_tree(cfg, paths, workspace=workspace)
+        if code != 0:
+            return code
+    return deploy(paths, kind, workspace=workspace)

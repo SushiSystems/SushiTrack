@@ -6,10 +6,12 @@
 
 import enum
 import shutil
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
 
 from sushicore import build_admission, build_report
+from sushicore.command_surface import BuildRequest
 from sushicore.build_tree import refuse_another_build_type, tree_dir
 from sushicore.cmake_driver import CleanTreeError
 from sushicore.provision.sushi_packages import PackageError
@@ -19,6 +21,7 @@ from .. import library_packages
 from ..config import K_DEFAULT_TREE, PROFILE
 from ..errors import UnknownBuildTypeError
 from ..workspace import Workspace, current_workspace
+from . import deploy as deploy_svc
 
 BUILD_TYPES = ("Release", "Debug", "RelWithDebInfo", "MinSizeRel")
 
@@ -240,3 +243,30 @@ def clean_target(paths, workspace=None) -> CleanTarget:
 def package_folders(target: CleanTarget) -> list[Path]:
     """Returns the assembled package directory, which a clean of every tree removes as well."""
     return [Path(target.paths.package)]
+
+
+class TreeBuild:
+    """Serves `st build`: turns a shared build request into a build of one of st's trees.
+
+    Args:
+        context: Returns the (config, paths) pair for the build type it is given.
+    """
+
+    __slots__ = ("_context",)
+
+    def __init__(self, context: Callable[..., tuple]) -> None:
+        self._context = context
+
+    def build(self, request: BuildRequest) -> int:
+        """Builds the tree of *request*, assembles the package the old flag asks for, and
+        returns the exit code of the first step that failed."""
+        cfg, paths = self._context(build_type=request.build_type)
+        code = build(
+            cfg, paths, jobs=request.jobs, tests=request.tests,
+            defines=[f"-D{entry}" for entry in request.defines],
+            sanitizer=Sanitizer(request.sanitizers[0]) if request.sanitizers else None,
+            report=request.report, workspace=request.obj)
+        kind = request.extra.get("deploy")
+        if code != 0 or kind is None:
+            return code
+        return deploy_svc.deploy(paths, kind.value, workspace=request.obj)

@@ -28,7 +28,7 @@ Nothing in this table is stored in the repository.
 
 | Component | Declared in | Version | Licence |
 | --- | --- | --- | --- |
-| SushiLog | `cli/sushistack.deps.toml` | `v0.5.2`, commit `79128e8c`; `st setup` fetches it, or a sibling checkout `../sushilog` is used; `st deploy` ships `sushilog.dll` or `libsushilog.so` | A Sushi Systems library under the Apache License 2.0, which covers every SushiLog version |
+| SushiLog | `cli/sushistack.deps.toml` | `v0.5.2`, commit `79128e8c`; `st setup` fetches it, or a sibling checkout `../sushilog` is used; `st package` ships `sushilog.dll` or `libsushilog.so` | A Sushi Systems library under the Apache License 2.0, which covers every SushiLog version |
 | SushiProfiler | `cli/sushistack.deps.toml` | `v0.5.2`, commit `cc871c11`; `st setup` fetches it, or a sibling checkout `../sushiprofiler` is used | A Sushi Systems library under the Apache License 2.0 |
 | GoogleTest | `cli/sushistack.deps.toml`, `.config/conda/environment.yml` | 1.17.0 in `.config/conda/environment.yml`; unpinned in the fragment | BSD-3-Clause |
 | typer, rich, pytest, pytest-timeout | `cli/pyproject.toml` | lower bounds only | MIT |
@@ -94,7 +94,7 @@ python -m sushicore.tools.licensing.write_license_block . \
 
 ## Redistributed binaries
 
-The repository tracks no binary. `st deploy` builds a package from the public headers, the
+The repository tracks no binary. `st package` builds a package from the public headers, the
 compiled library, the Python binding and `sushitrack.json`; the library in it contains JSON
 for Modern C++, Eigen and the ported files above. Each package carries `LICENSE`, this file and
 the licence texts of that code under `licenses/`.

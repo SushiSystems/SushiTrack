@@ -19,7 +19,7 @@ from pathlib import Path
 from sushicore.build_admission import hardware_threads
 from sushicore.build_tree import K_DEFAULT_BUILD_TYPE, tree_dir
 from sushicore.config_base import load_tool_config
-from sushicore.errors import ProjectRootNotFoundError
+from sushicore.errors import ProjectRootNotFoundError, SushiCoreError
 from sushicore.module_config import ModuleConfig
 from sushicore.profile import ModuleProfile
 from sushicore.stack_config import StackConfig
@@ -27,6 +27,9 @@ from sushicore.workspace import read_toml
 
 #: The name of the plain tree; a sanitizer tree is named by its sanitizer.
 K_DEFAULT_TREE = "default"
+
+#: The values of `--type`, in the order the help page offers them.
+K_BUILD_TYPE_CHOICES = ("debug", "relwithdebinfo", "minsizerel", "release")
 
 #: The compiler a consumer's package build hands the CLI; it outranks the configured one.
 K_STACK_CXX_ENV = "SUSHISTACK_CXX"
@@ -213,7 +216,8 @@ def _apply_document(cfg, document, origin, warn):
     known = {f.name for f in fields(cfg)}
     legacy = _legacy_pairs(document)
     for section, values in _merge_platform(document).items():
-        if not isinstance(values, dict):
+        # [tool] loads through sushicore as ToolSettings and is not a section of Config.
+        if not isinstance(values, dict) or section == "tool":
             continue
         for key, value in values.items():
             name = f"{section}_{key}"
@@ -360,8 +364,39 @@ class Paths:
         }
 
 
-def context(root=None):
-    """The (config, paths) pair every service starts from."""
+def _quiet_config() -> Config | None:
+    """Returns the configuration without printing, or None when it cannot be read.
+
+    The command that runs loads the configuration again and reports what is wrong with it.
+    """
+    try:
+        return load_config(find_project_root(), warn=lambda _message: None)
+    except (SushiCoreError, ValueError, OSError):
+        return None
+
+
+def default_build_type() -> str:
+    """Returns the value `--type` takes when it is not given: the configured type, else debug."""
+    cfg = _quiet_config()
+    configured = cfg.build_type.lower() if cfg is not None else ""
+    return configured if configured in K_BUILD_TYPE_CHOICES else K_DEFAULT_BUILD_TYPE.lower()
+
+
+def configured_jobs() -> int | None:
+    """Returns the `build.jobs` setting, or None when none is configured."""
+    cfg = _quiet_config()
+    return cfg.build_jobs if cfg is not None and cfg.build_jobs > 0 else None
+
+
+def context(build_type: str | None = None, root=None):
+    """Returns the (config, paths) pair every service starts from.
+
+    Args:
+        build_type: Replaces the configured build type, so the paths name that type's tree.
+        root: The checkout; none finds the one the process runs in.
+    """
     resolved_root = root or find_project_root()
     cfg = load_config(resolved_root)
+    if build_type:
+        cfg.build_type = build_type
     return cfg, Paths(cfg, resolved_root)

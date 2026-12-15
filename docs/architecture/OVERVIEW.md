@@ -458,7 +458,7 @@ The shared library is located via an explicit path, the `SUSHITRACK_LIB`
 environment variable, the directory next to the binding module (for deploy
 packages), or the `build/` output tree.
 
-`st build --deploy {cpp,python}` assembles a self-contained
+`st package {cpp,python}` assembles a self-contained
 `package/` with the compiled library, the headers or binding, a default config,
 and a runnable example. The deploy is platform-specific (it copies the artefacts
 for the host OS).

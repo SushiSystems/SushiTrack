@@ -39,7 +39,7 @@ environment variables on the consumer side.
 portable Python package and copy it next to your Ultralytics code:
 
 ```bash
-st build --deploy python      # builds + assembles package/
+st package python --type release   # builds + assembles package/
 # then, in your Ultralytics project:
 cp -r /path/to/sushitrack/package/sushitrack   ./sushitrack      # bundles the .py + native lib
 ```
