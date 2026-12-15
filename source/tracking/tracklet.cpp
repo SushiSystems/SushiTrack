@@ -98,7 +98,7 @@ namespace SushiTrack
           tracklet_len_(0),
           hits_(0),
           consecutive_hits_(0),
-          max_feature_history_(static_cast<size_t>(max_feature_history)),
+          max_feature_history_(static_cast<size_t>(std::max(0, max_feature_history))),
           ocm_delta_t_(std::max(1, ocm_delta_t)),
           alpha_(alpha),
           enable_xyah_(enable_xyah),
@@ -506,7 +506,7 @@ namespace SushiTrack
         obs_history_.push_back({frame_id, cx, cy});
         while (obs_history_.size() > static_cast<size_t>(ocm_delta_t_) + 1)
         {
-            obs_history_.pop_front();
+            obs_history_.erase(obs_history_.begin());
         }
 
         if (obs_history_.size() < 2)
@@ -541,6 +541,9 @@ namespace SushiTrack
      */
     void Tracklet::capture_checkpoint()
     {
+        if (!enable_oru_)
+            return;
+
         last_obs_mean_ = mean_;
         last_obs_cov_ = covariance_;
         if (kf_)

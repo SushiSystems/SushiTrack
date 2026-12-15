@@ -440,7 +440,7 @@ namespace SushiTrack
                     float cx;
                     float cy;
             };
-            std::deque<ObsSample>
+            std::vector<ObsSample>
                 obs_history_; ///< Recent observation centres, capped to ocm_delta_t_ + 1, used to measure the direction of travel from raw detections.
 
             float last_dt_ = 1.0f;
@@ -475,6 +475,8 @@ namespace SushiTrack
 
             void add_feature_to_history(const std::vector<float>& feat)
             {
+                if (max_feature_history_ == 0U)
+                    return;
                 if (feature_history_.size() >= max_feature_history_)
                     feature_history_.pop_front();
                 feature_history_.push_back(feat);

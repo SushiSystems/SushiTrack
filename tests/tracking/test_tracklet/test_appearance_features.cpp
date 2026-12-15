@@ -229,3 +229,16 @@ TEST(Small_TrackletAppearanceTest, ChangingFeatureLengthWarnsOnce)
     EXPECT_EQ(log.count("Feature length 8 does not match the track's 4"), 1);
     EXPECT_EQ(log.level_of("does not match"), SushiLog::LogLevel::Warn);
 }
+
+/**
+ * @brief A tracklet whose feature history limit is zero keeps no history.
+ */
+TEST(Small_TrackletFeatureHistoryTest, AZeroLimitKeepsNoFeatures)
+{
+    auto t = make_tracklet(0);
+
+    t->update_features(unit_basis(3, 0));
+    t->update_features(unit_basis(3, 1));
+
+    EXPECT_TRUE(t->get_feature_history().empty());
+}
