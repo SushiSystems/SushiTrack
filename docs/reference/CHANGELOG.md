@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## v0.1.0 — 2026-12-16
+
+- 2026-12-16 — install_release: Release v0.1.0 with the inference on SushiAI and OpenCV (B-22).
+- 2026-12-16 — inference: Run the inference application on SushiAI and OpenCV (B-23).
 - 2026-12-16 — inference: Replaced the Python YOLOX pipeline with `sushitrack_infer`, a C++17 program on `SushiAI::vision_c` and OpenCV with detector, ReID and tracker plugin ports (`applications/inference/`).
 - 2026-12-16 — cli: Added `st setup --inference`, which fetches the pinned SushiAI and installs OpenCV, and made `st build --inference` build and link that SushiAI (`cli/sushistack.inference.deps.toml`).
 - 2026-12-16 — cli: Added `st model add` and `st model list`, so `st infer --model <name>` needs no file paths (`cli/sushitrack_cli/services/model_store.py`).
