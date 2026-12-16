@@ -305,7 +305,8 @@ See [Inference pipeline](../guides/INFERENCE.md) for plugin ABIs and the Python 
 
 `st model add <name> <checkpoint>` converts a PyTorch checkpoint with `sushiai_import` and stores
 the model in `models/<name>/`. The importer, the model file and the name map for `<name>` come from
-the SushiAI package of an inference build, so run `st build --inference` first.
+the SushiAI package of an inference build, so run `st build --inference` first. To convert a
+model again, delete its folder in `models/`.
 `st model list` prints the names `st infer --model` can find.
 
 ```bash

@@ -76,8 +76,8 @@ class ModelStore:
             run: Runs a command line in a folder and returns its exit code.
 
         Raises:
-            ModelStoreError: SushiAI describes no such model, the checkpoint is missing, or the
-                import fails.
+            ModelStoreError: The model is already added, SushiAI describes no such model, the
+                checkpoint is missing, or the import fails.
         """
         recipe = package.models / name.replace("-", "_")
         model, name_map = recipe / K_MODEL_FILE, recipe / K_MAP_FILE
@@ -88,8 +88,12 @@ class ModelStore:
         if not source.is_file():
             raise ModelStoreError(f"Checkpoint not found: {source}")
         target = self._folder.resolve() / name
+        if name in self.names():
+            raise ModelStoreError(
+                f"'{name}' is already added, in {target}. Delete that folder to convert it again.")
         target.mkdir(parents=True, exist_ok=True)
         weights = target / K_WEIGHTS_FILE
+        weights.unlink(missing_ok=True)
         code = run([str(package.importer), "weights", str(model), str(source),
                     "--map", str(name_map), "--output", str(weights)], package.prefix)
         if code != 0 or not weights.is_file():

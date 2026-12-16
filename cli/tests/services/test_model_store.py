@@ -63,6 +63,34 @@ def test_model_store_does_not_list_a_model_whose_import_failed(tmp_path):
     assert store.names() == []
 
 
+def test_model_store_refuses_a_name_that_is_already_added(tmp_path):
+    checkpoint = tmp_path / "mot17x.pth.tar"
+    checkpoint.write_bytes(b"checkpoint")
+    package = _sushiai(tmp_path)
+    store = ModelStore(tmp_path / "root")
+    store.add("yolox-x", checkpoint, package, _importer)
+
+    with pytest.raises(ModelStoreError, match="already added"):
+        store.add("yolox-x", checkpoint, package, _importer)
+
+
+def test_model_store_clears_the_weights_an_unfinished_import_left(tmp_path):
+    checkpoint = tmp_path / "mot17x.pth.tar"
+    checkpoint.write_bytes(b"checkpoint")
+    leftover = tmp_path / "root" / "models" / "yolox-x" / "weights.sushi"
+    leftover.parent.mkdir(parents=True)
+    leftover.write_bytes(b"half")
+    was_there: list[bool] = []
+
+    def run(command: list[str], cwd: Path) -> int:
+        was_there.append(leftover.exists())
+        return _importer(command, cwd)
+
+    ModelStore(tmp_path / "root").add("yolox-x", checkpoint, _sushiai(tmp_path), run)
+
+    assert was_there == [False]
+
+
 def test_model_store_converts_with_the_importer_the_package_ships(tmp_path):
     checkpoint = tmp_path / "mot17x.pth.tar"
     checkpoint.write_bytes(b"checkpoint")
