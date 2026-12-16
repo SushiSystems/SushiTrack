@@ -86,7 +86,24 @@ extern "C"
     TRACKER_BRIDGE_API void delete_tracker(void* tracker);
 
     /**
-     * @brief Runs one frame and writes at most @p max_results tracks.
+     * @brief Adapts timing-dependent parameters of @p tracker to @p fps frames per second.
+     * @return TRACKER_BRIDGE_OK, TRACKER_BRIDGE_INVALID_ARGUMENT or TRACKER_BRIDGE_ERROR.
+     */
+    TRACKER_BRIDGE_API tracker_bridge_status_t tracker_set_frame_rate_c(void* tracker, int fps);
+
+    /**
+     * @brief Runs one frame with time delta @p dt seconds and writes at most @p max_results tracks.
+     * @param dt Positive finite seconds since the previous frame.
+     * @param num_results Receives the number of tracks written.
+     * @return TRACKER_BRIDGE_OK, TRACKER_BRIDGE_TRUNCATED, TRACKER_BRIDGE_INVALID_ARGUMENT or
+     *         TRACKER_BRIDGE_ERROR; each refusal and error is logged under `tracker_bridge`.
+     */
+    TRACKER_BRIDGE_API tracker_bridge_status_t tracker_process_dt_c(
+        void* tracker, const CDetection* detections, int num_detections, float dt,
+        CTrackResult* results, int* num_results, int max_results);
+
+    /**
+     * @brief Runs one frame with dt = 1.0 and writes at most @p max_results tracks.
      * @param num_results Receives the number of tracks written. It is left alone when @p tracker,
      *        @p results or @p num_results is null, and 0 for any other refusal or error.
      * @return TRACKER_BRIDGE_OK, TRACKER_BRIDGE_TRUNCATED, TRACKER_BRIDGE_INVALID_ARGUMENT or

@@ -1,0 +1,39 @@
+# yolox_recipe.py
+# SushiTrack - https://github.com/SushiSystems/SushiTrack
+# Copyright (c) 2026-present Mustafa Garip & Sushi Systems
+# Licensed under the Apache License 2.0. See LICENSE.
+"""Reference DetectorPort wrapping an external user-installed YOLOX detector."""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Sequence
+from typing import Any, final
+
+from ..ports import DetectionItem
+
+
+@final
+class ExternalYoloxDetectorPort:
+    """Adapts a user-supplied YOLOX inference callable returning `[x1, y1, x2, y2, score, cls]`.
+
+    For stock zero-PyTorch inference, import ByteTrack's `mot17x.pth.tar` once through
+    `sa import weights` and run it directly via `st infer --model ... --weights ...`.
+    """
+
+    def __init__(self, predict_xyxy: Callable[[Any], Sequence[Sequence[float]]],
+                 allowed_classes: set[int] | None = None) -> None:
+        self._predict = predict_xyxy
+        self._allowed = allowed_classes
+
+    def detect(self, frame: Any) -> list[DetectionItem]:
+        """Convert external YOLOX xyxy detections into top-left DetectionItems."""
+        out: list[DetectionItem] = []
+        for row in self._predict(frame):
+            x1, y1, x2, y2, score, cls_id = row[:6]
+            label = int(cls_id)
+            if self._allowed is not None and label not in self._allowed:
+                continue
+            w, h = float(x2 - x1), float(y2 - y1)
+            if w > 0.0 and h > 0.0:
+                out.append(DetectionItem(float(x1), float(y1), w, h, float(score), label))
+        return out

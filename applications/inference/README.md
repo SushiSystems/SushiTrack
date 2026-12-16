@@ -1,14 +1,30 @@
-# inference
+# applications/inference
 
-The YOLOX video pipeline behind `st infer`: it detects objects in a video or a camera stream and
-tracks them through `tracker_bridge`.
+Layered C++17 inference and tracking application built on stock `SushiAI::vision_c` and isolated
+OpenCV I/O, with narrow open ports for external detectors, ReID models and trackers.
 
-| File | Holds |
-| --- | --- |
-| `demo.py` | The command line `st infer` launches |
-| `pipeline.py` | The detector, the optional re-identification model and the frame loop |
-| `tracker_bridge.py` | The `ctypes` wrapper over `tracker_bridge.dll` or `libtracker_bridge.so` |
-| `messages.py` | Its output: progress and results on stdout, problems on stderr |
+## Owns
 
-It needs a `st build` and the Python packages of `.config/conda/environment.yml`. The
-[Inference pipeline](../../docs/guides/INFERENCE.md) says how to run it.
+- `core/` (`sushitrack_infer_core`): pure C++17 pipeline and abstractions (`FrameView`,
+  `FrameSource`, `Detector`, `FeatureExtractor`, `FrameSink`, `ComponentRegistry`,
+  `MotFileDetector`, `MotDetectionWriterSink`, `MotPredictionWriterSink`, `PluginDetector`,
+  `PluginFeatureExtractor`, `ProfileFrameSink`, `TrackingPipeline`). Builds and unit-tests with no
+  SushiAI or OpenCV dependency.
+- `sushiai/`: the sole folder including `<SushiAI/c_api/vision_c.h>` (`SushiAIRuntimeHandle` with
+  ABI handshake, `SushiAIDetector`).
+- `opencv/`: the sole folder including `<opencv2/...>` (`OpenCvVideoSource`,
+  `ImageSequenceSource`, `OpenCvDisplaySink`, `OpenCvVideoWriterSink`).
+- `main.cpp` (`sushitrack_infer`): composition root built when `SUSHITRACK_BUILD_INFERENCE=ON`
+  (`st build --inference`).
+
+## Depends on
+
+- `sushitrack_infer_core`: `tracker_adapters`, `mot_engine_runner`.
+- `sushitrack_infer`: `sushitrack_infer_core`, `SushiAI::vision_c` (`PRIVATE`), OpenCV (`PRIVATE`).
+
+## Entry points
+
+- `st build --inference`
+- `st infer --model <model.json> --weights <model.sushi> --source <video|index|dir>`
+- `st infer --detector mot-file --detections <det.txt> --source <dir>`
+- `st infer --detector plugin --detector-plugin <lib> --source <video>`

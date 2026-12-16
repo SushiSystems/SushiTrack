@@ -26,14 +26,19 @@ def _announce_deploy(kind: Optional[DeployKind]) -> Optional[DeployKind]:
 
 
 def register(app: typer.Typer) -> None:
-    """Attaches `st build` to *app*, with the old `--deploy` flag hidden."""
+    """Attaches `st build` to *app*, with `--inference` and the old `--deploy` flag hidden."""
     deploy = CommandParameter(
         "deploy", Optional[DeployKind],
         typer.Option(None, "--deploy", case_sensitive=False, hidden=True,
                      callback=_announce_deploy))
+    inference = CommandParameter(
+        "inference", bool,
+        typer.Option(False, "--inference",
+                     help="Also build sushitrack_infer on SushiAI::vision_c and OpenCV."))
     register_build_command(
         app, TreeBuild(context), program=PROFILE.program, build_types=build_types(),
-        sanitizers=tuple(item.value for item in Sanitizer), parameters=(deploy,),
+        sanitizers=tuple(item.value for item in Sanitizer), parameters=(inference, deploy),
         examples=("st build --report  # Time and memory per kind of edge",
+                  "st build --inference  # Also build sushitrack_infer on SushiAI and OpenCV",
                   "st build -D SUSHITRACK_X86_ISA=avx2  # Haswell or later only"),
         configured_jobs=configured_jobs)

@@ -8,6 +8,7 @@ Every live topic has exactly one document in this folder.
 | Topic | State | About |
 | --- | --- | --- |
 | [CLI](CLI/README.md) | Shipped | st answers to the verbs, help panels and flags that every Sushi CLI shares. |
+| [INFERENCE](INFERENCE/README.md) | Open | SushiAI runs stock detection and ReID inside SushiTrack while narrow C++, C-plugin, Python and MOT-file ports stay open for external detectors, trackers and custom benchmarks. |
 | [MIGRATION](MIGRATION/README.md) | Open | The repository came from a project that carried another name, another licence and a layout of its own. |
 | [PROFILING](PROFILING/README.md) | Open | SushiTrack records its frame, stages, counters and track events through SushiProfiler, and the benchmark reads its latency from the record. |
 | [WEAK_CPU](WEAK_CPU/README.md) | Open | SushiTrack runs correctly and within a small frame budget on one or two cores of an ARM or a low-end x86 CPU. |

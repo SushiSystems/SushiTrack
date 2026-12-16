@@ -29,6 +29,7 @@
 
 #include <mot_runner.hpp>
 
+#include <algorithm>
 #include <chrono>
 #include <fstream>
 #include <sstream>
@@ -66,12 +67,16 @@ namespace MOTEngine
         if (!std::filesystem::exists(detections))
             throw std::runtime_error("det.txt not found: " + detections.string());
 
-        const int fps = read_frame_rate((base / "seqinfo.ini").string(), 30);
+        const std::string seqinfo_path = (base / "seqinfo.ini").string();
+        const int fps = read_frame_rate(seqinfo_path, 30);
         const float dt = 1.0f / static_cast<float>(fps);
         adapter.set_frame_rate(fps);
 
         const MOTFrames frames = read_mot_detections(detections.string());
-        if (frames.empty())
+        const int declared_length = read_seq_length(seqinfo_path);
+        const int max_det_frame = frames.empty() ? 0 : frames.rbegin()->first;
+        const int total_frames = std::max(declared_length, max_det_frame);
+        if (total_frames <= 0)
         {
             SUSHITRACK_LOG_WARN(K_MOT_ENGINE_LOG_CATEGORY,
                                 "{}: {} holds no detections; the sequence is skipped.", sequence,
@@ -88,11 +93,16 @@ namespace MOTEngine
             throw std::runtime_error("cannot write " + output.string());
 
         RunResult result;
-        FrameRecorder recorder(profiles, adapter.name(), sequence, frames.size());
+        const std::vector<TrackerBridge::MOTDetection> empty_dets;
+        FrameRecorder recorder(profiles, adapter.name(), sequence,
+                               static_cast<std::size_t>(total_frames));
         std::vector<std::pair<int, std::vector<TrackerBridge::TrackResult>>> reported;
-        reported.reserve(frames.size());
-        for (const auto& [frame, dets] : frames)
+        reported.reserve(static_cast<std::size_t>(total_frames));
+        for (int frame = 1; frame <= total_frames; ++frame)
         {
+            const auto found = frames.find(frame);
+            const std::vector<TrackerBridge::MOTDetection>& dets =
+                found != frames.end() ? found->second : empty_dets;
             recorder.begin_frame();
             const auto start = std::chrono::steady_clock::now();
             std::vector<TrackerBridge::TrackResult> tracks = adapter.update(dets, dt);

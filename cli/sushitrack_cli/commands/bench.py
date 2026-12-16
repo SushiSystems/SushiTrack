@@ -22,12 +22,18 @@ def _parameters() -> tuple[CommandParameter, ...]:
         CommandParameter("benchmark", Optional[str], typer.Option(
             None, "--benchmark", "-b", metavar="NAME",
             help="Benchmark to time: mot17, mot20 or dancetrack (default: every one).")),
+        CommandParameter("data", Optional[str], typer.Option(
+            None, "--data", metavar="DIR",
+            help="External benchmark root containing <seq>/det/det.txt to time.")),
         CommandParameter("tracker", Optional[str], typer.Option(
             None, "--tracker", metavar="NAME",
-            help="Tracker to time: sushitrack | bytetrack | ocsort.")),
+            help="Tracker to time: sushitrack, bytetrack, ocsort or a loaded plugin name.")),
+        CommandParameter("tracker_plugin", Optional[list[str]], typer.Option(
+            None, "--tracker-plugin", metavar="PATH",
+            help="Dynamic tracker plugin shared library (sushitrack_tracker_plugin_v1). Repeatable.")),
         CommandParameter("compare", bool, typer.Option(
             False, "--compare",
-            help="Time all three trackers, in turns within each sample.")),
+            help="Time all trackers side by side, in turns within each sample.")),
         CommandParameter("cores", Optional[int], typer.Option(
             None, "--cores", min=1, metavar="N",
             help="Pin the runs to N logical CPUs, taken from separate cores where the machine "

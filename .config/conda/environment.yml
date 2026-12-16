@@ -1,7 +1,5 @@
 name: sushitrack
 channels:
-  - pytorch
-  - nvidia
   - conda-forge
   - defaults
 dependencies:
@@ -26,10 +24,6 @@ dependencies:
   - tk=8.6.13
   - wheel=0.47.0
   - zstd=1.5.7
-  - pytorch
-  - torchvision
-  - torchaudio
-  - pytorch-cuda=12.1
   - pip:
       - absl-py==2.4.0
       - colorama==0.4.6

@@ -39,7 +39,7 @@ def test_groups_cover_build_infer_and_eval(st_paths):
 
 def test_infer_group_names_the_spec_modules(st_paths):
     names = {c.name for c in st_checks(st_paths) if c.group == "infer"}
-    assert names == {"yolox", "torch", "torchvision", "cv2", "pycocotools"}
+    assert names == {"sushiai", "opencv"}
 
 
 def test_eigen_is_required_and_found(st_paths):
@@ -49,9 +49,16 @@ def test_eigen_is_required_and_found(st_paths):
 
 def test_missing_python_module_fix_names_the_pip_package(st_paths, monkeypatch):
     monkeypatch.setattr("importlib.util.find_spec", lambda name: None)
-    result = _by_name(st_checks(st_paths))["cv2"].run()
+    result = _by_name(st_checks(st_paths))["numpy"].run()
     assert result.state is State.FAIL
-    assert result.fix == "pip install opencv-python"
+    assert result.fix == "pip install numpy"
+
+
+@pytest.mark.parametrize(("name", "seam"), [("sushiai", "_sushiai"), ("opencv", "_opencv")])
+def test_missing_inference_dependency_fix_is_the_inference_setup(st_paths, monkeypatch, name, seam):
+    monkeypatch.setattr(checks, seam, lambda *_: None)
+    result = _by_name(st_checks(st_paths))[name].run()
+    assert (result.state, result.fix) == (State.FAIL, "st setup --inference")
 
 
 def test_missing_datasets_fail_with_a_pointer_to_the_data_layout(st_paths):

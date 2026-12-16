@@ -27,12 +27,14 @@
  * @author Mustafa Garip
  */
 
+#include <limits>
 #include <vector>
 
 #include <gtest/gtest.h>
 
 #include <support/captured_log.hpp>
 #include <oc_sort_adapter.hpp>
+#include <plugin_tracker_adapter.hpp>
 #include <throwing_tracker_adapter.hpp>
 #include <tracker_adapter.hpp>
 #include <tracker_bridge.h>
@@ -242,4 +244,74 @@ TEST(Small_TrackerBridgeTest, ThrowingUpdateLogsOneError)
 TEST(Small_TrackerBridgeTest, DeletingANullTrackerIsIgnored)
 {
     EXPECT_NO_THROW(delete_tracker(nullptr));
+}
+
+namespace
+{
+    /** @brief Records the fps and dt forwarded through tracker_bridge C entry points. */
+    class RecordingTrackerAdapter final : public TrackerBridge::TrackerAdapter
+    {
+        public:
+            std::string name() const override { return "recording"; }
+
+            std::vector<TrackerBridge::TrackResult> update(
+                const std::vector<TrackerBridge::MOTDetection>& /*dets*/, float dt) override
+            {
+                last_dt = dt;
+                return {{1, 10.f, 20.f, 30.f, 40.f, 0.9f}};
+            }
+
+            void set_frame_rate(int fps) override { last_fps = fps; }
+
+            int last_fps = 0;
+            float last_dt = 0.0f;
+    };
+} // namespace
+
+/**
+ * @brief tracker_set_frame_rate_c and tracker_process_dt_c forward real fps and dt.
+ */
+TEST(Small_TrackerBridgeTest, SetFrameRateAndProcessDtForwardValues)
+{
+    RecordingTrackerAdapter adapter;
+    EXPECT_EQ(tracker_set_frame_rate_c(handle_of(adapter), 60), TRACKER_BRIDGE_OK);
+    EXPECT_EQ(adapter.last_fps, 60);
+
+    std::vector<CTrackResult> results(4);
+    int count = 0;
+    EXPECT_EQ(tracker_process_dt_c(handle_of(adapter), nullptr, 0, 1.0f / 60.0f, results.data(),
+                                   &count, 4),
+              TRACKER_BRIDGE_OK);
+    EXPECT_EQ(count, 1);
+    EXPECT_NEAR(adapter.last_dt, 1.0f / 60.0f, 1e-6f);
+}
+
+/**
+ * @brief Non-positive fps or non-positive/non-finite dt are refused with INVALID_ARGUMENT.
+ */
+TEST(Small_TrackerBridgeTest, InvalidFpsAndDtAreRefused)
+{
+    RecordingTrackerAdapter adapter;
+    EXPECT_EQ(tracker_set_frame_rate_c(handle_of(adapter), 0), TRACKER_BRIDGE_INVALID_ARGUMENT);
+    EXPECT_EQ(tracker_set_frame_rate_c(nullptr, 30), TRACKER_BRIDGE_INVALID_ARGUMENT);
+
+    std::vector<CTrackResult> results(4);
+    int count = 5;
+    EXPECT_EQ(tracker_process_dt_c(handle_of(adapter), nullptr, 0, 0.0f, results.data(), &count, 4),
+              TRACKER_BRIDGE_INVALID_ARGUMENT);
+    EXPECT_EQ(count, 0);
+    EXPECT_EQ(tracker_process_dt_c(handle_of(adapter), nullptr, 0,
+                                   std::numeric_limits<float>::quiet_NaN(), results.data(), &count,
+                                   4),
+              TRACKER_BRIDGE_INVALID_ARGUMENT);
+}
+
+/**
+ * @brief Loading a non-existent tracker plugin throws std::runtime_error.
+ */
+TEST(Small_TrackerBridgeTest, MissingTrackerPluginThrows)
+{
+    TrackerBridge::TrackerRegistry registry;
+    EXPECT_THROW((void)TrackerBridge::register_tracker_plugin(registry, "no_such_plugin.dll"),
+                 std::runtime_error);
 }

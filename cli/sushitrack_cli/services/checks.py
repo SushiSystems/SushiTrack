@@ -8,10 +8,16 @@ from __future__ import annotations
 
 import platform
 
+from sushicore.provision import home as provision_home
 from sushicore.provision.checks import path_check, python_module_check, tool_check
 from sushicore.provision.doctor import Check, CheckResult, FunctionCheck, State
 
-_PIP_NAMES = {"cv2": "opencv-python"}
+from .. import config
+from .inference_setup import K_DETECTOR_LIBRARY
+from .inference_tool import inference_tool
+from .opencv_install import default_candidates, find_opencv
+
+_INFERENCE_FIX = "st setup --inference"
 
 _DOCKER_WINDOWS_FIX = "winget install Docker.DockerDesktop"
 
@@ -33,8 +39,28 @@ def _docker_fix():
 
 def _python(module, group):
     """Return an optional check for *module* whose fix installs its pip package."""
-    fix = f"pip install {_PIP_NAMES.get(module, module)}"
-    return python_module_check(module, group, False, fix)
+    return python_module_check(module, group, False, f"pip install {module}")
+
+
+def _located(name, locate):
+    """Return an optional infer check passing when *locate* returns a path."""
+    def fn():
+        found = locate()
+        if found is not None:
+            return CheckResult(State.OK, str(found))
+        return CheckResult(State.FAIL, "not found", _INFERENCE_FIX)
+    return FunctionCheck(name, "infer", False, fn)
+
+
+def _sushiai(paths):
+    """Return the folder of the SushiAI checkout an inference build uses, or None."""
+    source = inference_tool(config.load_tool()).resolve_sushi(paths.root, K_DETECTOR_LIBRARY)
+    return source.path if source is not None else None
+
+
+def _opencv():
+    """Return the folder of the OpenCV an inference build links, or None."""
+    return find_opencv(default_candidates(config.IS_WINDOWS, provision_home.root()))
 
 
 def _datasets(paths):
@@ -55,11 +81,8 @@ def st_checks(paths) -> list[Check]:
     return [
         _submodule("eigen", paths, "eigen", "Eigen/Dense", "build", True),
         tool_check("docker", "docker", "build", False, _docker_fix()),
-        _submodule("yolox", paths, "yolox", "setup.py", "infer", False),
-        _python("torch", "infer"),
-        _python("torchvision", "infer"),
-        _python("cv2", "infer"),
-        _python("pycocotools", "infer"),
+        _located("sushiai", lambda: _sushiai(paths)),
+        _located("opencv", _opencv),
         _submodule("TrackEval", paths, "TrackEval",
                    "scripts/run_mot_challenge.py", "eval", False),
         _datasets(paths),

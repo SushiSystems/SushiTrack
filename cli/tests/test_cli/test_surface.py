@@ -33,7 +33,7 @@ K_PUBLISH_LIST = (
 K_VISIBLE = {
     "build", "test", "check", "run", "bench", "clean", "package", "container build",
     "container run", "docs bundle", "eval", "infer", "status", "config", "where", "env",
-    "setup", "doctor", "link", "unlink",
+    "model add", "model list", "setup", "doctor", "link", "unlink",
 }
 K_SUSHICORE_GROUPS = ("backlog", "design")
 

@@ -54,3 +54,5 @@ The list is generated in `docs/design/README.md`.
 **PROFILING**: SushiTrack records its frame, stages, counters and track events through SushiProfiler. See [the design](../design/PROFILING/README.md).
 
 **MIGRATION**: The repository came from a project that carried another name, another licence and a layout of its own. See [the design](../design/MIGRATION/README.md).
+
+**INFERENCE**: SushiAI runs stock detection and ReID inside SushiTrack while narrow C++, C-plugin, Python and MOT-file ports stay open for external detectors, trackers and custom benchmarks. See [the design](../design/INFERENCE/README.md).

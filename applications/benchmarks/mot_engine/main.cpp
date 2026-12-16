@@ -48,26 +48,30 @@
 #include <mot_engine_log_category.hpp>
 #include <mot_runner.hpp>
 #include <oc_sort_adapter.hpp>
+#include <plugin_tracker_adapter.hpp>
 #include <sushitrack_adapter.hpp>
 #include <tracker_adapter.hpp>
+#include <tracker_registry.hpp>
 
 namespace
 {
     /** @brief Holds the folders and the names the command line gives. */
     struct Arguments
     {
-            std::filesystem::path data;         /**< The sequences, one folder each. */
-            std::filesystem::path settings;     /**< bytetrack.json and ocsort.json. */
-            std::vector<std::string> trackers;  /**< sushitrack, bytetrack, ocsort. */
-            std::vector<std::string> sequences; /**< Every sequence under data when empty. */
-            std::filesystem::path profiles = "build/profiles"; /**< Profile folder; empty: none. */
+        std::filesystem::path data;         /**< The sequences, one folder each. */
+        std::filesystem::path settings;     /**< bytetrack.json and ocsort.json. */
+        std::vector<std::string> trackers;  /**< Built-in or plugin tracker names. */
+        std::vector<std::filesystem::path> tracker_plugins; /**< Dynamic tracker plugin paths. */
+        std::vector<std::string> sequences; /**< Every sequence under data when empty. */
+        std::filesystem::path profiles = "build/profiles"; /**< Profile folder; empty: none. */
     };
 
     /** @brief Prints how to call the program on stderr. */
     void print_usage()
     {
         std::cerr << "usage: mot_engine --data DIR --settings DIR [--tracker NAME]... "
-                     "[--sequence NAME]... [--profiles DIR | --no-profile]\n";
+                     "[--tracker-plugin PATH]... [--sequence NAME]... "
+                     "[--profiles DIR | --no-profile]\n";
     }
 
     /** @brief Reads the command line; returns false after naming what is wrong. */
@@ -93,6 +97,8 @@ namespace
                 args.settings = value;
             else if (flag == "--tracker")
                 args.trackers.push_back(value);
+            else if (flag == "--tracker-plugin")
+                args.tracker_plugins.emplace_back(value);
             else if (flag == "--sequence")
                 args.sequences.push_back(value);
             else if (flag == "--profiles")
@@ -103,24 +109,35 @@ namespace
                 return false;
             }
         }
-        if (args.trackers.empty())
-            args.trackers = {"sushitrack"};
         return !args.data.empty() && !args.settings.empty();
     }
 
-    /** @brief Returns the adapter of @p name, or nullptr for a name it does not know. */
-    std::unique_ptr<TrackerBridge::TrackerAdapter> make_adapter(const std::string& name,
-                                                                const Arguments& args)
+    /** @brief Populates a local TrackerRegistry with built-ins and loaded tracker plugins. */
+    TrackerBridge::TrackerRegistry build_registry(const Arguments& args,
+                                                  std::vector<std::string>& plugin_names)
     {
-        if (name == "sushitrack")
-            return std::make_unique<TrackerBridge::SushiTrackAdapter>();
-        if (name == "bytetrack")
-            return std::make_unique<TrackerBridge::ByteTrackAdapter>(
-                (args.settings / "bytetrack.json").string());
-        if (name == "ocsort")
-            return std::make_unique<TrackerBridge::OCSORTAdapter>(
-                (args.settings / "ocsort.json").string());
-        return nullptr;
+        TrackerBridge::TrackerRegistry registry;
+        const std::filesystem::path settings_dir = args.settings;
+        registry.register_tracker("sushitrack",
+                                  []
+                                  {
+                                      return std::make_unique<TrackerBridge::SushiTrackAdapter>();
+                                  });
+        registry.register_tracker("bytetrack",
+                                  [settings_dir]
+                                  {
+                                      return std::make_unique<TrackerBridge::ByteTrackAdapter>(
+                                          (settings_dir / "bytetrack.json").string());
+                                  });
+        registry.register_tracker("ocsort",
+                                  [settings_dir]
+                                  {
+                                      return std::make_unique<TrackerBridge::OCSORTAdapter>(
+                                          (settings_dir / "ocsort.json").string());
+                                  });
+        for (const std::filesystem::path& plugin_path : args.tracker_plugins)
+            plugin_names.push_back(TrackerBridge::register_tracker_plugin(registry, plugin_path));
+        return registry;
     }
 
     /** @brief Returns every sequence folder under @p data that holds det/det.txt, sorted. */
@@ -200,12 +217,26 @@ int main(int argc, char** argv)
         }
     }
 
+    std::vector<std::string> plugin_names;
+    TrackerBridge::TrackerRegistry registry;
+    try
+    {
+        registry = build_registry(args, plugin_names);
+    }
+    catch (const std::exception& error)
+    {
+        std::cerr << "mot_engine: " << error.what() << "\n";
+        return 1;
+    }
+    if (args.trackers.empty())
+        args.trackers = plugin_names.empty() ? std::vector<std::string>{"sushitrack"} : plugin_names;
+
     print_hardware_info();
     for (const std::string& tracker : args.trackers)
     {
         for (const std::string& sequence : args.sequences)
         {
-            std::unique_ptr<TrackerBridge::TrackerAdapter> adapter = make_adapter(tracker, args);
+            std::unique_ptr<TrackerBridge::TrackerAdapter> adapter = registry.create(tracker);
             if (!adapter)
             {
                 std::cerr << "mot_engine: unknown tracker " << tracker << "\n";

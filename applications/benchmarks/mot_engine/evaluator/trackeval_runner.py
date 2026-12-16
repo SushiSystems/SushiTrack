@@ -17,6 +17,7 @@ if _TRACKEVAL_DIR.exists() and str(_TRACKEVAL_DIR) not in sys.path:
     sys.path.insert(0, str(_TRACKEVAL_DIR))
 
 import messages as console
+from benchmark_spec import BenchmarkSpec, load_benchmark_spec
 
 def _ensure_trackeval() -> bool:
     """
@@ -114,16 +115,19 @@ class TrackEvalRunner:
     @brief Orchestrator for TrackEval-based evaluation.
     """
 
-    def __init__(self, data_root: str, split: str = "train", frame_rate: int = 30):
+    def __init__(self, data_root: str, split: str = "train", frame_rate: int = 30,
+                 spec: Optional[BenchmarkSpec] = None):
         """
         @brief Initializes runner with dataset parameters.
         @param data_root Root directory of the dataset.
         @param split Dataset split (train/test).
         @param frame_rate Sequence frame rate.
+        @param spec Optional BenchmarkSpec parsed from benchmark.json.
         """
         self.data_root  = Path(data_root)
         self.split      = split
-        self.frame_rate = frame_rate
+        self.spec       = spec or load_benchmark_spec(self.data_root)
+        self.frame_rate = self.spec.default_fps if self.spec.explicit else frame_rate
 
     def evaluate(
         self,
@@ -148,7 +152,7 @@ class TrackEvalRunner:
 
         groups: dict = {}
         for seq in scenarios:
-            bm = _detect_benchmark(seq)
+            bm = self.spec.benchmark_label_for_sequence(seq)
             groups.setdefault(bm, []).append(seq)
 
         results = {}
@@ -268,8 +272,8 @@ class TrackEvalRunner:
                 console.warn(f"No pred files for '{tracker_name}' -- skipping.")
                 return {}
 
-            benchmark = _detect_benchmark(submitted_seqs[0])
-            console.info(f"Benchmark inferred: {benchmark}")
+            benchmark = self.spec.benchmark_label_for_sequence(submitted_seqs[0])
+            console.info(f"Benchmark: {benchmark}")
             seqmap_dir = tmp / "seqmaps"
             seqmap_dir.mkdir(parents=True, exist_ok=True)
             with open(seqmap_dir / f"{benchmark}-{self.split}.txt", "w", encoding="utf-8") as f:

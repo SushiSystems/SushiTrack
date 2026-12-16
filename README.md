@@ -27,8 +27,8 @@ the same data as `sushitrack_object_t`; see [docs/reference/C_API.md](docs/refer
 
 The build needs a C++17 compiler, CMake, Ninja, GoogleTest, Python 3.11, and the SushiLog and
 SushiProfiler packages that `st setup` fetches;
-[docs/getting_started/INSTALL.md](docs/getting_started/INSTALL.md) lists the versions. Eigen,
-TrackEval and YOLOX are git submodules.
+[docs/getting_started/INSTALL.md](docs/getting_started/INSTALL.md) lists the versions. Eigen and
+TrackEval are git submodules.
 
 ### Standalone
 

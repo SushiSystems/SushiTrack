@@ -152,4 +152,35 @@ namespace MOTEngine
         }
         return parse_frame_rate(file, path, fallback);
     }
+
+    /**
+     * @brief Returns the `seqLength` of a `seqinfo.ini` read from @p lines, or 0 when absent or
+     *        not positive.
+     */
+    inline int parse_seq_length(std::istream& lines)
+    {
+        std::string line;
+        while (std::getline(lines, line))
+        {
+            if (line.rfind("seqLength=", 0) != 0)
+                continue;
+            std::stringstream number(line.substr(10));
+            int length = 0;
+            if (number >> length && length > 0)
+                return length;
+            break;
+        }
+        return 0;
+    }
+
+    /**
+     * @brief Returns the `seqLength` of a `seqinfo.ini`, or 0 when absent or unreadable.
+     */
+    inline int read_seq_length(const std::string& path)
+    {
+        std::ifstream file(path);
+        if (!file.is_open())
+            return 0;
+        return parse_seq_length(file);
+    }
 } // namespace MOTEngine

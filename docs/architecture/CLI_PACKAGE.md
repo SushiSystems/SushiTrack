@@ -19,7 +19,7 @@ The CLI lives in `cli/` as the package `sushitrack-cli`. Its commands are in the
 | `cli/sushitrack_cli/process.py` | The `sushicore` process runner every service shares |
 | `cli/sushitrack_cli/workspace.py` | The `Workspace` each service acts through: the console, the runner, the capturer and the environment; `st` passes none, so the real ones apply |
 | `cli/sushitrack_cli/__main__.py` | Entry for `python -m sushitrack_cli` |
-| `cli/sushitrack_cli/services/` | build, tests (ctest and the pytest suite), label (`st eval`, `st clean --predictions`), infer, evaluate (TrackEval), deploy (`st package`), docker, diag, artifacts, checks (`st doctor`), conformance (`st check`), runner, bench with its affinity adapters and machine description |
+| `cli/sushitrack_cli/services/` | build, tests (ctest and the pytest suite), label (`st eval`, `st clean --predictions`), infer with its setup, OpenCV install and model store (`st model`), evaluate (TrackEval), deploy (`st package`), docker, diag, artifacts, checks (`st doctor`), conformance (`st check`), runner, bench with its affinity adapters and machine description |
 | `cli/sushitrack_cli/templates/` | The example sources and READMEs `st package` writes into a package |
 | `cli/config.toml` | Tracked CLI defaults (`cli`, `paths`, `build`, `docker`, `test`, `tool` sections) |
 | `cli/tests/` | The pytest suite for the CLI, mirroring `cli/sushitrack_cli/`; `st test --cli` runs it, with no build |

@@ -18,8 +18,9 @@ Mahalanobis gating, the NSA and IMM motion estimators, observation-centric momen
 observation-centric re-update are optional and off in the compiled defaults. The
 [architecture overview](../architecture/OVERVIEW.md) describes each stage.
 
-The repository also holds a Python binding, the `st` developer CLI, a MOTChallenge and DanceTrack
-benchmark and a YOLOX video inference pipeline.
+The repository also holds a Python binding and stdlib open-port package (`bindings/python/`), the
+`st` developer CLI, a MOTChallenge and custom-dataset benchmark engine and a C++ video inference
+pipeline (`sushitrack_infer`) backed by `SushiAI` and open detector/tracker plugin ports.
 
 ## What do I need to build SushiTrack?
 
@@ -32,7 +33,7 @@ conda env create -f .config/conda/environment.yml
 conda activate sushitrack
 ```
 
-Eigen, TrackEval and YOLOX are git submodules, so run `git submodule update --init` after
+Eigen and TrackEval are git submodules, so run `git submodule update --init` after
 cloning. Docker is optional; CUDA inference in the container needs Engine 20.10 or later with the
 NVIDIA Container Toolkit. [Installing](../getting_started/INSTALL.md) lists every version.
 
@@ -59,7 +60,8 @@ st test
 ```
 
 `st build` configures and compiles the library and every test target; `st build --no-test`
-compiles the library only. The build type is `debug` unless `--type` names `release`,
+compiles the library only, and `st build --inference` also builds `sushitrack_infer` with
+`SushiAI::vision_c` and OpenCV. The build type is `debug` unless `--type` names `release`,
 `relwithdebinfo` or `minsizerel`, and each type builds in its own tree. The library lands at
 `build/default-<type>/bin/sushitrack.{dll,so}`.
 
@@ -169,8 +171,10 @@ The manual states these limits:
 - A single tracker instance is not designed for concurrent `update` calls. Construct one instance
   per stream.
 - The C API does not report which input detection produced each track.
-- No Ultralytics adapter is shipped. [Ultralytics integration](ULTRALYTICS_INTEGRATION.md) is a
-  recipe whose snippets you copy into your own project.
+- It does not bundle third-party detector weights or Python deep-learning runtimes. Stock video
+  inference uses `SushiAI` (`st model add` + `st infer`); external frameworks connect through the
+  MOT-file, C plugin or stdlib Python `Protocol` ports in [Inference pipeline](INFERENCE.md) and
+  [Ultralytics integration](ULTRALYTICS_INTEGRATION.md).
 - No built Docker image is published.
 
 Contributions from outside Sushi Systems are not accepted yet. Recorded defects are in

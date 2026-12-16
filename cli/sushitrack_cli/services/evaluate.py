@@ -6,11 +6,26 @@
 
 import shutil
 import sys
+from pathlib import Path
 
 from ..workspace import current_workspace
 
-# A MOT20 sequence is scored as MOT20; every other sequence is scored as MOT17.
-_BENCHMARKS = ("MOT17", "MOT20")
+
+def _load_spec(paths, data_root):
+    """Load BenchmarkSpec from *data_root*/benchmark.json using the evaluator module."""
+    repo_evaluator = (
+        Path(__file__).resolve().parents[3] / "applications" / "benchmarks" / "mot_engine" / "evaluator"
+    )
+    configured = getattr(paths, "evaluator", None)
+    for candidate in (configured, repo_evaluator):
+        if candidate is not None and (Path(candidate) / "benchmark_spec.py").is_file():
+            text = str(candidate)
+            if text not in sys.path:
+                sys.path.insert(0, text)
+            break
+    from benchmark_spec import load_benchmark_spec
+
+    return load_benchmark_spec(data_root)
 
 
 def _load_evaluator(console, paths):
@@ -77,24 +92,26 @@ def run_internal(paths, data_root, sequences, trackers, perf, export_dir=None,
     return 0
 
 
-def _stage_official_data(data_root, sequences, trackers, trackeval_dir):
+def _stage_official_data(data_root, sequences, trackers, trackeval_dir, spec):
     """Copy predictions and ground truth into TrackEval's expected tree.
 
-    The whole data/ tree is rebuilt each run: a leftover sequence from a previous
-    invocation would otherwise stay in the seqmap and be scored again.
+    Returns the set of benchmark labels staged so official TrackEval scores every group
+    without hardcoding MOT17/MOT20.
     """
     shutil.rmtree(trackeval_dir / "data", ignore_errors=True)
     staged = 0
+    benchmarks: set[str] = set()
 
     for tracker in trackers:
-        for seq_dir in sorted(data_root.iterdir()):
+        for seq_dir in sorted(Path(data_root).iterdir()):
             name = seq_dir.name
             if name not in sequences or not (seq_dir / "gt" / "gt.txt").exists():
                 continue
             prediction = seq_dir / "pred" / tracker / f"{name}.txt"
             if not prediction.exists():
                 continue
-            benchmark = "MOT20" if name.upper().startswith("MOT20") else "MOT17"
+            benchmark = spec.benchmark_label_for_sequence(name)
+            benchmarks.add(benchmark)
             tracker_dir = (trackeval_dir / "data" / "trackers" / "mot_challenge"
                            / f"{benchmark}-train" / tracker / "data")
             tracker_dir.mkdir(parents=True, exist_ok=True)
@@ -109,7 +126,7 @@ def _stage_official_data(data_root, sequences, trackers, trackeval_dir):
                 seqinfo = seq_dir / "seqinfo.ini"
                 if seqinfo.exists():
                     shutil.copy2(seqinfo, gt_dir / "seqinfo.ini")
-    return staged
+    return staged, sorted(benchmarks)
 
 
 def run_official(paths, data_root, sequences, trackers, workspace=None):
@@ -128,14 +145,15 @@ def run_official(paths, data_root, sequences, trackers, workspace=None):
         return 1
 
     console.header("TrackEval (official)")
-    staged = _stage_official_data(data_root, sequences, trackers, trackeval_dir)
+    spec = _load_spec(paths, data_root)
+    staged, benchmarks = _stage_official_data(data_root, sequences, trackers, trackeval_dir, spec)
     if not staged:
         console.error("No prediction files to evaluate. Run `st eval` "
                       "without --eval-only first.")
         return 1
 
     failures = 0
-    for benchmark in _BENCHMARKS:
+    for benchmark in benchmarks:
         available, all_sequences = [], set()
         for tracker in trackers:
             tracker_data = (trackeval_dir / "data" / "trackers" / "mot_challenge"

@@ -22,6 +22,7 @@ from ..config import K_DEFAULT_TREE, PROFILE
 from ..errors import UnknownBuildTypeError
 from ..workspace import Workspace, current_workspace
 from . import deploy as deploy_svc
+from .inference_tool import inference_tool
 
 BUILD_TYPES = ("Release", "Debug", "RelWithDebInfo", "MinSizeRel")
 
@@ -65,6 +66,8 @@ LIBRARY_TARGET = "sushitrack"
 TEST_TARGETS = ("sushitrack_tests", "sushitrack_application_tests")
 #: The applications every build makes: the inference bridge and the MOT benchmark.
 APPLICATION_TARGETS = ("tracker_bridge", "mot_engine")
+#: The optional stock inference executable built when --inference is passed.
+INFERENCE_TARGET = "sushitrack_infer"
 # The CMake options those targets are gated behind.
 TEST_OPTIONS = ("SUSHITRACK_BUILD_TESTS",)
 
@@ -127,12 +130,13 @@ def _configure_args(space, cfg, paths, build_dir, build_type, tests, generator_n
 
 
 def build(cfg, paths, build_type=None, jobs=None, tests=True,
-          defines=(), sanitizer=None, report=False, workspace=None):
+          defines=(), sanitizer=None, report=False, inference=False, workspace=None):
     """Configure when needed, then build st's targets in the tree of the build type.
 
     Args:
         sanitizer: Builds with this sanitizer, in the tree of its own.
         report: Measures the build and writes `build_report.json` into the tree.
+        inference: Builds `sushitrack_infer` against SushiAI::vision_c and OpenCV.
         workspace: What the build prints and runs through; none uses the real ones.
 
     Returns:
@@ -145,6 +149,11 @@ def build(cfg, paths, build_type=None, jobs=None, tests=True,
     build_type = build_type or normalize_build_type(cfg.build_type)
     build_dir = tree_for(paths, build_type, sanitizer)
     generator_name = generator(cfg)
+    wants_inference = inference or any(
+        d.startswith("-DSUSHITRACK_BUILD_INFERENCE=ON") for d in defines
+    )
+    if inference and not any(d.startswith("-DSUSHITRACK_BUILD_INFERENCE=") for d in defines):
+        defines = (*defines, "-DSUSHITRACK_BUILD_INFERENCE=ON")
     defines = (*sanitizer_defines(sanitizer), *defines)
     refuse_another_build_type(build_dir, build_type, [item.removeprefix("-D") for item in defines])
     build_admission.refuse_a_stopped_gate(build_dir)
@@ -159,19 +168,26 @@ def build(cfg, paths, build_type=None, jobs=None, tests=True,
     # The libraries are built packages made with this tree's compiler; CMake compiles none.
     compiler = cfg.tool.resolved_compiler(paths.root)
     try:
+        tool = inference_tool(cfg.tool) if wants_inference else cfg.tool
         packages = library_packages.resolve(
-            cfg.tool, paths.root, build_type, compiler, console.info, console.warn)
+            tool, paths.root, build_type, compiler, console.info, console.warn)
     except PackageError as error:
         console.error(str(error))
         return 1
-    defines = (*defines, *library_packages.compiler_arguments(compiler),
-               *library_packages.configure_arguments(cfg.tool, paths.root, packages),
+    extra_infer_defines: list[str] = []
+    if wants_inference:
+        extra_infer_defines = library_packages.inference_configure_extras(
+            cfg.tool, paths.root, defines)
+
+    defines = (*defines, *extra_infer_defines, *library_packages.compiler_arguments(compiler),
+               *library_packages.configure_arguments(tool, paths.root, packages),
                *(f"-D{entry}" for entry in build_admission.launcher_defines(
                    build_dir, build_admission.compiler_cache(cfg.tool.ccache_exe))))
     stamp_key = _stamp_key(tests, generator_name, defines)
 
     configure = _needs_configure(space, build_dir, generator_name, stamp_key)
-    library_packages.record_run_dirs(build_dir, packages.run_dirs(cfg.tool.platform))
+    run_dirs = list(packages.run_dirs(cfg.tool.platform))
+    library_packages.record_run_dirs(build_dir, run_dirs)
     env = space.build_env(cfg.tool, build_dir)
 
     if configure:
@@ -187,7 +203,9 @@ def build(cfg, paths, build_type=None, jobs=None, tests=True,
         console.info("Build tree already configured for this configuration; "
                      "skipping cmake configure.")
 
-    targets = [LIBRARY_TARGET, *APPLICATION_TARGETS] + (list(TEST_TARGETS) if tests else [])
+    targets = [LIBRARY_TARGET, *APPLICATION_TARGETS] + (
+        [INFERENCE_TARGET] if wants_inference else []
+    ) + (list(TEST_TARGETS) if tests else [])
     console.info("Building...")
     offset = build_report.ninja_log_offset(build_dir)
     code = driver.compile(cfg.tool, build_dir, paths.root, env, config=build_type,
@@ -265,7 +283,8 @@ class TreeBuild:
             cfg, paths, jobs=request.jobs, tests=request.tests,
             defines=[f"-D{entry}" for entry in request.defines],
             sanitizer=Sanitizer(request.sanitizers[0]) if request.sanitizers else None,
-            report=request.report, workspace=request.obj)
+            report=request.report, inference=bool(request.extra.get("inference", False)),
+            workspace=request.obj)
         kind = request.extra.get("deploy")
         if code != 0 or kind is None:
             return code

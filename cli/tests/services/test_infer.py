@@ -2,38 +2,43 @@
 # SushiTrack - https://github.com/SushiSystems/SushiTrack
 # Copyright (c) 2026-present Mustafa Garip & Sushi Systems
 # Licensed under the Apache License 2.0. See LICENSE.
-"""`st infer` launches the demo through the workspace's runner."""
+"""`st infer` launches the compiled `sushitrack_infer` binary through the workspace's runner."""
 
 from __future__ import annotations
 
-import sys
 from types import SimpleNamespace
 
 import pytest
 
-from sushitrack_cli.services import infer
+from sushitrack_cli.services import artifacts, infer
 
 pytestmark = pytest.mark.medium
 
 
-def _args(source):
+def _args(source, **overrides):
     """Return the options `st infer` parsed, all at their defaults, for *source*."""
-    return SimpleNamespace(
-        source=source, tracker=None, name="yolox-s", ckpt=None, device="gpu", conf=0.1, nms=0.45,
-        tsize=None, num_classes=80, legacy=False, stress=False, no_save=False, save_name=None,
-        mot_label=False, no_screen=False, reid=False, reid_model="m.onnx", forwarded=[])
+    values = dict(
+        source=source, detector="sushiai", model="model.json", weights="weights.sushi",
+        detector_plugin=None, detector_config=None, detections=None, device="auto",
+        conf=None, nms=None, class_agnostic_nms=False, classes=None,
+        reid_plugin=None, reid_config=None, tracker=None, tracker_plugin=None,
+        tracker_config=None, emit_det=None, emit_pred=None, save=None,
+        headless=False, stress=False, profile=None, forwarded=[],
+    )
+    values.update(overrides)
+    return SimpleNamespace(**values)
 
 
 def _checkout(tmp_path):
-    """Return the paths of a checkout whose inference folder holds a demo.py."""
-    inference = tmp_path / "inference"
-    inference.mkdir()
-    (inference / "demo.py").write_text("", encoding="utf-8")
-    return SimpleNamespace(inference=inference, root=tmp_path, build=tmp_path,
-                           config=tmp_path / "sushitrack.json")
+    """Return the paths of a checkout whose build/bin holds a built `sushitrack_infer`."""
+    binary = tmp_path / "build" / "bin" / artifacts.executable_name(infer.INFER_BINARY)
+    binary.parent.mkdir(parents=True)
+    binary.write_text("", encoding="utf-8")
+    return SimpleNamespace(root=tmp_path, build=tmp_path / "build",
+                           config=tmp_path / "sushitrack.json", binary=binary)
 
 
-def test_infer_launches_the_demo_on_the_source(tmp_path, session):
+def test_infer_launches_sushitrack_infer_on_the_source(tmp_path, session):
     cfg = SimpleNamespace(test_tracker="sushitrack", tool=SimpleNamespace())
     paths = _checkout(tmp_path)
 
@@ -41,8 +46,11 @@ def test_infer_launches_the_demo_on_the_source(tmp_path, session):
 
     assert code == 0
     (command,) = session.commands
-    assert command[:2] == [sys.executable, str(paths.inference / "demo.py")]
+    assert command[0] == str(paths.binary)
     assert command[command.index("--source") + 1] == "clip.mp4"
+    assert command[command.index("--detector") + 1] == "sushiai"
+    assert command[command.index("--model") + 1] == "model.json"
+    assert command[command.index("--weights") + 1] == "weights.sushi"
 
 
 def test_infer_without_a_source_exits_two_and_says_so(tmp_path, session):
@@ -52,3 +60,43 @@ def test_infer_without_a_source_exits_two_and_says_so(tmp_path, session):
 
     assert code == 2 and session.commands == []
     assert session.said("--source")
+
+
+def test_infer_reports_when_binary_is_not_built(tmp_path, session):
+    cfg = SimpleNamespace(test_tracker="sushitrack", tool=SimpleNamespace())
+    paths = SimpleNamespace(root=tmp_path, build=tmp_path / "empty_build",
+                            config=tmp_path / "sushitrack.json")
+
+    code = infer.run(cfg, paths, _args("clip.mp4"), workspace=session.workspace)
+
+    assert code == 1 and session.commands == []
+    assert session.said("st build --inference")
+
+
+def test_runtime_paths_prioritise_opencv_prefix_over_vcpkg_and_set_qt_plugins(tmp_path, monkeypatch):
+    """OpenCV's prefix bin precedes vcpkg bin on PATH and Qt6 platform plugins are configured."""
+    import os
+    import sys
+
+    conda_lib = tmp_path / "conda" / "Library"
+    (conda_lib / "cmake").mkdir(parents=True)
+    (conda_lib / "bin").mkdir(parents=True)
+    qt_platforms = conda_lib / "lib" / "qt6" / "plugins" / "platforms"
+    qt_platforms.mkdir(parents=True)
+
+    vcpkg_bin = tmp_path / "home" / "vcpkg" / "installed" / "x64-windows" / "bin"
+    vcpkg_bin.mkdir(parents=True)
+    monkeypatch.setenv("SUSHISYSTEMS_HOME", str(tmp_path / "home"))
+
+    paths = _checkout(tmp_path)
+    (paths.build / "CMakeCache.txt").write_text(
+        f"OpenCV_DIR:PATH={conda_lib / 'cmake'}\n", encoding="utf-8"
+    )
+
+    updated = infer._with_runtime_paths({}, paths)
+    path_key = "PATH" if sys.platform == "win32" else "LD_LIBRARY_PATH"
+    entries = updated[path_key].split(os.pathsep)
+    assert str(conda_lib / "bin") in entries
+    assert str(vcpkg_bin) in entries
+    assert entries.index(str(conda_lib / "bin")) < entries.index(str(vcpkg_bin))
+    assert updated["QT_QPA_PLATFORM_PLUGIN_PATH"] == str(qt_platforms)

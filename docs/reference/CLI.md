@@ -18,7 +18,8 @@ being run. `eval` and `infer` are the two words only a tracker has.
 | Run | `st run [name]` | Build, then run a program, by name or from a picker |
 | | `st bench` | Build, then time the tracker per frame on this machine |
 | Tracking | `st eval` | MOT benchmarks scored with TrackEval metrics |
-| | `st infer` | YOLOX video inference pipeline through `tracker_bridge` |
+| | `st infer` | C++ video inference pipeline driven by `SushiAI`, MOT files or detector plugins |
+| | `st model add` / `st model list` | Convert a detector checkpoint and store it by name / list the names |
 | Environment | `st setup` / `st doctor` | Provision the dependencies / report readiness to build |
 | | `st link` / `st unlink` | Register or remove this checkout in a SushiStack workspace |
 | | `st config` / `st env` | Resolved configuration / environment the build runs under |
@@ -41,6 +42,7 @@ prints which layer each value came from.
 | `--define, -D VAR=VALUE` | Extra `-D` option forwarded to cmake (repeatable) |
 | `--jobs, -j <n>` | Parallel build jobs |
 | `--no-test` | Build without the test programs |
+| `--inference` | Enable `SUSHITRACK_BUILD_INFERENCE=ON` and build `sushitrack_infer` with `SushiAI::vision_c` and OpenCV |
 | `--report, -r` | Print the time and peak memory per kind of edge and write `build_report.json` into the tree |
 
 ```bash
@@ -201,9 +203,11 @@ time per frame as median, quartiles (from four samples up), fastest and slowest.
 |---|---|
 | `--cores <n>` | Pin the runs to `n` logical CPUs, taken from separate cores where the machine has them. Windows and Linux. Without it the runs are not pinned |
 | `--samples <n>` | Timed runs of each benchmark after the warm-up; default 15 |
-| `--benchmark, -b <name>` | `mot17`, `mot20` or `dancetrack`; default: every one |
-| `--tracker <name>` | `sushitrack` (default), `bytetrack`, or `ocsort` |
-| `--compare` | Time all three trackers, in turns within each sample, so that a change in the machine's speed reaches all three. The lines are named `<benchmark>.<tracker>` |
+| `--benchmark, -b <name>` | `mot17`, `mot20`, `dancetrack` or a folder under `applications/benchmarks/`; default: every one |
+| `--data <dir>` | Custom benchmark directory holding sequence folders (and an optional `benchmark.json`) |
+| `--tracker <name>` | Tracker to time (repeatable); default `sushitrack`. Built-ins: `sushitrack`, `bytetrack`, `ocsort` |
+| `--tracker-plugin <path>` | Shared library exporting `tracker_plugin_v1.h` (repeatable) |
+| `--compare` | Time all built-in trackers, in turns within each sample, so that a change in the machine's speed reaches all three. The lines are named `<benchmark>.<tracker>` |
 | `--type, -t <type>` | The tree to time; default `release` |
 | `--no-build` | Time what is already built |
 
@@ -225,82 +229,98 @@ MOTA / IDF1 / IDSW / FP / FN / Lat).
 
 | Flag | Effect |
 |---|---|
-| `--benchmark, -b <name>` | `mot17`, `mot20` or `dancetrack`, a folder under `applications/benchmarks/`; default: every benchmark, each run and scored on its own |
+| `--benchmark, -b <name>` | `mot17`, `mot20`, `dancetrack` or a folder under `applications/benchmarks/`; default: every benchmark, each run and scored on its own |
+| `--data <dir>` | Custom benchmark directory holding sequence folders (and an optional `benchmark.json`) |
 | `--scenario <name>` | Sequence filter (exact match or case-insensitive substring) |
-| `--tracker <name>` | `sushitrack` (default), `bytetrack`, or `ocsort` |
-| `--compare` | Run all three trackers side-by-side |
+| `--tracker <name>` | Tracker to run or score (repeatable); default `sushitrack`. Accepts built-ins (`sushitrack`, `bytetrack`, `ocsort`), plugin trackers or custom names under `--eval-only` |
+| `--tracker-plugin <path>` | Shared library exporting `tracker_plugin_v1.h` (repeatable) |
+| `--compare` | Run all three built-in trackers side-by-side |
 | `--eval-only` | Skip the binary; re-score existing `pred/*.txt` files |
 | `--trackeval` | Use the official `third_party/TrackEval/scripts/run_mot_challenge.py` instead of the internal runner |
 | `--export <dir>` | Export TrackEval JSON/CSV to `<dir>/<benchmark>` |
-| `--private` | Only `*-YOLOX` sequences (MOT only) |
-| `--public` | All sequences except `*-YOLOX` (MOT only) |
+| `--private` | Only private-detector sequences (declared in `benchmark.json`, or `*-YOLOX` on MOT17/MOT20) |
+| `--public` | All sequences except private-detector ones |
 | `--type, -t <type>` | The tree whose `mot_engine` runs; default: the configured build type |
 
 ```bash
 st eval --type release               # every benchmark
 st eval --benchmark mot17 --compare
 st eval --scenario MOT17-04-DPM --compare
+st eval --data <custom-bench-dir> --tracker sushitrack --tracker my_tracker --tracker-plugin <plugin-lib>
 st eval --eval-only --export ./results
 st eval --trackeval --private
 ```
 
 The internal runner needs the evaluator's own dependencies (numpy, scipy,
 TrackEval) from `.config/conda/environment.yml`; `--trackeval` bypasses it. A benchmark is a folder of
-`applications/benchmarks/` with a `data/` folder; its sequences are the folders there that hold
+`applications/benchmarks/` with a `data/` folder, or any directory passed to `--data`, optionally
+carrying a `benchmark.json` manifest; its sequences are the folders there that hold
 `det/det.txt` and `gt/gt.txt`.
 
 ## `st infer`
 
-Launches the YOLOX-driven video inference pipeline
-(`applications/inference/demo.py`), which loads `tracker_bridge.{dll,so}` via
-ctypes. Arguments after `--` are forwarded to `demo.py` untouched.
+Launches the C++ inference program `sushitrack_infer` (built with `st build --inference`).
+Arguments after `--` are forwarded to `sushitrack_infer` untouched.
 
 | Flag | Default | Effect |
 |---|---|---|
-| `--source <path>` | required | Video file path or camera index |
-| `--tracker <name>` | `sushitrack` | Tracker selector (`sushitrack` / `bytetrack` / `ocsort`) |
-| `-n, --name <name>` | `yolox-s` | YOLOX architecture |
-| `-c, --ckpt <path>` | – | Pre-trained YOLOX weights |
-| `--device {cpu,gpu}` | `gpu` | Inference device |
-| `--conf <float>` | `0.1` | Detection confidence floor |
-| `--nms <float>` | `0.45` | NMS IoU threshold |
-| `--tsize <H W>` | – | Inference resolution; pass the same value twice for a square size |
-| `--num-classes <int>` | `80` | Class count (set `1` for MOT) |
-| `--legacy` | off | Legacy YOLOX normalisation (BGR→RGB, 0–1 scale, ImageNet mean/std) |
+| `--source <path>` | required | Video file path, image-sequence directory (`<seq>/img1`) or camera index |
+| `--detector <name>` | `sushiai` | Detector backend (`sushiai`, `mot-file` or `plugin`) |
+| `--model <name or path>` | – | A model added with `st model add`, or a `SushiAI` model `.json` (for `--detector sushiai`) |
+| `--weights <path>` | – | `SushiAI` model weights `.sushi`, when `--model` is a file |
+| `--detections <path>` | – | MOTChallenge `det.txt` path (for `--detector mot-file`) |
+| `--detector-plugin <path>` | – | Shared library exporting `plugin_abi_v1.h` (for `--detector plugin`) |
+| `--detector-config <path>` | – | JSON config file forwarded to the detector plugin |
+| `--reid-plugin <path>` | – | Shared library exporting a ReID feature-extractor plugin |
+| `--reid-config <path>` | – | JSON config file forwarded to the ReID plugin |
+| `--tracker <name>` | `sushitrack` | Tracker selector (`sushitrack`, `bytetrack`, `ocsort` or plugin name) |
+| `--tracker-plugin <path>` | – | Shared library exporting `tracker_plugin_v1.h` |
+| `--tracker-config <path>` | – | Optional tracker configuration file |
+| `--device {auto,gpu,cpu}` | `auto` | `SushiAI` execution device |
+| `--conf <float>` | model default | Override detection confidence threshold |
+| `--nms <float>` | model default | Override NMS IoU threshold |
+| `--class-agnostic-nms` | off | Suppress overlapping boxes across classes |
+| `--classes <ids>` | all | Comma-separated class IDs to keep |
+| `--save <path>` | – | Write annotated output video (requires OpenCV) |
+| `--emit-det <path>` | – | Write detections in MOTChallenge `det.txt` format |
+| `--emit-pred <path>` | – | Write tracks in MOTChallenge prediction format |
+| `--profile <dir>` | – | Write a unified SushiProfiler `.sprec.json` record into `DIR` |
+| `--headless` | off | Disable UI display window and video encoding |
 | `--stress` | off | Headless max-throughput mode |
-| `--no-save` | off | Disable output-video writer |
-| `--save_name <name>` | – | Output filename override |
-| `--mot-label` | off | Append detections to `output/det.txt` in MOT format |
-| `--no-screen` | off | Disable UI display |
-| `--reid` | off | Enable OSNet ReID embedding extraction (fills `feat` per detection) |
-| `--reid-model <path>` | `osnet_x1_0.onnx` | Path to the ReID ONNX model |
-| `-t, --type <type>` | configured type | The tree whose `tracker_bridge` is loaded |
+| `-t, --type <type>` | configured type | The tree whose `sushitrack_infer` binary runs |
 
 ```bash
-st infer -n yolox-x -c third_party/weight/mot17x.pth.tar --source third_party/video/MOT17-04.mp4 --num-classes 1 --legacy
+st infer --detector sushiai --model <model-json> --weights <weights-sushi> --source <video-or-img1> --tracker sushitrack --classes 0
 
-st infer -n yolox-x -c third_party/weight/mot17x.pth.tar --source applications/benchmarks/mot20/data/MOT20-01/img1 --num-classes 1 --legacy
+st infer --detector mot-file --detections applications/benchmarks/mot20/data/MOT20-01/det/det.txt \
+    --source applications/benchmarks/mot20/data/MOT20-01/img1 --tracker sushitrack --headless
 
-st infer --source 0 --tracker sushitrack --no-save --no-screen --stress
+st infer --source 0 --detector sushiai --model <model-json> --weights <weights-sushi> --tracker sushitrack --stress
 ```
 
-`--source` also accepts an image-sequence directory (`<path>/img1`), not just a video
-file or camera index. The frames of a downloaded benchmark sequence work, e.g.
-`applications/benchmarks/mot20/data/MOT20-01/img1` or
-`applications/benchmarks/dancetrack/data/dancetrack0001/img1`.
+`--source` accepts a video file, a camera index or an image-sequence directory (`<path>/img1`).
+See [Inference pipeline](../guides/INFERENCE.md) for plugin ABIs and the Python port.
 
-If the YOLOX checkpoint filename contains `mot17` and `--tsize` is omitted/640,
-the pipeline overrides `tsize` to `(800, 1440)` to match the MOT17 training
-resolution.
+## `st model`
+
+`st model add <name> <checkpoint>` converts a PyTorch checkpoint with `sa import weights`, using
+the model file and name map SushiAI keeps for `<name>`, and stores both files in `models/<name>/`.
+The first time, it builds SushiAI's importer with `sa build`, which takes a while.
+`st model list` prints the names `st infer --model` can find.
+
+```bash
+st model add yolox-x <mot17x-checkpoint>
+st infer --model yolox-x --source video.mp4 -t release
+```
 
 ## Environment
 
 `setup`, `doctor`, `link` and `unlink` come from `sushicore` and behave the same in every
-Sushi CLI.
+Sushi CLI, except `st setup --inference`, which is SushiTrack's own.
 
 | Command | Flags |
 |---|---|
-| `st setup` | `--dry-run` shows what would be installed; `--yes` answers the LLVM-download prompt; `--toolchain NAME` (repeatable) also installs `intel-llvm`, `adaptivecpp` or `oneapi`; `--no-gpu` skips the GPU toolkit |
+| `st setup` | `--inference` also fetches and provisions SushiAI and installs OpenCV; `--dry-run` shows what would be installed; `--yes` answers the LLVM-download prompt; `--toolchain NAME` (repeatable) also installs `intel-llvm`, `adaptivecpp` or `oneapi`; `--no-gpu` skips the GPU toolkit |
 | `st doctor` | `--for GROUP` limits the report to `build`, `test`, `infer` or `eval`; non-zero exit when a required check fails |
 | `st link` / `st unlink` | `--workspace PATH` names the SushiStack workspace |
 

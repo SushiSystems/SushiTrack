@@ -248,6 +248,50 @@ TEST(Small_MOTRunnerRowsTest, WriteMotChallengeRows)
     EXPECT_EQ(out.str(), "3,7,1.5,2.5,30,40,0.5,-1,-1,-1\n");
 }
 
+namespace
+{
+    /** @brief Counts update() calls and records per-frame detection counts. */
+    class CountingTrackerAdapter final : public TrackerBridge::TrackerAdapter
+    {
+        public:
+            std::string name() const override { return "counting"; }
+
+            std::vector<TrackerBridge::TrackResult> update(
+                const std::vector<TrackerBridge::MOTDetection>& dets, float /*dt*/) override
+            {
+                counts.push_back(dets.size());
+                return {};
+            }
+
+            void set_frame_rate(int /*fps*/) override {}
+
+            std::vector<std::size_t> counts;
+    };
+} // namespace
+
+/**
+ * @brief B-51: mot_runner calls update({}, dt) for empty frames between detections and up to
+ *        seqLength so lost tracks age identically to live video.
+ */
+TEST_F(Medium_MOTRunnerTest, EmptyFramesStillInvokeTrackerUpdate)
+{
+    std::filesystem::create_directories(root_ / "seq" / "det");
+    std::ofstream(root_ / "seq" / "det" / "det.txt")
+        << "1,-1,100,100,50,80,0.9\n4,-1,106,100,50,80,0.9\n";
+    std::ofstream(root_ / "seq" / "seqinfo.ini") << "frameRate=25\nseqLength=5\n";
+
+    CountingTrackerAdapter adapter;
+    const RunResult result = run_mot_sequence(root_, "seq", adapter);
+
+    EXPECT_EQ(result.frames_processed, 5);
+    ASSERT_EQ(adapter.counts.size(), 5U);
+    EXPECT_EQ(adapter.counts[0], 1U);
+    EXPECT_EQ(adapter.counts[1], 0U);
+    EXPECT_EQ(adapter.counts[2], 0U);
+    EXPECT_EQ(adapter.counts[3], 1U);
+    EXPECT_EQ(adapter.counts[4], 0U);
+}
+
 #if SUSHITRACK_ENABLE_PROFILER
 /**
  * @brief A run with a profiles folder writes a record `read_record` accepts, with one period per

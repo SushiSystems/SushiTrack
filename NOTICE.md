@@ -16,11 +16,10 @@ licensed, from 2026-11-06 on, under the Apache License 2.0.
 | JSON for Modern C++ | `third_party/nlohmann/json.hpp` | https://github.com/nlohmann/json | 3.11.3 | MIT, Copyright (c) 2013-2023 Niels Lohmann; text in `third_party/licenses/NLOHMANN_JSON_MIT.txt` |
 | Eigen | `third_party/eigen/` (git submodule) | https://gitlab.com/libeigen/eigen | commit `52f99a14` | MPL-2.0 for the library; some files are Apache-2.0, BSD-3-Clause or MINPACK; texts in `third_party/eigen/LICENSES/` |
 | TrackEval | `third_party/TrackEval/` (git submodule) | https://github.com/JonathonLuiten/TrackEval | commit `12c8791b` | MIT, Copyright (c) 2020 Jonathon Luiten; text in `third_party/TrackEval/LICENSE` |
-| YOLOX | `third_party/yolox/` (git submodule) | https://github.com/Megvii-BaseDetection/YOLOX | commit `6ddff482`, 38 commits after 0.3.0 | Apache-2.0, Copyright (c) 2021-2022 Megvii Inc. All rights reserved.; text in `third_party/yolox/LICENSE` and `third_party/licenses/YOLOX_APACHE_2_0.txt` |
 
 The library links Eigen, JSON for Modern C++ and SushiLog. ByteTrack-cpp and OC_SORT_CPP are built only
-as reference trackers for the MOT benchmark under `applications/`. TrackEval and YOLOX are used
-only by the Python scripts under `applications/`.
+as reference trackers for the MOT benchmark and inference executable under `applications/`. TrackEval
+is used only by the Python evaluator under `applications/benchmarks/`.
 
 ## Fetched at build or install time
 
@@ -28,13 +27,15 @@ Nothing in this table is stored in the repository.
 
 | Component | Declared in | Version | Licence |
 | --- | --- | --- | --- |
-| SushiLog | `cli/sushistack.deps.toml` | `v0.5.2`, commit `79128e8c`; `st setup` fetches it, or a sibling checkout `../sushilog` is used; `st package` ships `sushilog.dll` or `libsushilog.so` | A Sushi Systems library under the Apache License 2.0, which covers every SushiLog version |
+| SushiLog | `cli/sushistack.deps.toml` | `v0.5.3`, commit `473a594b`; `st setup` fetches it, or a sibling checkout `../sushilog` is used; `st package` ships `sushilog.dll` or `libsushilog.so` | A Sushi Systems library under the Apache License 2.0, which covers every SushiLog version |
 | SushiProfiler | `cli/sushistack.deps.toml` | `v0.5.2`, commit `cc871c11`; `st setup` fetches it, or a sibling checkout `../sushiprofiler` is used | A Sushi Systems library under the Apache License 2.0 |
+| SushiAI (`SushiAI::vision_c`, optional) | sibling checkout `../sushiai` or `SUSHIAI_DIR` (`SUSHITRACK_BUILD_INFERENCE=ON`) | resolved when built with `st build --inference` | A Sushi Systems library under the Apache License 2.0 |
+| OpenCV (`opencv4`, optional) | `cli/sushistack.deps.toml` | 4.5+ (optional; video/image I/O in `sushitrack_infer`) | Apache-2.0 |
 | GoogleTest | `cli/sushistack.deps.toml`, `.config/conda/environment.yml` | 1.17.0 in `.config/conda/environment.yml`; unpinned in the fragment | BSD-3-Clause |
 | typer, rich, pytest, pytest-timeout | `cli/pyproject.toml` | lower bounds only | MIT |
 | sushicore | `cli/pyproject.toml` | `>=0.21.1` | A Sushi Systems package under the Apache License 2.0 |
-| PyTorch, torchvision, torchaudio | `.config/conda/environment.yml`, `.config/docker/Dockerfile` | 2.5.1, 0.20.1 and 2.5.1 in `.config/docker/Dockerfile`; unpinned in `.config/conda/environment.yml` | unverified |
-| `pytorch-cuda` 12.1 and the `nvidia/cuda:12.1.1-devel-ubuntu22.04` base image | `.config/conda/environment.yml`, `.config/docker/Dockerfile` | as named | NVIDIA's own terms; unverified |
+| PyTorch, torchvision, torchaudio | `.config/docker/Dockerfile` | 2.5.1, 0.20.1 and 2.5.1 in `.config/docker/Dockerfile` | unverified |
+| `nvidia/cuda:12.1.1-devel-ubuntu22.04` base image | `.config/docker/Dockerfile` | as named | NVIDIA's own terms; unverified |
 | The other conda and pip packages | `.config/conda/environment.yml` | pinned there | unverified, not read one by one |
 
 A Docker image built from `.config/docker/Dockerfile` holds NVIDIA's CUDA libraries and falls under NVIDIA's
@@ -55,14 +56,12 @@ in its license block.
 | `source/tracking/tracker.cpp`, `include/SushiTrack/tracking/tracker.hpp` | ByteTrack-cpp | `src/BYTETracker.cpp`, `include/ByteTrack/BYTETracker.h` | MIT |
 | `source/association/lapjv_solver.cpp`, `include/SushiTrack/association/lapjv_solver.hpp` | ByteTrack-cpp | `linearAssignment` and `execLapjv` in `src/BYTETracker.cpp` | MIT |
 | `source/association/lapjv.cpp`, `include/SushiTrack/association/lapjv.hpp` | ByteTrack-cpp, which took the code from gatagat/lap | `src/lapjv.cpp`, `include/ByteTrack/lapjv.h` | MIT and BSD-2-Clause |
-| `applications/inference/pipeline.py` | YOLOX | `preproc` in `yolox/data/data_augment.py`; the inference steps of `Predictor` in `tools/demo.py` | Apache-2.0 |
 
 Upstream copyright lines: ByteTrack-cpp, Copyright (c) 2022 Vertical Beach (lp6m, medalotte)
-and Copyright (c) 2021 Yifu Zhang; gatagat/lap, Copyright (c) 2012-2025, Tomas Kazmar; YOLOX,
-Copyright (c) 2021-2022 Megvii Inc. All rights reserved.
+and Copyright (c) 2021 Yifu Zhang; gatagat/lap, Copyright (c) 2012-2025, Tomas Kazmar.
 
 The other files under `source/`, `include/SushiTrack/` and `applications/inference/` were
-read against `third_party/bytetrack`, `third_party/ocsort` and `third_party/yolox` and are not
+read against `third_party/bytetrack` and `third_party/ocsort` and are not
 ports. The observation-centric momentum and re-update code in `source/tracking/tracklet.cpp` and
 `source/association/observation_momentum_decorator.cpp` follows the OC-SORT method and shares no code with OC_SORT_CPP.
 
@@ -71,7 +70,6 @@ This command writes every license block in the repository, the upstream lines in
 ```bash
 BT="Holds code ported from ByteTrack-cpp (MIT), see NOTICE.md;Copyright (c) 2022 Vertical Beach (lp6m, medalotte);Copyright (c) 2021 Yifu Zhang"
 LAP="$BT;Holds code ported from gatagat/lap (BSD-2-Clause), see NOTICE.md;Copyright (c) 2012-2025, Tomas Kazmar"
-YX="Holds code ported from YOLOX (Apache-2.0), see NOTICE.md;Copyright (c) 2021-2022 Megvii Inc. All rights reserved."
 python -m sushicore.tools.licensing.write_license_block . \
     --project "SushiTrack - https://github.com/SushiSystems/SushiTrack" \
     --upstream "source/detection/rect.cpp=$BT" \
@@ -88,8 +86,7 @@ python -m sushicore.tools.licensing.write_license_block . \
     --upstream "source/association/lapjv_solver.cpp=$BT" \
     --upstream "include/SushiTrack/association/lapjv_solver.hpp=$BT" \
     --upstream "source/association/lapjv.cpp=$LAP" \
-    --upstream "include/SushiTrack/association/lapjv.hpp=$LAP" \
-    --upstream "applications/inference/pipeline.py=$YX"
+    --upstream "include/SushiTrack/association/lapjv.hpp=$LAP"
 ```
 
 ## Redistributed binaries
@@ -99,7 +96,6 @@ compiled library, the Python binding and `sushitrack.json`; the library in it co
 for Modern C++, Eigen and the ported files above. Each package carries `LICENSE`, this file and
 the licence texts of that code under `licenses/`.
 
-`third_party/weight/` (YOLOX checkpoints), `third_party/video/` (MOT17 and MOT20 clips) and the
-benchmark sequences under `applications/benchmarks/*/data/` are ignored by git and are not
-distributed. `docs/reference/DATA_LAYOUT.md` names where the sequences come from; each keeps its
-own licence.
+Model bundles, sample video clips and the benchmark sequences under `applications/benchmarks/*/data/`
+are ignored by git and are not distributed. `docs/reference/DATA_LAYOUT.md` names where the
+sequences come from; each keeps its own licence.

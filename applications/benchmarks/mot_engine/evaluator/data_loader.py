@@ -6,9 +6,11 @@
 
 import os
 from dataclasses import dataclass
-from typing import List
+from pathlib import Path
+from typing import List, Optional
 
 import messages as console
+from benchmark_spec import BenchmarkSpec, load_benchmark_spec
 
 
 @dataclass
@@ -60,10 +62,11 @@ def _report_skipped(filepath: str, skipped: int, rows: int) -> None:
         console.warn(f"{filepath}: skipped {skipped} of {rows} rows with fewer than six fields")
 
 
-def load_gt_file(filepath: str) -> dict:
+def load_gt_file(filepath: str, spec: Optional[BenchmarkSpec] = None) -> dict:
     """
-    @brief Parses MOTChallenge ground-truth file.
+    @brief Parses MOTChallenge ground-truth file using BenchmarkSpec class rules.
     @param filepath Path to ground-truth file.
+    @param spec Optional BenchmarkSpec; inferred from benchmark.json or sequence name when omitted.
     @return Frame identifier mapping to Detection lists.
     """
     data: dict = {}
@@ -73,9 +76,13 @@ def load_gt_file(filepath: str) -> dict:
     rows = 0
     skipped = 0
 
-    benchmark   = _detect_benchmark(filepath)
-    distractors = (DISTRACTOR_CLASSES_MOT20 if benchmark == "MOT20"
-                   else DISTRACTOR_CLASSES_MOT17)
+    gt_path = Path(filepath).resolve()
+    seq_name = gt_path.parent.parent.name if gt_path.parent.name == "gt" else gt_path.parent.name
+    effective_spec = spec
+    if effective_spec is None:
+        data_root = gt_path.parent.parent.parent if gt_path.parent.name == "gt" else gt_path.parent.parent
+        effective_spec = load_benchmark_spec(data_root)
+    valid_classes, distractors = effective_spec.classes_for_sequence(seq_name)
 
     with open(filepath, "r", encoding="utf-8") as f:
         for line in f:
@@ -96,7 +103,7 @@ def load_gt_file(filepath: str) -> dict:
                 role = "zero_marked"
             elif cls in distractors:
                 role = "distractor"
-            elif cls != PEDESTRIAN_CLASS:
+            elif valid_classes is not None and cls not in valid_classes:
                 role = "zero_marked"
             else:
                 role = "valid"

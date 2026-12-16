@@ -29,6 +29,7 @@
 
 #include <tracker_bridge.h>
 
+#include <cmath>
 #include <exception>
 #include <vector>
 
@@ -70,9 +71,39 @@ extern "C"
         delete static_cast<TrackerAdapter*>(tracker);
     }
 
-    tracker_bridge_status_t tracker_process_c(void* tracker, const CDetection* detections,
-                                              int num_detections, CTrackResult* results,
-                                              int* num_results, int max_results)
+    tracker_bridge_status_t tracker_set_frame_rate_c(void* tracker, int fps)
+    {
+        if (tracker == nullptr || fps <= 0)
+        {
+            SUSHITRACK_LOG_ERROR(K_TRACKER_BRIDGE_LOG_CATEGORY,
+                                 "tracker_set_frame_rate_c refused: tracker is {} and fps is {}.",
+                                 tracker ? "set" : "null", fps);
+            return TRACKER_BRIDGE_INVALID_ARGUMENT;
+        }
+        try
+        {
+            static_cast<TrackerAdapter*>(tracker)->set_frame_rate(fps);
+            return TRACKER_BRIDGE_OK;
+        }
+        catch (const std::exception& error)
+        {
+            SUSHITRACK_LOG_ERROR(K_TRACKER_BRIDGE_LOG_CATEGORY,
+                                 "tracker_set_frame_rate_c failed for fps {}: {}.", fps,
+                                 error.what());
+        }
+        catch (...)
+        {
+            SUSHITRACK_LOG_ERROR(K_TRACKER_BRIDGE_LOG_CATEGORY,
+                                 "tracker_set_frame_rate_c failed for fps {}: unknown exception.",
+                                 fps);
+        }
+        return TRACKER_BRIDGE_ERROR;
+    }
+
+    tracker_bridge_status_t tracker_process_dt_c(void* tracker, const CDetection* detections,
+                                                 int num_detections, float dt,
+                                                 CTrackResult* results, int* num_results,
+                                                 int max_results)
     {
         if (tracker == nullptr || results == nullptr || num_results == nullptr)
         {
@@ -83,12 +114,12 @@ extern "C"
         }
         *num_results = 0;
         if ((detections == nullptr && num_detections > 0) || num_detections < 0 ||
-            max_results < 0)
+            max_results < 0 || !std::isfinite(dt) || dt <= 0.0f)
         {
             SUSHITRACK_LOG_ERROR(K_TRACKER_BRIDGE_LOG_CATEGORY,
                                  "tracker_process_c refused: num_detections is {} with detections "
-                                 "{} and max_results is {}; the frame was not run.",
-                                 num_detections, detections ? "set" : "null", max_results);
+                                 "{}, max_results is {}, dt is {}; the frame was not run.",
+                                 num_detections, detections ? "set" : "null", max_results, dt);
             return TRACKER_BRIDGE_INVALID_ARGUMENT;
         }
 
@@ -106,7 +137,7 @@ extern "C"
             }
 
             const std::vector<TrackerBridge::TrackResult> tracks =
-                static_cast<TrackerAdapter*>(tracker)->update(dets, 1.0f);
+                static_cast<TrackerAdapter*>(tracker)->update(dets, dt);
             int count = 0;
             for (const TrackerBridge::TrackResult& t : tracks)
             {
@@ -140,5 +171,13 @@ extern "C"
         }
         *num_results = 0;
         return TRACKER_BRIDGE_ERROR;
+    }
+
+    tracker_bridge_status_t tracker_process_c(void* tracker, const CDetection* detections,
+                                              int num_detections, CTrackResult* results,
+                                              int* num_results, int max_results)
+    {
+        return tracker_process_dt_c(tracker, detections, num_detections, 1.0f, results,
+                                    num_results, max_results);
     }
 }

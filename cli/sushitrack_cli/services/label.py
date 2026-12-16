@@ -4,7 +4,11 @@
 # Licensed under the Apache License 2.0. See LICENSE.
 """The MOT label-based benchmark pipeline behind `st eval`."""
 
+from __future__ import annotations
+
+from collections.abc import Sequence
 from pathlib import Path
+import sys
 
 from ..errors import UnknownTrackerError
 from ..workspace import Workspace, current_workspace
@@ -15,7 +19,7 @@ from .profile_record import read_latency
 #: The benchmark program `st eval` runs.
 BENCHMARK = "mot_engine"
 
-# Registry key -> the display name the C++ TrackerRegistry and demo.py use.
+# Built-in registry keys -> display names.
 TRACKERS = {
     "sushitrack": "SushiTrack",
     "bytetrack": "ByteTrack",
@@ -23,32 +27,70 @@ TRACKERS = {
 }
 
 
-def resolve_tracker(name):
+def _load_spec(paths, data_root: Path, benchmark_name: str = ""):
+    """Load BenchmarkSpec for *data_root* via the evaluator's schema owner."""
+    repo_evaluator = (
+        Path(__file__).resolve().parents[3] / "applications" / "benchmarks" / "mot_engine" / "evaluator"
+    )
+    configured = getattr(paths, "evaluator", None)
+    for candidate in (configured, repo_evaluator):
+        if candidate is not None and (Path(candidate) / "benchmark_spec.py").is_file():
+            text = str(candidate)
+            if text not in sys.path:
+                sys.path.insert(0, text)
+            break
+    from benchmark_spec import BenchmarkSpec, load_benchmark_spec
+
+    if not isinstance(data_root, (str, Path)):
+        return BenchmarkSpec(name=benchmark_name or "custom", explicit=False)
+    return load_benchmark_spec(data_root, fallback_name=benchmark_name)
+
+
+def display_name(tracker: str) -> str:
+    """Return the display label for a built-in or custom tracker name."""
+    return TRACKERS.get(tracker.lower(), tracker)
+
+
+def resolve_tracker(name, *, allow_custom: bool = False):
     """Normalise a tracker name to its registry key.
 
+    When *allow_custom* is True (for `--eval-only` offline predictions or `--tracker-plugin`),
+    any non-empty tracker identifier is accepted instead of restricting to built-in names.
+
     Raises:
-        UnknownTrackerError: The registry holds no tracker of that name.
+        UnknownTrackerError: The registry holds no tracker of that name and *allow_custom* is False.
     """
-    key = (name or "sushitrack").lower()
-    if key not in TRACKERS:
-        unique_names = sorted(set(TRACKERS.values()))
-        raise UnknownTrackerError(f"Unknown tracker '{name}'. "
-                                  f"Available: {', '.join(unique_names)}.")
-    return key
+    key = (name or "sushitrack").strip().lower()
+    if key in TRACKERS:
+        return key
+    if allow_custom and key:
+        return key
+    unique_names = sorted(set(TRACKERS.values()))
+    raise UnknownTrackerError(f"Unknown tracker '{name}'. "
+                              f"Available: {', '.join(unique_names)}.")
 
 
-def sequences(paths, benchmark, scenario=None, private=False, public=False):
-    """Sequence names under the data root, filtered by name and detector flavour.
+def discover_pred_trackers(data_root: Path, seq_names: Sequence[str]) -> list[str]:
+    """Return all tracker folder names present under `<data_root>/<seq>/pred/*`."""
+    found: set[str] = set()
+    for name in seq_names:
+        pred_dir = data_root / name / "pred"
+        if not pred_dir.is_dir():
+            continue
+        for entry in pred_dir.iterdir():
+            if entry.is_dir() and (entry / f"{name}.txt").is_file():
+                found.add(entry.name)
+    return sorted(found)
 
-    The private/public split only means something for MOT sequences: the ``YOLOX``
-    suffix marks private detections, everything else is the public benchmark
-    detector, and non-MOT sets (DanceTrack) are unaffected by either flag.
-    """
-    data_root = paths.data_root(benchmark)
-    if not data_root.is_dir():
+
+def sequences(paths, benchmark, scenario=None, private=False, public=False, data_root=None):
+    """Sequence names under the data root, filtered by name and BenchmarkSpec detector tags."""
+    root = Path(data_root) if data_root is not None else paths.data_root(benchmark)
+    if not root.is_dir():
         return []
 
-    available = sorted(d.name for d in data_root.iterdir()
+    spec = _load_spec(paths, root, benchmark_name=str(benchmark or ""))
+    available = sorted(d.name for d in root.iterdir()
                        if d.is_dir() and (d / "gt" / "gt.txt").exists())
     if scenario:
         matched = [scenario] if scenario in available else \
@@ -58,25 +100,24 @@ def sequences(paths, benchmark, scenario=None, private=False, public=False):
 
     selected = []
     for name in matched:
-        if name.upper().startswith("MOT"):
-            is_yolox = name.upper().endswith("YOLOX")
-            if private and not is_yolox:
+        is_private = spec.is_private_sequence(name)
+        has_detector_split = name.upper().startswith("MOT") or spec.explicit
+        if has_detector_split:
+            if private and not is_private:
                 continue
-            if public and is_yolox:
+            if public and is_private:
                 continue
         selected.append(name)
     return selected
 
 
-def _benchmark_args(paths, data_root, names, trackers, profiles=None):
-    """The mot_engine arguments that run *trackers* over the sequences *names* of *data_root*.
-
-    *profiles* is the folder the profile records go in; `mot_engine` writes them in its default
-    folder when it is None.
-    """
+def _benchmark_args(paths, data_root, names, trackers, profiles=None, tracker_plugins=()):
+    """The mot_engine arguments that run *trackers* over the sequences *names* of *data_root*."""
     args = ["--data", str(data_root), "--settings", str(paths.bridge)]
     if profiles is not None:
         args += ["--profiles", str(profiles)]
+    for plugin in tracker_plugins:
+        args += ["--tracker-plugin", str(plugin)]
     for tracker in trackers:
         args += ["--tracker", tracker]
     for name in names:
@@ -85,11 +126,7 @@ def _benchmark_args(paths, data_root, names, trackers, profiles=None):
 
 
 def _parse_perf(stdout, console):
-    """Extract ``[ PERF <tracker> ] <sequence>: <n> us/frame`` lines.
-
-    Parsed per line and skipped on any malformed one: the timing column is
-    diagnostic, and a format change upstream should not fail the evaluation.
-    """
+    """Extract ``[ PERF <tracker> ] <sequence>: <n> us/frame`` lines."""
     perf = {}
     for line in stdout.splitlines():
         if "[ PERF " not in line:
@@ -108,11 +145,7 @@ def _parse_perf(stdout, console):
 
 
 def _use_records(profiles, trackers, names, perf, console):
-    """Replace each PERF figure with the median of its profile record, where one exists.
-
-    Prints the median with its quartiles per record. A pair with no record keeps its PERF
-    figure, and one with neither has no timing.
-    """
+    """Replace each PERF figure with the median of its profile record, where one exists."""
     for tracker in trackers:
         for name in names:
             latency = read_latency(Path(profiles) / f"{tracker}_{name}.sprec.json")
@@ -145,56 +178,73 @@ def _run_benchmark(space: Workspace, tool, paths, args):
 
 def evaluate_sequences(cfg, paths, benchmark=None, scenario=None, tracker="sushitrack",
                        compare=False, eval_only=False, trackeval=False,
-                       export=None, private=False, public=False, workspace=None):
-    """Run the engine over each selected benchmark and score it.
-
-    Args:
-        workspace: What the run prints and starts the engine through; none uses the real ones.
-
-    Returns:
-        2 for a flag conflict or an unknown benchmark, 1 when no sequence matched, else the
-        first non-zero exit code of a benchmark's run, or 0.
-    """
+                       export=None, private=False, public=False, workspace=None, *,
+                       data_dir=None, trackers=None, tracker_plugins=()):
+    """Run the engine over each selected benchmark (or external `--data` root) and score it."""
     space = workspace or current_workspace()
     console = space.console
     if private and public:
         console.error("--private and --public are mutually exclusive.")
         return 2
-    known = paths.benchmark_names()
-    if benchmark is not None and benchmark not in known:
-        console.error(f"Unknown benchmark '{benchmark}'. Available: {', '.join(known)}.")
+    if data_dir is not None and benchmark is not None:
+        console.error("--data and --benchmark are mutually exclusive.")
         return 2
 
+    targets: list[tuple[str, Path]] = []
+    if data_dir is not None:
+        custom_root = Path(data_dir)
+        if not custom_root.is_dir():
+            console.error(f"Data directory not found: {custom_root}")
+            return 1
+        targets = [(custom_root.name or "custom", custom_root)]
+    else:
+        known = paths.benchmark_names()
+        if benchmark is not None and benchmark not in known:
+            console.error(f"Unknown benchmark '{benchmark}'. Available: {', '.join(known)}.")
+            return 2
+        for name in [benchmark] if benchmark else known:
+            targets.append((name, paths.data_root(name)))
+
     console.header("Evaluate")
-    trackers = list(TRACKERS) if compare else [tracker]
+    explicit_trackers = list(trackers) if trackers else None
     matched = 0
-    for name in [benchmark] if benchmark else known:
-        names = sequences(paths, name, scenario, private, public)
+    for name, root in targets:
+        names = sequences(paths, name, scenario, private, public, data_root=root)
         if not names:
             continue
         matched += len(names)
-        code = _evaluate_benchmark(space, cfg, paths, name, names, trackers, compare,
-                                   eval_only, trackeval, export)
+        if explicit_trackers is not None:
+            chosen = explicit_trackers
+        elif compare:
+            chosen = (discover_pred_trackers(root, names) or list(TRACKERS)) if eval_only else list(TRACKERS)
+        else:
+            chosen = [tracker]
+        code = _evaluate_benchmark(
+            space, cfg, paths, name, root, names, chosen, compare or len(chosen) > 1,
+            eval_only, trackeval, export, tracker_plugins=tracker_plugins,
+        )
         if code != 0:
             return code
     if not matched:
-        console.error(f"No sequence matched under {paths.benchmarks}; nothing was scored.")
+        searched = data_dir if data_dir is not None else paths.benchmarks
+        console.error(f"No sequence matched under {searched}; nothing was scored.")
         return 1
     return 0
 
 
-def _evaluate_benchmark(space, cfg, paths, benchmark, names, trackers, compare, eval_only,
-                        trackeval, export):
+def _evaluate_benchmark(space, cfg, paths, benchmark, data_root, names, trackers, compare,
+                        eval_only, trackeval, export, *, tracker_plugins=()):
     """Run the engine over one benchmark's sequences *names*, then score them."""
     console = space.console
-    data_root = paths.data_root(benchmark)
     console.info(f"{benchmark}: {len(names)} sequence(s) x {len(trackers)} tracker(s): "
-                 f"{', '.join(TRACKERS[t] for t in trackers)}")
+                 f"{', '.join(display_name(t) for t in trackers)}")
     perf = {}
     if not eval_only:
         profiles = paths.build / "profiles"
-        code, perf = _run_benchmark(space, cfg.tool, paths,
-                                    _benchmark_args(paths, data_root, names, trackers, profiles))
+        code, perf = _run_benchmark(
+            space, cfg.tool, paths,
+            _benchmark_args(paths, data_root, names, trackers, profiles, tracker_plugins),
+        )
         if code != 0:
             return code
         perf = _use_records(profiles, trackers, names, perf, console)

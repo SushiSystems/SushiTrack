@@ -7,3 +7,4 @@
 
 add_subdirectory(tracker_bridge)
 add_subdirectory(benchmarks/mot_engine)
+add_subdirectory(inference)

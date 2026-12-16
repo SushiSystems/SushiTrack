@@ -17,6 +17,10 @@ include(SushiTrackApplications)
 
 option(SUSHITRACK_BUILD_TESTS "Build sushitrack_tests from the mirror under tests/" ON)
 option(SUSHITRACK_BUILD_APPLICATIONS "Build tracker_bridge and the mot_engine benchmark" ON)
+option(SUSHITRACK_BUILD_INFERENCE "Build sushitrack_infer on SushiAI::vision_c and OpenCV" OFF)
+
+include(SushiTrackSushiAI)
+include(SushiTrackOpenCV)
 
 add_subdirectory(source)
 sushitrack_add_applications()

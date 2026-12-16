@@ -9,6 +9,7 @@ time.
 ```bash
 st build                      # library + test programs (default)
 st build --no-test            # library only
+st build --inference          # also build sushitrack_infer with SushiAI::vision_c and OpenCV
 st build --type release       # debug (default) | release | relwithdebinfo | minsizerel
 st build -j 4                 # parallel jobs (default: the hardware threads)
 st build --report             # time and peak memory per kind of edge
@@ -23,7 +24,8 @@ The CMake options `st build` sets:
 |---|---|---|
 | `SUSHITRACK_X86_ISA` | baseline | Instruction set of an x86 build: `baseline`, `avx2` or `native`; [Build system](../architecture/BUILD_SYSTEM.md#compiler-flags) says which CPUs run each |
 | `SUSHITRACK_BUILD_TESTS` | ON | Builds `sushitrack_tests` from the mirror under `tests/`; `--no-test` turns it off |
-| `SUSHITRACK_BUILD_APPLICATIONS` | ON | Builds `tracker_bridge` and the `mot_engine` benchmark under `applications/` |
+| `SUSHITRACK_BUILD_APPLICATIONS` | ON | Builds `tracker_bridge`, `sushitrack_infer_core` and the `mot_engine` benchmark under `applications/` |
+| `SUSHITRACK_BUILD_INFERENCE` | OFF | Builds `sushitrack_infer` against `SushiAI::vision_c` and optional OpenCV; `--inference` turns it on and takes SushiAI from the pin in `cli/sushistack.inference.deps.toml` |
 | `SUSHITRACK_ENABLE_LOGGING` | ON | Compiles log calls below ERROR; OFF keeps ERROR and FATAL only |
 | `SUSHITRACK_ENABLE_PROFILER` | ON | Records zones, counters and instants through SushiProfiler; OFF compiles the macros out and builds without SushiProfiler |
 | `SUSHITRACK_PROFILE_LEVEL` | 1 | The most detailed profiling level compiled in: 0, 1 or 2, written to a generated header |
@@ -51,8 +53,8 @@ build cost. Create a file named `stop` in `build/build_gate/` to make the gate r
 edge; delete it to build again.
 
 Artefacts land in `bin` of the tree, for example `build/default-debug/bin`: `sushitrack.{dll,so}`, `sushilog.{dll,so}`,
-`sushitrack_tests{,.exe}`, `sushitrack_application_tests{,.exe}`, `mot_engine{,.exe}` and
-`tracker_bridge.{dll,so}`. How the tests
+`sushitrack_tests{,.exe}`, `sushitrack_application_tests{,.exe}`, `mot_engine{,.exe}`,
+`tracker_bridge.{dll,so}` and, when built with `--inference`, `sushitrack_infer{,.exe}`. How the tests
 run is in [Test suites](../guides/TESTING.md); how the tree is laid out is in
 [Build system](../architecture/BUILD_SYSTEM.md).
 

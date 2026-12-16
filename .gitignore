@@ -68,3 +68,6 @@ Thumbs.db
 # Documentation build output
 docs/html/
 docs/archive/
+
+# Detector models added with `st model add`
+/models/

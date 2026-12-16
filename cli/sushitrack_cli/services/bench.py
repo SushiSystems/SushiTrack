@@ -20,7 +20,7 @@ from ..workspace import Workspace, current_workspace
 from . import affinity, machine
 from . import build as build_svc
 from .artifacts import find_binary
-from .label import BENCHMARK, TRACKERS, resolve_tracker
+from .label import BENCHMARK, TRACKERS, display_name, resolve_tracker
 
 K_WARMUP_ROUNDS = 3
 """The untimed rounds taken before the first sample."""
@@ -97,20 +97,37 @@ class LatencyBenchmark:
         cfg, paths = self._context(build_type=request.build_type)
         options = request.extra
 
-        known = paths.benchmark_names()
+        data_dir = options.get("data")
         wanted = options.get("benchmark")
-        if wanted is not None and wanted not in known:
-            console.error(f"Unknown benchmark '{wanted}'. Available: {', '.join(known)}.")
+        if data_dir is not None and wanted is not None:
+            console.error("--data and --benchmark are mutually exclusive.")
             return 2
-        names = [wanted] if wanted is not None else known
-        if not names:
-            console.error(f"No benchmark data under {paths.benchmarks}; nothing was timed.")
-            return 1
+
+        targets: list[tuple[str, Path]] = []
+        if data_dir is not None:
+            custom_root = Path(data_dir)
+            if not custom_root.is_dir():
+                console.error(f"Data directory not found: {custom_root}")
+                return 1
+            targets = [(custom_root.name or "custom", custom_root)]
+        else:
+            known = paths.benchmark_names()
+            if wanted is not None and wanted not in known:
+                console.error(f"Unknown benchmark '{wanted}'. Available: {', '.join(known)}.")
+                return 2
+            names = [wanted] if wanted is not None else known
+            if not names:
+                console.error(f"No benchmark data under {paths.benchmarks}; nothing was timed.")
+                return 1
+            targets = [(name, paths.data_root(name)) for name in names]
+
+        plugins = list(options.get("tracker_plugin") or ())
         if options.get("compare") and options.get("tracker"):
             console.error("--compare times every tracker; leave out --tracker.")
             return 2
         trackers = (list(TRACKERS) if options.get("compare")
-                    else [resolve_tracker(options.get("tracker") or cfg.test_tracker)])
+                    else [resolve_tracker(options.get("tracker") or cfg.test_tracker,
+                                          allow_custom=bool(plugins))])
 
         if not options.get("no_build"):
             code = build_svc.build(cfg, paths, workspace=space)
@@ -126,12 +143,13 @@ class LatencyBenchmark:
         console.header("Bench")
         try:
             with self._pin(options.get("cores")) as cpus:
-                runs = self._take(space, cfg, paths, binary, trackers, names, samples)
+                runs = self._take(space, cfg, paths, binary, trackers, targets, samples,
+                                  tracker_plugins=plugins)
         except _EngineFailure as failure:
             return failure.code
 
         lines = self._build_lines(request.build_type, paths.build)
-        lines += [f"tracker {','.join(TRACKERS[tracker] for tracker in trackers)}",
+        lines += [f"tracker {','.join(display_name(tracker) for tracker in trackers)}",
                   f"pinned.cpus {','.join(map(str, cpus)) if cpus else 'none'}",
                   f"samples {samples} runs"]
         for label, taken in runs.items():
@@ -141,17 +159,16 @@ class LatencyBenchmark:
         return 0
 
     def _take(self, space: Workspace, cfg, paths, binary: Path, trackers: list[str],
-              names: list[str], samples: int) -> dict[str, list[TimedRun]]:
-        """Returns *samples* timed runs per label, taken in turns after the warm-up rounds.
-
-        A label is the benchmark's name, followed by the tracker's when several are timed.
-        """
+              targets: list[tuple[str, Path]], samples: int, *,
+              tracker_plugins: list[str] = ()) -> dict[str, list[TimedRun]]:
+        """Returns *samples* timed runs per label, taken in turns after the warm-up rounds."""
         env = space.build_env(cfg.tool, paths.build, paths.config)
         runs: dict[str, list[TimedRun]] = {}
         for turn in range(1 - K_WARMUP_ROUNDS, samples + 1):
             phase = f"sample {turn}/{samples}" if turn > 0 else "warm-up"
-            for name in names:
-                taken = self._once(space, paths, binary, trackers, name, env)
+            for name, data_root in targets:
+                taken = self._once(space, paths, binary, trackers, name, data_root, env,
+                                   tracker_plugins=tracker_plugins)
                 for tracker, run in taken.items():
                     label = name if len(trackers) == 1 else f"{name}.{tracker}"
                     space.console.info(f"{label} {phase}: {run.micros_per_frame:.1f} us/frame")
@@ -160,10 +177,13 @@ class LatencyBenchmark:
         return runs
 
     def _once(self, space: Workspace, paths, binary: Path, trackers: list[str], name: str,
-              env: dict[str, str]) -> dict[str, TimedRun]:
+              data_root: Path, env: dict[str, str], *,
+              tracker_plugins: list[str] = ()) -> dict[str, TimedRun]:
         """Returns one timed run of each of *trackers*, from one start of *binary* over *name*."""
-        command = [str(binary), "--data", str(paths.data_root(name)),
+        command = [str(binary), "--data", str(data_root),
                    "--settings", str(paths.bridge), "--no-profile"]
+        for plugin in tracker_plugins:
+            command += ["--tracker-plugin", str(plugin)]
         for tracker in trackers:
             command += ["--tracker", tracker]
         code, out, err = space.runner.capture(command, cwd=paths.root, env=env)

@@ -1,0 +1,28 @@
+# SushiTrack inference dependency fragment: what `st setup --inference` and
+# `st build --inference` read in place of sushistack.deps.toml. It adds SushiAI and OpenCV to the
+# libraries of that file, so a plain `st setup` installs neither.
+#
+# The SushiLog and SushiProfiler pins are the ones of sushistack.deps.toml.
+
+[module]
+depends_on = ["sushilog", "sushiprofiler", "sushiai"]
+
+[sushisystems.sushilog]
+version = "v0.5.3"
+commit  = "473a594bffeeaac5fdceff2bfc8deb515b3126d2"
+
+[sushisystems.sushiprofiler]
+version = "v0.5.2"
+commit  = "cc871c113748646c07ccc42034dd4143826fa610"
+
+# SushiAI, the detector runtime of sushitrack_infer. It is a C-ABI package built with its own
+# toolchain, and it pins SushiRuntime and SushiBLAS itself.
+[sushisystems.sushiai]
+version = "v0.3.0"
+commit  = "eb15d194d7f37b1efde7a85ee5d1326bebc47177"
+
+[opencv4]
+description   = "OpenCV 4.5+ (Apache License 2.0), for video I/O and display in sushitrack_infer; isolated behind applications/inference/opencv/. On Windows `st setup --inference` takes it from conda-forge."
+required      = false
+linux_apt     = ["libopencv-dev"]
+windows_vcpkg = []

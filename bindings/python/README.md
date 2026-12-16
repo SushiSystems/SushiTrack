@@ -80,3 +80,19 @@ the overrides and creates the tracker from the result, so an override wins over 
    `Debug`, then the tree itself.
 
 It raises `FileNotFoundError` when none exists.
+
+## Open ports (`sushitrack/`)
+
+Beside `sushitrack.py`, the `sushitrack/` package re-exports the C binding and adds stdlib-only
+`Protocol` seams so external Python detectors (Ultralytics, Darknet, YOLOX, ONNX Runtime or
+`SushiAI` via `ctypes`) can drive SushiTrack or any `tracker_bridge` tracker without adding third-party
+dependencies to this repository:
+
+| Module | Holds |
+| --- | --- |
+| `sushitrack/ports.py` | `DetectionItem`, `TrackOutput`, `DetectorPort`, `FeatureExtractorPort`, `TrackerPort`, `FrameSinkPort`, `SushiTrackPort`, `BridgeTrackerPort`, `run_tracking_loop` |
+| `sushitrack/mot_io.py` | `load_mot_detections`, `MotDetWriter`, `MotPredWriter` |
+| `sushitrack/recipes/sushiai_ctypes.py` | `SushiAiDetectorPort`, loading `SushiAI::vision_c` via `ctypes` |
+| `sushitrack/recipes/ultralytics_recipe.py` | `UltralyticsDetectorPort` adapter |
+| `sushitrack/recipes/darknet_recipe.py` | `DarknetDetectorPort` adapter |
+| `sushitrack/recipes/yolox_recipe.py` | `ExternalYoloxDetectorPort` adapter |

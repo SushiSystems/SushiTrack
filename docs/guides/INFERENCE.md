@@ -1,27 +1,66 @@
 # Inference pipeline
 
-**Describes:** `applications/inference`, `cli/sushitrack_cli/services/infer.py`
+**Describes:** `applications/inference`, `cli/sushitrack_cli/services/infer.py`, `bindings/python/sushitrack`
 
-`applications/inference/`:
+`sushitrack_infer` is the stock C++ video and image-sequence inference program. It pairs a
+`SushiAI` object detector with any tracker registered in `applications/tracker_bridge/` (or loaded
+at run time from a tracker plugin) and writes optional video, MOT detections, MOT tracks and
+SushiProfiler records.
 
-- `tracker_bridge.py`: `TrackerBridge` dispatches per tracker. `SushiTrack` is driven through the public-API binding ([`bindings/python/sushitrack.py`](../../bindings/python/README.md)), so the C API is consumed in one place and the binding is exercised on every inference frame. The reference trackers (`ByteTrack`, `OCSORT`) have no public C API and stay on the `TrackerRegistry` shim (`create_tracker` / `tracker_process_c` / `delete_tracker` in `tracker_bridge.{dll,so}`, built from `applications/tracker_bridge/tracker_bridge.cpp` by every `st build`). Both paths return the same `{track_id, bbox, score}` shape. On the shim path an empty frame still runs the tracker's update, so tracks age, and `tracker_process_c` returns a status (`TRACKER_BRIDGE_OK`, `TRACKER_BRIDGE_TRUNCATED`, `TRACKER_BRIDGE_INVALID_ARGUMENT` or `TRACKER_BRIDGE_ERROR`) that the bridge raises on for the last two.
-- `pipeline.py`: defines `IDetector`, `YOLOXDetector` (loads weights via `yolox.exp.get_exp`, preprocesses with optional legacy normalisation, runs inference, postprocesses with NMS), and `VideoPipeline` (frame loop, detection→tracker hand-off, drawing, optional MOT-format detection logging, stress/no-screen modes).
-- `demo.py`: argparse front-end exposing the full YOLOX + tracker flag set. Invoked through `st infer`.
+## Building with inference enabled
 
-The scripts print through `messages.py`, beside them; they import nothing from the `st` package.
-
-`applications/tracker_bridge/tracker_bridge.h` declares the C entry points for ctypes and exports
-them with `TRACKER_BRIDGE_API`. That macro has no `dllimport` branch: `tracker_bridge` is a DLL
-that ctypes loads and that nothing links against.
-
-Example end-to-end run:
+Inference is off in the default library build so C++ tracker consumers need neither `SushiAI` nor
+OpenCV. Turn it on with `--inference`:
 
 ```bash
-st build
-st infer \
-    -n yolox-x -c third_party/weight/mot17x.pth.tar \
-    --source third_party/video/MOT17-04.mp4 \
-    --tracker SushiTrack --num-classes 1 --legacy
+st setup --inference
+st build --type release --inference
 ```
 
-The pipeline auto-detects MOT17 checkpoints by filename and sets `tsize=(800,1440)` accordingly.
+`st` takes SushiAI as a package of the release `cli/sushistack.inference.deps.toml` pins, or of the
+checkout next to this one or at `SUSHIAI_DIR`, built with SushiAI's own toolchain. CMake finds it
+with `find_package(SushiAI CONFIG REQUIRED COMPONENTS vision_c)` and finds OpenCV (`core`,
+`imgproc`, `imgcodecs`, `videoio`, `highgui`) when installed.
+
+## Stock workflow with SushiAI
+
+Convert a checkpoint once and give it a name, then run `st infer` with that name. For ByteTrack's
+MOT17 detector:
+
+```bash
+st model add yolox-x <mot17x-checkpoint>
+st infer --model yolox-x --source <video-or-img1> -t release
+```
+
+`st model add` converts with `sa import weights`, using the model file and name map SushiAI keeps
+for that name in its examples, and stores the result in `models/`. `st model list`
+prints the names. A model you imported yourself runs by its two files:
+`--model <model-json> --weights <weights-sushi>`.
+
+`--source` accepts a video file, a camera index (`0`) or an image-sequence folder (`<seq>/img1`;
+binary P6 `.ppm` sequences work even without OpenCV). `--emit-det <path>` writes MOTChallenge
+detections (`det.txt`) and `--emit-pred <path>` writes MOTChallenge tracks so you can score the
+run directly with `st eval --eval-only`.
+
+## Open ports for external detectors and trackers
+
+You do not need `SushiAI` to drive or evaluate trackers in SushiTrack. Four open seams sit behind
+the same core pipeline (`applications/inference/core/`):
+
+1. **MOTChallenge files (no compiler needed):** export detections from Darknet, Ultralytics, YOLOX
+   or ONNX Runtime to `det/det.txt` and replay them with
+   `st infer --detector mot-file --detections <det-file> --source <img1-dir> --tracker sushitrack`
+   or benchmark them directly with `st eval --data <dir>`.
+2. **Dynamic C plugins (no recompilation of SushiTrack):** build a shared library exporting the
+   pure-C ABI in `applications/inference/core/plugin_abi_v1.h` (for detectors or ReID extractors)
+   or `applications/tracker_bridge/tracker_plugin_v1.h` (for external trackers) and load it with
+   `--detector-plugin <path>`, `--reid-plugin <path>` or `--tracker-plugin <path>`.
+3. **C++ interfaces:** link `sushitrack_infer_core` and implement `Detector`, `FrameSource`,
+   `FeatureExtractor` or `FrameSink`, then register the factory in `ComponentRegistry`.
+4. **Stdlib Python `Protocol` port:** import `DetectorPort`, `TrackerPort`, `run_tracking_loop`
+   and `MotDetWriter` from `bindings/python/sushitrack/` (zero third-party dependencies). Reference
+   adapters for `SushiAI` (`ctypes`), Ultralytics, Darknet and YOLOX sit in
+   `bindings/python/sushitrack/recipes/`.
+
+See [`applications/inference/README.md`](../../applications/inference/README.md) for the module
+layout and plugin ABI files.

@@ -10,9 +10,10 @@ per frame. The integration is **non-invasive**: you do not fork or modify the
 with a thin `ctypes` adapter that satisfies the Ultralytics tracker contract,
 and register that adapter through Ultralytics' public prediction callbacks.
 
-> This page documents the porting recipe only. No adapter code is shipped in
-> this repository; the snippets below are the reference implementation you copy
-> into your Ultralytics project.
+> A stdlib-only reference adapter also sits in
+> `bindings/python/sushitrack/recipes/ultralytics_recipe.py` for projects that drive Ultralytics
+> through the `DetectorPort` seam; the callback snippet below shows how to plug directly into
+> `model.track(...)` without forking `ultralytics`.
 
 ## How Ultralytics tracking works
 
@@ -174,8 +175,8 @@ code and is the recommended path.)
   for that frame, exactly as the built-in trackers do.
 - **ReID is off in this recipe.** SushiTrack's appearance path expects an
   external embedding per detection; Ultralytics detection models do not produce
-  one. To enable `enable_reid=1`, run an embedding extractor (e.g. the OSNet path
-  used by the YOLOX inference pipeline) and append the 1-D embedding as a 7th
+  one. To enable `enable_reid=1`, run an external embedding extractor (or a
+  `FeatureExtractorPort` plugin) and append the 1-D embedding as a 7th
   element of each detection tuple passed to `update`. Without it the tracker uses
   the geometry fallback.
 - **Class handling.** SushiTrack associates across all detections regardless of

@@ -31,19 +31,34 @@ if(SUSHITRACK_BUILD_TESTS)
             "${CMAKE_CURRENT_SOURCE_DIR}/applications/*/test_*.cpp")
         sushitrack_add_sized_test_program(sushitrack_application_tests
             TEST_SOURCES ${SUSHITRACK_APPLICATION_TEST_SOURCES}
-            LINK mot_engine_runner tracker_bridge
+            LINK mot_engine_runner tracker_bridge sushitrack_infer_core
             ENVIRONMENT "SUSHITRACK_CONFIG=${PROJECT_SOURCE_DIR}/assets/sushitrack.json")
 
         # A header with no runtime promise keeps compile_<name>.cpp, whose static_asserts are
         # its test: the build of this object library is the check.
         file(GLOB_RECURSE SUSHITRACK_APPLICATION_COMPILE_CHECKS CONFIGURE_DEPENDS
             "${CMAKE_CURRENT_SOURCE_DIR}/applications/*/compile_*.cpp")
+        list(FILTER SUSHITRACK_APPLICATION_COMPILE_CHECKS EXCLUDE REGEX
+            "/applications/inference/(opencv|sushiai)/")
         if(SUSHITRACK_APPLICATION_COMPILE_CHECKS)
             add_library(sushitrack_application_compile_checks OBJECT
                 ${SUSHITRACK_APPLICATION_COMPILE_CHECKS})
             target_compile_features(sushitrack_application_compile_checks PRIVATE cxx_std_17)
             target_link_libraries(sushitrack_application_compile_checks PRIVATE
-                mot_engine_runner tracker_bridge)
+                mot_engine_runner tracker_bridge sushitrack_infer_core)
+        endif()
+
+        if(SUSHITRACK_BUILD_INFERENCE)
+            file(GLOB_RECURSE SUSHITRACK_INFERENCE_COMPILE_CHECKS CONFIGURE_DEPENDS
+                "${CMAKE_CURRENT_SOURCE_DIR}/applications/inference/sushiai/compile_*.cpp"
+                "${CMAKE_CURRENT_SOURCE_DIR}/applications/inference/opencv/compile_*.cpp")
+            if(SUSHITRACK_INFERENCE_COMPILE_CHECKS)
+                add_library(sushitrack_inference_compile_checks OBJECT
+                    ${SUSHITRACK_INFERENCE_COMPILE_CHECKS})
+                target_compile_features(sushitrack_inference_compile_checks PRIVATE cxx_std_17)
+                target_link_libraries(sushitrack_inference_compile_checks PRIVATE
+                    sushitrack_infer_core SushiAI::vision_c)
+            endif()
         endif()
     endif()
 endif()

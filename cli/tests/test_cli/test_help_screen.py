@@ -17,7 +17,7 @@ pytestmark = pytest.mark.medium
 K_GROUPS = {
     "Build": ["build", "test", "check", "clean", "package", "docs"],
     "Run": ["run", "bench"],
-    "Tracking": ["eval", "infer"],
+    "Tracking": ["eval", "infer", "model"],
     "Environment": ["setup", "doctor", "link", "unlink", "config", "env", "where", "status",
                     "container"],
     "Records": ["backlog", "design"],
