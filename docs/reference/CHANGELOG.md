@@ -4,6 +4,7 @@
 
 ## v0.1.0 — 2026-12-16
 
+- 2026-12-16 — cli: Made `st infer` load the SushiBLAS and SushiRuntime its SushiAI package was compiled against (`cli/sushitrack_cli/services/detector_runtime.py`).
 - 2026-12-16 — install_release: Release v0.1.0 with the inference on SushiAI and OpenCV (B-22).
 - 2026-12-16 — inference: Run the inference application on SushiAI and OpenCV (B-23).
 - 2026-12-16 — inference: Replaced the Python YOLOX pipeline with `sushitrack_infer`, a C++17 program on `SushiAI::vision_c` and OpenCV with detector, ReID and tracker plugin ports (`applications/inference/`).
