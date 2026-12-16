@@ -11,19 +11,18 @@ from pathlib import Path
 import pytest
 
 from sushitrack_cli.services.model_store import ModelStore, ModelStoreError
+from sushitrack_cli.services.sushiai_package import SushiAiPackage
 
 pytestmark = pytest.mark.medium
 
 
-def _sushiai(tmp_path: Path) -> Path:
-    recipe = tmp_path / "sushiai" / "applications" / "examples" / "yolox_x"
+def _sushiai(tmp_path: Path) -> SushiAiPackage:
+    package = SushiAiPackage(tmp_path / "sushiai")
+    recipe = package.models / "yolox_x"
     recipe.mkdir(parents=True)
     (recipe / "model.json").write_text('{"name": "x"}', encoding="utf-8")
     (recipe / "map.json").write_text("{}", encoding="utf-8")
-    programs = tmp_path / "sushiai" / "build" / "default-debug" / "applications" / "programs"
-    programs.mkdir(parents=True)
-    (programs / "sushiai_import").write_bytes(b"")
-    return tmp_path / "sushiai"
+    return package
 
 
 def _importer(command: list[str], cwd: Path) -> int:
@@ -64,17 +63,16 @@ def test_model_store_does_not_list_a_model_whose_import_failed(tmp_path):
     assert store.names() == []
 
 
-def test_model_store_builds_sushiai_first_when_the_importer_is_not_built(tmp_path):
+def test_model_store_converts_with_the_importer_the_package_ships(tmp_path):
     checkpoint = tmp_path / "mot17x.pth.tar"
     checkpoint.write_bytes(b"checkpoint")
-    sushiai = _sushiai(tmp_path)
-    (sushiai / "build" / "default-debug" / "applications" / "programs" / "sushiai_import").unlink()
+    package = _sushiai(tmp_path)
     commands: list[list[str]] = []
 
     def run(command: list[str], cwd: Path) -> int:
         commands.append(command)
-        return 0 if command[1] == "build" else _importer(command, cwd)
+        return _importer(command, cwd)
 
-    ModelStore(tmp_path / "root").add("yolox-x", checkpoint, sushiai, run)
+    ModelStore(tmp_path / "root").add("yolox-x", checkpoint, package, run)
 
-    assert [command[1] for command in commands] == ["build", "import"]
+    assert [command[:2] for command in commands] == [[str(package.importer), "weights"]]

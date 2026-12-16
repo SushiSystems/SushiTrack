@@ -12,34 +12,17 @@ from pathlib import Path
 
 from ..workspace import current_workspace
 from .artifacts import find_binary
-from .detector_runtime import locate_sushiai, runtime_dirs
+from .cmake_cache import read_cache
 from .model_store import ModelStore, ModelStoreError
+from .sushiai_package import package_of_tree
 
 #: Name of the compiled C++17 stock inference binary.
 INFER_BINARY = "sushitrack_infer"
 
 
-def _read_cache(cmake_cache: Path) -> dict[str, str]:
-    """Read the variables of a CMakeCache.txt that have a value; empty when the file is absent."""
-    if not cmake_cache.is_file():
-        return {}
-    variables: dict[str, str] = {}
-    for line in cmake_cache.read_text(encoding="utf-8", errors="ignore").splitlines():
-        name, colon, rest = line.partition(":")
-        value = rest.partition("=")[2].strip()
-        if colon and value and not value.endswith("-NOTFOUND"):
-            variables[name] = value
-    return variables
-
-
-def _read_cache_var(cmake_cache: Path, var_name: str) -> str:
-    """Read the value of *var_name* from a CMakeCache.txt file, or empty string when absent."""
-    return _read_cache(cmake_cache).get(var_name, "")
-
-
 def _opencv_runtime_setup(build_dir: Path) -> tuple[list[Path], Path | None]:
     """Return OpenCV runtime library folders and Qt platform-plugin folder from CMakeCache.txt."""
-    raw = _read_cache_var(build_dir / "CMakeCache.txt", "OpenCV_DIR")
+    raw = read_cache(build_dir).get("OpenCV_DIR", "")
     if not raw:
         return [], None
     current = Path(raw)
@@ -72,23 +55,17 @@ def _extra_runtime_dirs(paths) -> tuple[list[str], Path | None]:
     """Collect runtime library directories in conflict-free order plus Qt platforms dir.
 
     OpenCV's own prefix is placed first so conda-forge/system OpenCV loads its own transitive
-    DLLs (harfbuzz, libpng16, ogg, opus, vorbis, vulkan-1, Qt6) ahead of vcpkg's shared bin.
+    DLLs (harfbuzz, libpng16, ogg, opus, vorbis, vulkan-1, Qt6) ahead of the SushiAI package's.
     """
     candidates: list[Path] = []
-    root = Path(paths.root)
     build_dir = Path(paths.build)
 
     opencv_bins, qt_platforms = _opencv_runtime_setup(build_dir)
     candidates.extend(opencv_bins)
 
-    sushiai_dir = _read_cache_var(build_dir / "CMakeCache.txt", "SushiAI_DIR")
-    if sushiai_dir:
-        candidates.extend(runtime_dirs(Path(sushiai_dir), locate_sushiai(root), _read_cache))
-    home = Path(os.environ.get("SUSHISYSTEMS_HOME", root.parent / ".sushisystems"))
-    candidates.append(home / "toolchains" / "llvm-sycl" / "bin")
-
-    # vcpkg bin goes last so it supplies jpeg62/hwloc without shadowing OpenCV's own DLLs.
-    candidates.append(home / "vcpkg" / "installed" / "x64-windows" / "bin")
+    package = package_of_tree(build_dir)
+    if package is not None:
+        candidates.extend(package.runtime_dirs)
 
     seen: set[str] = set()
     dirs: list[str] = []

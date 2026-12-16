@@ -73,7 +73,7 @@ def test_infer_reports_when_binary_is_not_built(tmp_path, session):
     assert session.said("st build --inference")
 
 
-def test_runtime_paths_prioritise_opencv_prefix_over_vcpkg_and_set_qt_plugins(tmp_path, monkeypatch):
+def test_runtime_paths_prioritise_opencv_prefix_over_the_sushiai_package_and_set_qt_plugins(tmp_path, monkeypatch):
     """OpenCV's prefix bin precedes vcpkg bin on PATH and Qt6 platform plugins are configured."""
     import os
     import sys
@@ -84,19 +84,19 @@ def test_runtime_paths_prioritise_opencv_prefix_over_vcpkg_and_set_qt_plugins(tm
     qt_platforms = conda_lib / "lib" / "qt6" / "plugins" / "platforms"
     qt_platforms.mkdir(parents=True)
 
-    vcpkg_bin = tmp_path / "home" / "vcpkg" / "installed" / "x64-windows" / "bin"
-    vcpkg_bin.mkdir(parents=True)
-    monkeypatch.setenv("SUSHISYSTEMS_HOME", str(tmp_path / "home"))
+    package_bin = tmp_path / "sushiai" / "bin"
+    package_bin.mkdir(parents=True)
+    config = (tmp_path / "sushiai" / "lib" / "cmake" / "SushiAI").as_posix()
 
     paths = _checkout(tmp_path)
     (paths.build / "CMakeCache.txt").write_text(
-        f"OpenCV_DIR:PATH={conda_lib / 'cmake'}\n", encoding="utf-8"
+        f"OpenCV_DIR:PATH={conda_lib / 'cmake'}\nSushiAI_DIR:PATH={config}\n", encoding="utf-8"
     )
 
     updated = infer._with_runtime_paths({}, paths)
     path_key = "PATH" if sys.platform == "win32" else "LD_LIBRARY_PATH"
     entries = updated[path_key].split(os.pathsep)
     assert str(conda_lib / "bin") in entries
-    assert str(vcpkg_bin) in entries
-    assert entries.index(str(conda_lib / "bin")) < entries.index(str(vcpkg_bin))
+    assert str(package_bin) in entries
+    assert entries.index(str(conda_lib / "bin")) < entries.index(str(package_bin))
     assert updated["QT_QPA_PLATFORM_PLUGIN_PATH"] == str(qt_platforms)

@@ -12,10 +12,14 @@ import typer
 
 from .. import console
 from ..config import context
-from ..services.inference_setup import K_DETECTOR_LIBRARY, run_inherited
-from ..services.inference_tool import inference_tool
+from ..services.build import tree_for
+from ..services.inference_setup import run_inherited
 from ..services.model_store import ModelStore, ModelStoreError
+from ..services.sushiai_package import package_with_importer
 from .declaration import K_TRACKING_PANEL, group
+
+#: The build types whose trees are searched for the importer, after the configured one.
+K_BUILD_TYPES = ("release", "relwithdebinfo", "debug")
 
 
 def add(
@@ -24,12 +28,14 @@ def add(
 ) -> None:
     """Convert a checkpoint with SushiAI and store it, so `st infer --model NAME` finds it."""
     cfg, paths = context()
-    source = inference_tool(cfg.tool).resolve_sushi(paths.root, K_DETECTOR_LIBRARY)
-    if source is None:
-        console.error("SushiAI is not installed. Run `st setup --inference` first.")
+    types = dict.fromkeys((cfg.build_type, *K_BUILD_TYPES))
+    package = package_with_importer(tree_for(paths, build_type) for build_type in types)
+    if package is None:
+        console.error("No inference build of this checkout has SushiAI's importer. "
+                      "Run `st setup --inference` and `st build --inference -t release` first.")
         raise typer.Exit(1)
     try:
-        files = ModelStore(paths.root).add(name, checkpoint, source.path, run_inherited)
+        files = ModelStore(paths.root).add(name, checkpoint, package, run_inherited)
     except ModelStoreError as error:
         console.error(str(error))
         raise typer.Exit(1) from error

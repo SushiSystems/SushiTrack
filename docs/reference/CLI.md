@@ -303,9 +303,9 @@ See [Inference pipeline](../guides/INFERENCE.md) for plugin ABIs and the Python 
 
 ## `st model`
 
-`st model add <name> <checkpoint>` converts a PyTorch checkpoint with `sa import weights`, using
-the model file and name map SushiAI keeps for `<name>`, and stores both files in `models/<name>/`.
-The first time, it builds SushiAI's importer with `sa build`, which takes a while.
+`st model add <name> <checkpoint>` converts a PyTorch checkpoint with `sushiai_import` and stores
+the model in `models/<name>/`. The importer, the model file and the name map for `<name>` come from
+the SushiAI package of an inference build, so run `st build --inference` first.
 `st model list` prints the names `st infer --model` can find.
 
 ```bash

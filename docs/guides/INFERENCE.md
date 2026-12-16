@@ -32,8 +32,8 @@ st model add yolox-x <mot17x-checkpoint>
 st infer --model yolox-x --source <video-or-img1> -t release
 ```
 
-`st model add` converts with `sa import weights`, using the model file and name map SushiAI keeps
-for that name in its examples, and stores the result in `models/`. `st model list`
+`st model add` converts with the importer, the model file and the name map that the SushiAI
+package of your inference build ships, and stores the result in `models/`. `st model list`
 prints the names. A model you imported yourself runs by its two files:
 `--model <model-json> --weights <weights-sushi>`.
 
