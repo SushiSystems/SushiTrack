@@ -82,7 +82,7 @@ def infer(
         False, "--stress", help="Headless maximum-throughput mode."),
     profile: Optional[str] = typer.Option(
         None, "--profile", metavar="DIR",
-        help="Write a unified SushiProfiler .sprec.json record to DIR."),
+        help="Record the run with SushiProfiler into DIR and print the time each stage took."),
     type: Optional[BuildType] = typer.Option(
         None, "--type", "-t", case_sensitive=False,
         help="Which build type's sushitrack_infer binary to run."),

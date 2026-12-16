@@ -14,6 +14,7 @@ from ..workspace import current_workspace
 from .artifacts import find_binary
 from .cmake_cache import read_cache
 from .model_store import ModelStore, ModelStoreError
+from .stage_report import report_lines
 from .sushiai_package import package_of_tree
 
 #: Name of the compiled C++17 stock inference binary.
@@ -165,4 +166,9 @@ def run(cfg, paths, args, workspace=None):
     console.header("Infer")
     console.info(f"Detector: {detector}  |  tracker: {tracker}  |  source: {args.source}")
     env = _with_runtime_paths(space.build_env(cfg.tool, paths.build, paths.config), paths)
-    return space.runner.run(command, paths.root, env=env)
+    code = space.runner.run(command, paths.root, env=env)
+    profile = getattr(args, "profile", None)
+    if code == 0 and profile is not None:
+        for line in report_lines(Path(paths.root) / profile):
+            console.info(line)
+    return code

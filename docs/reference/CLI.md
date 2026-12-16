@@ -301,6 +301,9 @@ st infer --source 0 --detector sushiai --model <model-json> --weights <weights-s
 `--source` accepts a video file, a camera index or an image-sequence directory (`<path>/img1`).
 See [Inference pipeline](../guides/INFERENCE.md) for plugin ABIs and the Python port.
 
+`--profile <dir>` records the run with SushiProfiler and prints the mean time per frame of each stage:
+reading, preprocessing, the model, decoding, tracking and drawing.
+
 ## `st model`
 
 `st model add <name> <checkpoint>` converts a PyTorch checkpoint with `sushiai_import` and stores
