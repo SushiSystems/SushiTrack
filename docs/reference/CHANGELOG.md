@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 2026-12-17 — ci: Fixed the ThreadSanitizer job reporting the first use of a static in SushiLog as a race, since the packages are built without TSan (`.github/workflows/ci.yml`).
 ## v0.1.0 — 2026-12-16
 
 - 2026-12-16 — cli: Made `st infer` load the SushiBLAS and SushiRuntime its SushiAI package was compiled against (`cli/sushitrack_cli/services/detector_runtime.py`).

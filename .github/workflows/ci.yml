@@ -150,7 +150,9 @@ jobs:
       RUN: ${{ !matrix.post_merge_only || github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/main') }}
       ASAN_OPTIONS: detect_leaks=1:abort_on_error=1
       UBSAN_OPTIONS: print_stacktrace=1:halt_on_error=1
-      TSAN_OPTIONS: halt_on_error=1:second_deadlock_stack=1
+      # SushiLog and SushiProfiler are packages built without TSan, which then cannot see the
+      # guard of their function-local statics and reports the first use of one as a race.
+      TSAN_OPTIONS: halt_on_error=1:second_deadlock_stack=1:ignore_noninstrumented_modules=1
       ST_BUILD_TYPE: relwithdebinfo
     steps:
       - name: Command
