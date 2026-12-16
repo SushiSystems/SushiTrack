@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 2026-12-17 — cli: Raised sushicore to 0.25.6, so a download `st setup` refuses no longer breaks the next run on Windows (`cli/pyproject.toml`).
 - 2026-12-17 — ci: Fixed the nightly run failing on a 403 from an apt source no job uses, and on a Debug link against the distribution's GTest (`.github/workflows/nightly.yml`).
 - 2026-12-17 — ci: Fixed the ThreadSanitizer job reporting the first use of a static in SushiLog as a race, since the packages are built without TSan (B-55).
 
