@@ -18,8 +18,8 @@ commit  = "cc871c113748646c07ccc42034dd4143826fa610"
 # SushiAI, the detector runtime of sushitrack_infer. It is a C-ABI package built with its own
 # toolchain, and it pins SushiRuntime and SushiBLAS itself.
 [sushisystems.sushiai]
-version = "v0.3.0"
-commit  = "eb15d194d7f37b1efde7a85ee5d1326bebc47177"
+version = "v0.3.1"
+commit  = "3238adde437900a341c461b969298f401c1563ea"
 
 [opencv4]
 description   = "OpenCV 4.5+ (Apache License 2.0), for video I/O and display in sushitrack_infer; isolated behind applications/inference/opencv/. On Windows `st setup --inference` takes it from conda-forge."
