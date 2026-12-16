@@ -32,6 +32,9 @@ jobs:
     # A quarantined test is a known flaky or broken test with an entry in KNOWN_ISSUES.md. The
     # job shows its state each night and must not turn the run red.
     continue-on-error: true
+    env:
+      # The distribution's GTest names no Debug import, so this lane builds Release.
+      ST_BUILD_TYPE: release
     steps:
       - name: Command
         run: echo "st build && st test --label quarantined"
@@ -45,6 +48,7 @@ jobs:
           cache-dependency-path: cli/pyproject.toml
       - name: Install the toolchain and the CLI
         run: |
+          { grep -rl packages.microsoft.com /etc/apt/sources.list.d || true; } | xargs -r sudo rm --
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ninja-build ccache libgtest-dev libgmock-dev
           python -m pip install -e ./cli

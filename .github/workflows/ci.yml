@@ -75,6 +75,7 @@ jobs:
           cache-dependency-path: cli/pyproject.toml
       - name: Install the toolchain and the CLI
         run: |
+          { grep -rl packages.microsoft.com /etc/apt/sources.list.d || true; } | xargs -r sudo rm --
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ninja-build ccache libgtest-dev libgmock-dev
           python -m pip install -e ./cli
@@ -171,6 +172,7 @@ jobs:
       - name: Install the toolchain and the CLI
         if: env.RUN == 'true'
         run: |
+          { grep -rl packages.microsoft.com /etc/apt/sources.list.d || true; } | xargs -r sudo rm --
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ninja-build ccache libgtest-dev libgmock-dev
           python -m pip install -e ./cli

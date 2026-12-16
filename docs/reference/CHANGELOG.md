@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 2026-12-17 — ci: Fixed the nightly run failing on a 403 from an apt source no job uses, and on a Debug link against the distribution's GTest (`.github/workflows/nightly.yml`).
 - 2026-12-17 — ci: Fixed the ThreadSanitizer job reporting the first use of a static in SushiLog as a race, since the packages are built without TSan (`.github/workflows/ci.yml`).
 ## v0.1.0 — 2026-12-16
 
