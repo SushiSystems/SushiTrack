@@ -7,6 +7,7 @@
 # SUSHITRACK_BUILD_INFERENCE is ON, the stock sushitrack_infer executable.
 
 add_library(sushitrack_infer_core STATIC
+    core/frame_rate_meter.cpp
     core/mot_file_detector.cpp
     core/mot_writers.cpp
     core/plugin_detector.cpp
@@ -29,7 +30,8 @@ if(SUSHITRACK_BUILD_INFERENCE)
             opencv/opencv_video_source.cpp
             opencv/image_sequence_source.cpp
             opencv/opencv_display_sink.cpp
-            opencv/opencv_video_writer_sink.cpp)
+            opencv/opencv_video_writer_sink.cpp
+            opencv/track_overlay.cpp)
     endif()
 
     add_executable(sushitrack_infer ${SUSHITRACK_INFER_SOURCES})

@@ -29,31 +29,22 @@
 
 #include <opencv/opencv_video_writer_sink.hpp>
 
-#include <cmath>
+#include <algorithm>
 #include <stdexcept>
 #include <string>
 
-#include <opencv2/imgproc.hpp>
+#include <opencv2/core.hpp>
 #include <opencv2/videoio.hpp>
+
+#include <opencv/track_overlay.hpp>
 
 namespace SushiTrack::Inference
 {
-    namespace
-    {
-        /** @brief Deterministic per-track BGR colour derived from track_id. */
-        cv::Scalar writer_track_colour(int track_id)
-        {
-            const int r = (37 * track_id + 17) % 200 + 55;
-            const int g = (67 * track_id + 89) % 200 + 55;
-            const int b = (97 * track_id + 43) % 200 + 55;
-            return cv::Scalar(b, g, r);
-        }
-    } // namespace
-
-    /** @brief Holds the OpenCV VideoWriter instance. */
+    /** @brief Holds the OpenCV VideoWriter instance and the overlay drawn into it. */
     struct OpenCvVideoWriterSink::Impl
     {
         cv::VideoWriter writer;
+        TrackOverlay overlay;
     };
 
     OpenCvVideoWriterSink::OpenCvVideoWriterSink(const std::filesystem::path& output_path, int fps,
@@ -80,34 +71,7 @@ namespace SushiTrack::Inference
         if (fv.data == nullptr || fv.width <= 0 || fv.height <= 0)
             return true;
 
-        cv::Mat canvas;
-        const int type = fv.channels == 1 ? CV_8UC1 : CV_8UC3;
-        cv::Mat wrapped(fv.height, fv.width, type, const_cast<std::uint8_t*>(fv.data),
-                        fv.effective_stride());
-        if (fv.channels == 3 && fv.format == PixelFormat::Rgb8)
-            cv::cvtColor(wrapped, canvas, cv::COLOR_RGB2BGR);
-        else if (fv.channels == 1)
-            cv::cvtColor(wrapped, canvas, cv::COLOR_GRAY2BGR);
-        else
-            canvas = wrapped.clone();
-
-        if (result.tracks != nullptr)
-        {
-            for (const TrackerBridge::TrackResult& t : *result.tracks)
-            {
-                const cv::Scalar colour = writer_track_colour(t.track_id);
-                const cv::Rect box(static_cast<int>(std::lround(t.x)),
-                                   static_cast<int>(std::lround(t.y)),
-                                   static_cast<int>(std::lround(t.w)),
-                                   static_cast<int>(std::lround(t.h)));
-                cv::rectangle(canvas, box, colour, 2);
-                cv::putText(canvas, "ID " + std::to_string(t.track_id),
-                            cv::Point(box.x, std::max(14, box.y - 4)), cv::FONT_HERSHEY_SIMPLEX,
-                            0.5, colour, 2);
-            }
-        }
-
-        impl_->writer.write(canvas);
+        impl_->writer.write(impl_->overlay.render(result));
         return true;
     }
 

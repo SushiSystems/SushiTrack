@@ -33,6 +33,8 @@
 #include <chrono>
 #include <utility>
 
+#include <core/frame_rate_meter.hpp>
+
 namespace SushiTrack::Inference
 {
     namespace
@@ -63,6 +65,7 @@ namespace SushiTrack::Inference
         tracker_.set_frame_rate(fps);
 
         PipelineStats stats;
+        FrameRateMeter meter;
         Frame frame;
         std::vector<TrackerBridge::MOTDetection> detections;
         using Clock = std::chrono::steady_clock;
@@ -95,7 +98,8 @@ namespace SushiTrack::Inference
             stats.total_detections += detections.size();
             stats.total_tracks += tracks.size();
 
-            const FrameResult result{frame.frame_id, view, &detections, &tracks, dt};
+            const FrameResult result{frame.frame_id, view, &detections, &tracks, dt,
+                                     meter.record(Clock::now())};
             bool keep_running = true;
             for (const std::unique_ptr<FrameSink>& sink : sinks_)
             {

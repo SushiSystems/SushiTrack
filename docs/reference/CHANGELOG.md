@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- 2026-12-17 — inference: Redrew the preview window and the `--save` video with a fixed palette, id labels, motion trails and a status panel (`applications/inference/opencv/track_overlay.cpp`).
+- 2026-12-17 — inference: Fixed the preview showing 30 FPS for every video; it shows the measured rate (`applications/inference/core/frame_rate_meter.cpp`).
 - 2026-12-17 — cli: Fixed `st model add` failing with the importer's error when the model is already added or an earlier import did not finish (`cli/sushitrack_cli/services/model_store.py`).
 - 2026-12-17 — cli: Made `st infer` and `st model add` take the importer, the model files and the libraries from the SushiAI package, in place of SushiAI's build folders (`cli/sushitrack_cli/services/sushiai_package.py`).
 - 2026-12-17 — cli: Raised sushicore to 0.25.6, so a download `st setup` refuses no longer breaks the next run on Windows (`cli/pyproject.toml`).

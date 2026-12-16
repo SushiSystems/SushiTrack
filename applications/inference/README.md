@@ -6,14 +6,14 @@ OpenCV I/O, with narrow open ports for external detectors, ReID models and track
 ## Owns
 
 - `core/` (`sushitrack_infer_core`): pure C++17 pipeline and abstractions (`FrameView`,
-  `FrameSource`, `Detector`, `FeatureExtractor`, `FrameSink`, `ComponentRegistry`,
+  `FrameSource`, `Detector`, `FeatureExtractor`, `FrameSink`, `FrameRateMeter`, `ComponentRegistry`,
   `MotFileDetector`, `MotDetectionWriterSink`, `MotPredictionWriterSink`, `PluginDetector`,
   `PluginFeatureExtractor`, `ProfileFrameSink`, `TrackingPipeline`). Builds and unit-tests with no
   SushiAI or OpenCV dependency.
 - `sushiai/`: the sole folder including `<SushiAI/c_api/vision_c.h>` (`SushiAIRuntimeHandle` with
   ABI handshake, `SushiAIDetector`).
 - `opencv/`: the sole folder including `<opencv2/...>` (`OpenCvVideoSource`,
-  `ImageSequenceSource`, `OpenCvDisplaySink`, `OpenCvVideoWriterSink`).
+  `ImageSequenceSource`, `TrackOverlay`, `OpenCvDisplaySink`, `OpenCvVideoWriterSink`).
 - `main.cpp` (`sushitrack_infer`): composition root built when `SUSHITRACK_BUILD_INFERENCE=ON`
   (`st build --inference`).
 

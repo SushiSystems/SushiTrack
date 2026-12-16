@@ -45,6 +45,7 @@ namespace SushiTrack::Inference
         const std::vector<TrackerBridge::MOTDetection>* detections = nullptr; /**< Frame dets. */
         const std::vector<TrackerBridge::TrackResult>* tracks = nullptr;      /**< Frame tracks. */
         float dt = 0.0f;                                              /**< Frame step in seconds. */
+        double frames_per_second = 0.0;                               /**< Measured throughput. */
     };
 
     /** @brief Consumes per-frame tracking outputs (display, video writer, MOT logs, profiling). */

@@ -29,18 +29,24 @@
 
 #pragma once
 
+#include <memory>
 #include <string>
 
 #include <core/frame_sink.hpp>
 
 namespace SushiTrack::Inference
 {
+    class TrackOverlay;
+
     /** @brief Draws confirmed tracks onto a preview window; ESC or 'q' requests pipeline stop. */
     class OpenCvDisplaySink final : public FrameSink
     {
         public:
             /** @brief Creates a display sink showing @p window_title. */
             explicit OpenCvDisplaySink(std::string window_title = "SushiTrack");
+
+            /** @brief Releases the overlay. */
+            ~OpenCvDisplaySink() override;
 
             /** @brief Renders @p result and returns false when the user quits. */
             [[nodiscard]] bool on_frame(const FrameResult& result) override;
@@ -49,7 +55,9 @@ namespace SushiTrack::Inference
             void finish() override;
 
         private:
-            std::string title_; /**< Window caption. */
+            std::string title_;                      /**< Window caption. */
+            std::unique_ptr<TrackOverlay> overlay_;  /**< Draws each frame. */
+            bool window_open_ = false;               /**< Whether the window was created. */
     };
 
 } // namespace SushiTrack::Inference
