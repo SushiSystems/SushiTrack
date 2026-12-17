@@ -4,4 +4,4 @@
 # Licensed under the Apache License 2.0. See LICENSE.
 """SushiTrack developer CLI (`st` / `sushitrack`)."""
 
-__version__ = "0.1.0"
+__version__ = "0.2.0"

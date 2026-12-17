@@ -4,7 +4,7 @@
 # Licensed under the Apache License 2.0. See LICENSE.
 
 cmake_minimum_required(VERSION 3.22)
-project(sushitrack VERSION 0.1.0 LANGUAGES CXX C)
+project(sushitrack VERSION 0.2.0 LANGUAGES CXX C)
 
 list(APPEND CMAKE_MODULE_PATH "${PROJECT_SOURCE_DIR}/cmake")
 include(SushiTrackBuildPolicy)

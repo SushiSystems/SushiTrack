@@ -1,6 +1,6 @@
 # Inference
 
-**Status:** Open — owner rulings recorded; phases 1 to 7 and 10 planned for v0.1.0, phases 8 and 9 for v0.2.0
+**Status:** Open — owner rulings recorded; phases 1 to 7 and 10 planned for v0.1.0, phases 8 and 9 for a release after v0.2.0
 **About:** SushiAI runs stock detection and ReID inside SushiTrack while narrow C++, C-plugin, Python and MOT-file ports stay open for external detectors, trackers and custom benchmarks.
 **Modules:** `applications/inference`, `applications/tracker_bridge`, `applications/benchmarks`
 
@@ -78,7 +78,7 @@ inference lands, `third_party/yolox` and mandatory PyTorch/ONNX Runtime dependen
    `box_in_source`.
 8. **Release `v0.1.0` scope:** ship `v0.1.0` after phases 1 to 7 and 10 (stock SushiAI detection,
    OpenCV, open ports, custom benchmarks, YOLOX removal); ship SushiAI ReID (phases 8 and 9) in
-   `v0.2.0`.
+   a release after `v0.2.0`.
 9. **`st infer` CLI flags:** replace the YOLOX-only flags before `v0.1.0` with no legacy aliases.
 
 ## Literature review
