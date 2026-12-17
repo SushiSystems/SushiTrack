@@ -6,8 +6,8 @@
             "track_buffer": 30,
             "track_thresh": 0.2,
             "high_thresh": 0.5,
-            "match_thresh": 0.7,
-            "enable_ocm": 1,
+            "match_thresh": 0.85,
+            "enable_ocm": 0,
             "enable_oru": 1,
             "enable_reid": 0,
             "enable_tentative": 1,
@@ -16,7 +16,7 @@
         "advanced": {
             "coordinate_system": {
                 "enable_xyah": 0,
-                "iou_type": 0,
+                "iou_type": 4,
                 "iou_plus_one": 0,
                 "kalman_type": 0
             },
@@ -25,7 +25,8 @@
                 "primary_assoc_mode": 1,
                 "iou_match_thresh": 0.5,
                 "unconfirmed_iou_thresh": 0.7,
-                "duplicate_iou_thresh": 0.15
+                "duplicate_iou_thresh": 0.15,
+                "observation_recovery_thresh": 0.7
             },
             "reid_params": {
                 "feature_momentum": 0.9,

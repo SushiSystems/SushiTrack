@@ -55,8 +55,8 @@ names their sources. The version numbers of the library, the binding and the CLI
 
 ## Benchmarks
 
-Against the bundled ByteTrack and OC-SORT at matched parameters, measured on 2026-12-16. Scores are
-over the MOT17 and MOT20 train sets and DanceTrack. Time is the median `update()` per frame on one
+Against the bundled ByteTrack and OC-SORT at matched parameters, measured on v0.1.0 on 2026-12-16.
+Scores are over the MOT17 and MOT20 train sets and DanceTrack. Time is the median `update()` per frame on one
 core of a Ryzen 5 7600X, in a release build without AVX.
 
 | Tracker | HOTA | IDF1 | IDSW | MOT17, µs/frame | MOT20, µs/frame | DanceTrack, µs/frame |

@@ -121,7 +121,10 @@ history: [linear Kalman](BENCHMARKS_LINEAR_KALMAN.md) and [IMM](BENCHMARKS_IMM.m
   not measured.
 - ByteTrack misses fewer boxes: 1405108 false negatives against 1413620 over all
   sequences. Cause not measured.
-- `mot_engine` does not call the tracker on a frame with no detections, so no number here includes
-  such frames. Backlog entry B-51.
+- The `mot_engine` of the measured commit did not call the tracker on a frame with no detections, so
+  no number here includes such frames.
+- The scores are those of the settings in the measured commit. `assets/sushitrack.json` has since
+  changed `iou_type`, `match_thresh`, `enable_ocm` and `observation_recovery_thresh`, chosen on half
+  of the videos of this page; they have no score on videos held out from that choice.
 - Nothing here was measured on an ARM core or on a low-end x86 core. `st bench --cores 1` is the
   command to run there.

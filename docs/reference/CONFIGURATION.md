@@ -20,14 +20,14 @@ The schema is layered `basic` / `advanced`. The outer `"sushitrack"` wrapper is 
 {
   "sushitrack": {
     "basic": {
-      "track_thresh": 0.2, "high_thresh": 0.5, "match_thresh": 0.7,
+      "track_thresh": 0.2, "high_thresh": 0.5, "match_thresh": 0.85,
       "frame_rate": 25, "track_buffer": 30,
       "enable_tentative": 1, "enable_reid": 0,
       "enable_mahalanobis": 0
     },
     "advanced": {
-      "association":  { "primary_assoc_mode": 1, "fuse_score": 1, "iou_match_thresh": 0.5 },
-      "coordinate_system": { "iou_type": 1, "enable_xyah": 0, "iou_plus_one": 1, "kalman_type": 0 }
+      "association":  { "primary_assoc_mode": 1, "fuse_score": 1, "iou_match_thresh": 0.5, "observation_recovery_thresh": 0.7 },
+      "coordinate_system": { "iou_type": 4, "enable_xyah": 0, "iou_plus_one": 1, "kalman_type": 0 }
     }
   }
 }

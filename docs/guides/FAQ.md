@@ -130,17 +130,17 @@ recompilation. It looks for the file in the `SUSHITRACK_CONFIG` environment vari
 searches upward from the working directory for `sushitrack.json`. A key absent from the file keeps
 its compiled default.
 
-The shipped `sushitrack.json` enables the tentative lifecycle, observation-centric momentum and
-observation-centric re-update. A caller that fills `sushitrack_params_t` in code and passes it to
-the create call bypasses the file and gets the compiled defaults, where those three are off. In
-Python, `Tracker(config="auto")` resolves the file through the library, and keyword overrides win
+The shipped `sushitrack.json` enables the tentative lifecycle, observation-centric re-update and
+the recovery of lost tracks at their last observed box, and compares boxes with HMIoU. A caller
+that fills `sushitrack_params_t` in code and passes it to the create call bypasses the file and
+gets the compiled defaults: those three off, and DIoU. In Python, `Tracker(config="auto")` resolves the file through the library, and keyword overrides win
 over the file. [Configuration](../reference/CONFIGURATION.md) lists every parameter with its
 default.
 
 ## How does SushiTrack compare with ByteTrack and OC-SORT?
 
-It takes the least time per frame of the three on MOT17, MOT20 and DanceTrack and has the highest
-HOTA on MOT17 and MOT20. OC-SORT scores higher on DanceTrack and switches identity less often.
+Measured on v0.1.0, it takes the least time per frame of the three on MOT17, MOT20 and DanceTrack
+and has the highest HOTA on MOT17 and MOT20. OC-SORT scores higher on DanceTrack and switches identity less often.
 [Benchmarks](../reference/BENCHMARKS.md) has the tables, the machine and the raw output.
 
 `st eval --compare` scores all three trackers side by side and `st bench --compare` times them; see

@@ -124,6 +124,8 @@ namespace
                 json_get<float>(s, "unconfirmed_iou_thresh", params.unconfirmed_iou_thresh);
             params.duplicate_iou_thresh =
                 json_get<float>(s, "duplicate_iou_thresh", params.duplicate_iou_thresh);
+            params.observation_recovery_thresh = json_get<float>(
+                s, "observation_recovery_thresh", params.observation_recovery_thresh);
         }
 
         if (adv.contains("coordinate_system") && adv["coordinate_system"].is_object())
@@ -342,6 +344,8 @@ TEST_F(Medium_ConfigLoaderAdvancedFieldsTest, AssociationFieldsAreApplied)
     EXPECT_FLOAT_EQ(params_.iou_match_thresh, s["iou_match_thresh"].get<float>());
     EXPECT_FLOAT_EQ(params_.unconfirmed_iou_thresh, s["unconfirmed_iou_thresh"].get<float>());
     EXPECT_FLOAT_EQ(params_.duplicate_iou_thresh, s["duplicate_iou_thresh"].get<float>());
+    EXPECT_FLOAT_EQ(params_.observation_recovery_thresh,
+                    s["observation_recovery_thresh"].get<float>());
 }
 
 /**
