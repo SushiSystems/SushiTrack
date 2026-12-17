@@ -189,6 +189,26 @@ TEST(Small_TrackerCoordinateSystemTest, XyahModeKeepsTheIdWhileTheAspectChanges)
 }
 
 /**
+ * @brief In XYAH mode a box flatter than one pixel keeps its width: the reported box is as wide as
+ *        the detection, to a pixel, whatever the height it is raised to.
+ */
+TEST(Small_TrackerCoordinateSystemTest, XyahModeKeepsTheWidthOfASubPixelBox)
+{
+    sushitrack_params_t p = base_params();
+    p.enable_xyah = 1;
+    sushitrack_tracker_t hdl = sushitrack_create(&p);
+    ASSERT_NE(hdl, nullptr);
+    std::vector<sushitrack_track_t> out(4);
+
+    const int n =
+        update_frame(hdl, make_det(0.0f, 0.0f, 0.9f, 1000.0f, 0.001f), out.data(), 4, 0.04f);
+
+    ASSERT_EQ(n, 1);
+    EXPECT_NEAR(out[0].width, 1000.0f, 1.0f);
+    sushitrack_destroy(hdl);
+}
+
+/**
  * @brief With the NSA Kalman filter an object whose score swings between 0.3 and 0.95 keeps one
  *        id and sane geometry for eight frames.
  */

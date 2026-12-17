@@ -624,9 +624,8 @@ namespace SushiTrack
      */
     void Tracklet::update_rect_xyah()
     {
-        float h = std::max(1.0f, mean_[3]);
-        float a = std::max(0.01f, mean_[2]);
-        float w = a * h;
+        const float h = std::max(1.0f, mean_[3]);
+        const float w = std::max(1.0f, mean_[2] * mean_[3]);
         rect_.width() = w;
         rect_.height() = h;
         rect_.x() = mean_[0] - w * 0.5f;
