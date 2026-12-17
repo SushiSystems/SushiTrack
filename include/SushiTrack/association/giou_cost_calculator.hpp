@@ -32,6 +32,7 @@
 #include <vector>
 
 #include <SushiTrack/association/cost_calculator.hpp>
+#include <SushiTrack/detection/rect.hpp>
 
 namespace SushiTrack
 {
@@ -76,9 +77,10 @@ namespace SushiTrack
                                                  const TrackletPtr& b) const override;
 
         private:
+            /** @brief Returns the cost of pairing @p a with @p b. */
+            [[nodiscard]] float pair_cost(const Rect<float>& a, const Rect<float>& b) const;
+
             float max_area_ratio_;
             bool iou_plus_one_;
-            std::vector<float> row_areas_;
-            std::vector<float> col_areas_;
     };
 } // namespace SushiTrack

@@ -30,143 +30,47 @@
 #include <SushiTrack/association/diou_cost_calculator.hpp>
 
 #include <algorithm>
+#include <cstddef>
 #include <vector>
 
 #include <SushiTrack/tracking/tracklet.hpp>
 
+#include <association/box_pair_geometry.hpp>
+
 namespace SushiTrack
 {
-    /**
-     * @brief Computes association costs using Distance-IoU (DIoU).
-     * @param a Input collection of source tracklets for association.
-     * @param b Input collection of candidate tracklets for association.
-     * @param out_matrix Reference to the cost matrix for result population.
-     */
+    /** @brief Returns the Distance-IoU (DIoU) cost of pairing @p a with @p b. */
+    float DIoUCostCalculator::pair_cost(const Rect<float>& a, const Rect<float>& b) const
+    {
+        if (Detail::differs_in_area(a, b, max_area_ratio_))
+            return Detail::K_FORBIDDEN_PAIR_COST;
+
+        const Detail::BoxPairGeometry pair =
+            Detail::measure_box_pair(a, b, iou_plus_one_ ? 1.0f : 0.0f);
+        const float offset_squared =
+            pair.centre_dx * pair.centre_dx + pair.centre_dy * pair.centre_dy;
+        const float diagonal_squared = pair.enclosing_width * pair.enclosing_width +
+                                       pair.enclosing_height * pair.enclosing_height;
+        return 1.0f - pair.iou + offset_squared / std::max(Detail::K_MIN_EXTENT, diagonal_squared);
+    }
+
+    /** @brief Fills @p out_matrix with the Distance-IoU (DIoU) cost of every pair. */
     void DIoUCostCalculator::calculate(const std::vector<TrackletPtr>& __restrict a,
                                        const std::vector<TrackletPtr>& __restrict b,
                                        CostMatrix& __restrict out_matrix)
     {
-        out_matrix.resize(a.size(), b.size(), 1e4f);
-        if (a.empty() || b.empty())
-            return;
-
-        const float offset = iou_plus_one_ ? 1.0f : 0.0f;
-
-        row_areas_.clear();
-        row_areas_.reserve(a.size());
-        for (const auto& track : a)
+        out_matrix.resize(a.size(), b.size(), Detail::K_FORBIDDEN_PAIR_COST);
+        for (std::size_t i = 0; i < a.size(); ++i)
         {
-            const auto& r = track->get_rect();
-            row_areas_.push_back(r.width() * r.height());
-        }
-
-        col_areas_.clear();
-        col_areas_.reserve(b.size());
-        for (const auto& det : b)
-        {
-            const auto& r = det->get_rect();
-            col_areas_.push_back(r.width() * r.height());
-        }
-
-        for (size_t i = 0; i < a.size(); ++i)
-        {
-            const auto& r1 = a[i]->get_rect();
-            float area1 = (r1.width() + offset) * (r1.height() + offset);
-            float cx1 = r1.x() + r1.width() * 0.5f;
-            float cy1 = r1.y() + r1.height() * 0.5f;
-
-            for (size_t j = 0; j < b.size(); ++j)
-            {
-                float ratio = row_areas_[i] > col_areas_[j]
-                                  ? row_areas_[i] / std::max(1e-6f, col_areas_[j])
-                                  : col_areas_[j] / std::max(1e-6f, row_areas_[i]);
-
-                if (ratio > max_area_ratio_)
-                {
-                    out_matrix(i, j) = 1e4f;
-                    continue;
-                }
-
-                const auto& r2 = b[j]->get_rect();
-                float area2 = (r2.width() + offset) * (r2.height() + offset);
-
-                float iw = std::min(r1.x() + r1.width(), r2.x() + r2.width()) -
-                           std::max(r1.x(), r2.x()) + offset;
-                float iou = 0.0f;
-                if (iw > 0)
-                {
-                    float ih = std::min(r1.y() + r1.height(), r2.y() + r2.height()) -
-                               std::max(r1.y(), r2.y()) + offset;
-                    if (ih > 0)
-                    {
-                        float ua = area1 + area2 - iw * ih;
-                        iou = (iw * ih) / std::max(1e-6f, ua);
-                    }
-                }
-
-                float cx2 = r2.x() + r2.width() * 0.5f;
-                float cy2 = r2.y() + r2.height() * 0.5f;
-                float d2 = (cx1 - cx2) * (cx1 - cx2) + (cy1 - cy2) * (cy1 - cy2);
-
-                float enc_w = std::max(r1.x() + r1.width(), r2.x() + r2.width()) -
-                              std::min(r1.x(), r2.x()) + offset;
-                float enc_h = std::max(r1.y() + r1.height(), r2.y() + r2.height()) -
-                              std::min(r1.y(), r2.y()) + offset;
-                float c2 = enc_w * enc_w + enc_h * enc_h;
-
-                out_matrix(i, j) = 1.0f - iou + d2 / std::max(1e-6f, c2);
-            }
+            const Rect<float>& row = a[i]->get_rect();
+            for (std::size_t j = 0; j < b.size(); ++j)
+                out_matrix(i, j) = pair_cost(row, b[j]->get_rect());
         }
     }
 
-    /**
-     * @brief Computes the association cost for a single pair using Distance-IoU (DIoU).
-     * @param a Source tracklet for association.
-     * @param b Candidate tracklet for association.
-     * @return Calculated DIoU-based cost.
-     */
+    /** @brief Returns the Distance-IoU (DIoU) cost of one pair. */
     float DIoUCostCalculator::calculate_single(const TrackletPtr& a, const TrackletPtr& b) const
     {
-        const float offset = iou_plus_one_ ? 1.0f : 0.0f;
-        const auto& r1 = a->get_rect();
-        const auto& r2 = b->get_rect();
-        float area1 = (r1.width() + offset) * (r1.height() + offset);
-        float area2 = (r2.width() + offset) * (r2.height() + offset);
-
-        float raw_area1 = r1.width() * r1.height();
-        float raw_area2 = r2.width() * r2.height();
-        float ratio = (raw_area1 > raw_area2) ? (raw_area1 / std::max(1e-6f, raw_area2))
-                                              : (raw_area2 / std::max(1e-6f, raw_area1));
-
-        if (ratio > max_area_ratio_)
-            return 1e4f;
-
-        float iw =
-            std::min(r1.x() + r1.width(), r2.x() + r2.width()) - std::max(r1.x(), r2.x()) + offset;
-        float iou = 0.0f;
-        if (iw > 0)
-        {
-            float ih = std::min(r1.y() + r1.height(), r2.y() + r2.height()) -
-                       std::max(r1.y(), r2.y()) + offset;
-            if (ih > 0)
-            {
-                float ua = area1 + area2 - iw * ih;
-                iou = (iw * ih) / std::max(1e-6f, ua);
-            }
-        }
-
-        float cx1 = r1.x() + r1.width() * 0.5f;
-        float cy1 = r1.y() + r1.height() * 0.5f;
-        float cx2 = r2.x() + r2.width() * 0.5f;
-        float cy2 = r2.y() + r2.height() * 0.5f;
-        float d2 = (cx1 - cx2) * (cx1 - cx2) + (cy1 - cy2) * (cy1 - cy2);
-
-        float enc_w =
-            std::max(r1.x() + r1.width(), r2.x() + r2.width()) - std::min(r1.x(), r2.x()) + offset;
-        float enc_h = std::max(r1.y() + r1.height(), r2.y() + r2.height()) -
-                      std::min(r1.y(), r2.y()) + offset;
-        float c2 = enc_w * enc_w + enc_h * enc_h;
-
-        return 1.0f - iou + d2 / std::max(1e-6f, c2);
+        return pair_cost(a->get_rect(), b->get_rect());
     }
 } // namespace SushiTrack
