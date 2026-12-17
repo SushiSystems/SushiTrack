@@ -55,17 +55,17 @@ names their sources.
 
 ## Benchmarks
 
-Against the bundled ByteTrack and OC-SORT at matched parameters, measured on v0.1.0 on 2026-12-16.
+Against the bundled ByteTrack and OC-SORT at matched parameters, measured on v0.2.0 on 2026-12-17.
 Scores are over the MOT17 and MOT20 train sets and DanceTrack. Time is the median `update()` per frame on one
 core of a Ryzen 5 7600X, in a release build without AVX.
 
 | Tracker | HOTA | IDF1 | IDSW | MOT17, µs/frame | MOT20, µs/frame | DanceTrack, µs/frame |
 | --- | --- | --- | --- | --- | --- | --- |
-| SushiTrack | 45.9 % | 50.3 % | 9370 | 12.8 | 84.6 | 6.4 |
-| ByteTrack | 40.8 % | 46.8 % | 12316 | 47.8 | 412.5 | 18.5 |
-| OC-SORT | 44.3 % | 49.4 % | 8757 | 81.5 | 863.5 | 38.6 |
+| SushiTrack | 48.1 % | 54.1 % | 7674 | 12.2 | 86.2 | 6.1 |
+| ByteTrack | 40.8 % | 46.8 % | 12316 | 45.7 | 392.1 | 18.4 |
+| OC-SORT | 44.3 % | 49.4 % | 8757 | 78.7 | 787.0 | 38.3 |
 
-OC-SORT leads on DanceTrack, 45.6 % HOTA against 45.1 %, and switches identity less often.
+SushiTrack's settings were chosen on about half of these sequences, so this is no held-out result.
 [Benchmarks](docs/reference/BENCHMARKS.md) holds each data set, the spread and the raw output.
 
 ## Documentation
