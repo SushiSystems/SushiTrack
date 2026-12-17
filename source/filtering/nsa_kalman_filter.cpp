@@ -39,8 +39,6 @@ namespace SushiTrack
     using StateMean = KalmanTypes::StateMean;
     using StateCov = KalmanTypes::StateCov;
     using DetectBox = KalmanTypes::DetectBox;
-    using StateHMean = Eigen::Matrix<float, 1, 4, Eigen::RowMajor>;
-    using StateHCov = Eigen::Matrix<float, 4, 4, Eigen::RowMajor>;
 
     static KalmanFilterRegistrar<NSAKalmanFilter> reg_nsa(1);
 
@@ -89,38 +87,18 @@ namespace SushiTrack
     }
 
     /**
-     * @brief Projects the state distribution into measurement space with NSA scaling.
-     * @param projected_mean Output projected mean vector.
-     * @param projected_cov Output projected covariance matrix.
-     * @param score Confidence score used for noise scaling.
+     * @brief Returns the standard deviations of the linear filter, shrunk as @p score grows. The
+     *        aspect ratio of an xyah box keeps its own.
      */
-    void NSAKalmanFilter::project(Eigen::Matrix<float, 1, 4, Eigen::RowMajor>& projected_mean,
-                                  Eigen::Matrix<float, 4, 4, Eigen::RowMajor>& projected_cov,
-                                  const StateMean& mean, const StateCov& covariance,
-                                  float score) const
+    DetectBox NSAKalmanFilter::measurement_std(const StateMean& mean, float score) const
     {
-        float width = std::max(1e-2f, mean(2));
-        float height = std::max(1e-2f, mean(3));
-        float noise_scale = (score >= 0.0f) ? std::max(1.0f - score, 1e-2f) : 1.0f;
-        float linear_std_scale = std::sqrt(noise_scale);
+        const float noise_scale = (score >= 0.0f) ? std::max(1.0f - score, 1e-2f) : 1.0f;
 
-        DetectBox std_vec;
+        DetectBox std_vec = KalmanFilter::measurement_std(mean, score);
+        const float aspect_std = std_vec(2);
+        std_vec *= std::sqrt(noise_scale);
         if (enable_xyah_)
-        {
-            std_vec << K_STD_WEIGHT_POSITION * height * linear_std_scale,
-                K_STD_WEIGHT_POSITION * height * linear_std_scale, 1e-1f,
-                K_STD_WEIGHT_POSITION * height * linear_std_scale;
-        }
-        else
-        {
-            std_vec << K_STD_WEIGHT_POSITION * width * linear_std_scale,
-                K_STD_WEIGHT_POSITION * height * linear_std_scale,
-                K_STD_WEIGHT_POSITION * width * linear_std_scale,
-                K_STD_WEIGHT_POSITION * height * linear_std_scale;
-        }
-
-        projected_mean = mean.head<4>();
-        projected_cov = covariance.topLeftCorner<4, 4>();
-        projected_cov.diagonal() += std_vec.array().square().matrix().transpose();
+            std_vec(2) = aspect_std;
+        return std_vec;
     }
 } // namespace SushiTrack

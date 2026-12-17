@@ -160,6 +160,14 @@ namespace SushiTrack
             bool enable_xyah_;
 
             /**
+             * @brief Returns the standard deviation of each measured component.
+             * @param mean State mean the measurement is compared with.
+             * @param score Confidence score of detection.
+             */
+            [[nodiscard]] virtual KalmanTypes::DetectBox
+            measurement_std(const KalmanTypes::StateMean& mean, float score) const;
+
+            /**
              * @brief Projects state distribution into measurement space.
              * @param projected_mean Output projected mean vector.
              * @param projected_cov Output projected covariance matrix.

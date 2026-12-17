@@ -22,8 +22,12 @@ position/size block from the measurement and zeroes velocity, with the initial
 covariance widened by the init multipliers. `project` maps the state to
 measurement space and adds measurement noise. A gate query factors the projected
 covariance of the state it is given, once for a batch of measurements without
-scores. `mahalanobis_distance` computes the squared
-distance in 4-D measurement space; `is_in_gate`/`get_gate_flags`/`get_gate_sq_distances`
+scores. `update` writes the measured block of the covariance as `R - R S^-1 R` and the
+cross block as `R S^-1 B`, where `S` is the projected covariance, `R` the measurement
+noise and `B` the position-velocity block. Neither subtracts two terms of the prior's
+size, so both keep their accuracy after a long gap. A projected covariance that does not
+factor is retried with a diagonal loading relative to its own scale.
+`mahalanobis_distance` computes the squared distance in 4-D measurement space; `is_in_gate`/`get_gate_flags`/`get_gate_sq_distances`
 apply the chi-squared threshold.
 
 Optional per-step process-noise multipliers exist (`set_noise_multipliers`) and
@@ -32,7 +36,7 @@ reset to 1.0 after each `predict`.
 ## NSA Kalman filter
 
 `NSAKalmanFilter` (Noise-Scale-Adaptive, `kalman_type=1`) overrides `initiate`
-and `project` to scale the position/size measurement-noise standard deviations
+and `measurement_std` to scale the position/size measurement-noise standard deviations
 by `sqrt(max(1 - score, 1e-2))`. Higher-confidence detections therefore get
 smaller measurement noise and a larger Kalman gain. Velocity components are not
 scaled. All other behaviour is inherited from `KalmanFilter`.
@@ -70,7 +74,8 @@ so the mixing and combination math is model-agnostic, with no per-mode masking.
 3. **Likelihood and probability update** (on an observation). Each mode produces
    a Gaussian innovation likelihood `N(nu; 0, S)` (evaluated in log space with
    the log-determinant and constant terms); the mode probabilities update to
-   μⱼ ∝ c̄ⱼ · Λⱼ and normalize. On an unobserved frame the update
+   μⱼ ∝ c̄ⱼ · Λⱼ and normalize, with the largest log-likelihood subtracted first so
+   that the result does not depend on the scale of the scene. On an unobserved frame the update
    is skipped and the probabilities relax to the predicted c̄.
 4. **Combination.** The bank collapses to a single 8-D mean/covariance
    (probability-weighted, with the mode-spread term) written back to the

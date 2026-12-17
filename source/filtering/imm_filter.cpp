@@ -33,10 +33,7 @@
 #include <array>
 #include <cmath>
 
-#include <SushiTrack/filtering/filtering_log_category.hpp>
 #include <SushiTrack/filtering/kalman_filter_registry.hpp>
-#include <SushiTrack/logging/log_throttle.hpp>
-#include <SushiTrack/logging/logger.hpp>
 
 #include <filtering/covariance_conditioning.hpp>
 
@@ -61,7 +58,6 @@ namespace SushiTrack
         constexpr float K_OMEGA_EPS = 1e-4f;
 
         constexpr float K_EPS = 1e-9f;
-        constexpr float K_TWO_PI = 6.283185307179586f;
     } // namespace
 
     IMMFilter::IMMFilter(bool enable_xyah)
@@ -210,10 +206,10 @@ namespace SushiTrack
             case Mode::CV: break;
 
             case Mode::CA:
+                s(8) = s(4);
+                s(9) = s(5);
                 s(4) *= 1.3f;
                 s(5) *= 1.3f;
-                s(8) = vel_w > 0.0f ? vel_w : vel_h;
-                s(9) = vel_h;
                 break;
 
             case Mode::NCP:
@@ -285,15 +281,9 @@ namespace SushiTrack
         constexpr float wi = 1.0f / (2.0f * (n + lambda));
         const float spread = std::sqrt(static_cast<float>(n) + lambda);
 
-        Mat11 mode_cov = prior_cov;
-        Eigen::LLT<Mat11> llt(mode_cov);
-        if (llt.info() != Eigen::Success)
-        {
-            Detail::report_regularized_covariance(Detail::ConditionedFilter::Imm, "prediction");
-            mode_cov.diagonal().array() += 1e-6f;
-            llt.compute(mode_cov);
-        }
-        Mat11 cholesky = llt.matrixL();
+        const Mat11 cholesky =
+            Detail::factor_covariance(prior_cov, Detail::ConditionedFilter::Imm, "prediction")
+                .matrixL();
 
         std::array<Vec11, 2 * n + 1> Y;
         Y[0] = ct_transition(x0, dt);
@@ -488,7 +478,7 @@ namespace SushiTrack
         const MatH measurement_map = measurement_matrix();
         const Eigen::Vector4f z = measurement.transpose();
 
-        Eigen::Matrix<float, K_NUM_MODES, 1> likelihood;
+        Eigen::Matrix<float, K_NUM_MODES, 1> log_posterior;
 
         for (int j = 0; j < K_NUM_MODES; ++j)
         {
@@ -497,51 +487,33 @@ namespace SushiTrack
             const Mat4 noise = measurement_noise(height, width);
 
             Eigen::Vector4f nu = z - measurement_map * x_[j];
-            Mat4 innovation_cov = measurement_map * p_[j] * measurement_map.transpose() + noise;
-
-            Eigen::LLT<Mat4> llt(innovation_cov);
-            if (llt.info() != Eigen::Success)
-            {
-                Detail::report_regularized_covariance(Detail::ConditionedFilter::Imm, "update");
-                innovation_cov.diagonal().array() += 1e-6f;
-                llt.compute(innovation_cov);
-            }
+            const Mat4 innovation_cov =
+                measurement_map * p_[j] * measurement_map.transpose() + noise;
+            const Eigen::LLT<Mat4> llt = Detail::factor_covariance(
+                innovation_cov, Detail::ConditionedFilter::Imm, "update");
 
             Eigen::Matrix<float, K_DIM, 4> gain =
                 llt.solve((p_[j] * measurement_map.transpose()).transpose()).transpose();
             x_[j] += gain * nu;
-            p_[j] -= gain * measurement_map * p_[j];
+
+            // Joseph form: a sum of two positive semi-definite terms, whatever the gain's rounding.
+            const Mat11 residual = Mat11::Identity() - gain * measurement_map;
+            p_[j] = (residual * p_[j] * residual.transpose() + gain * noise * gain.transpose())
+                        .eval();
             symmetrize(p_[j]);
 
-            // Gaussian likelihood of the innovation: Λ_j = N(nu; 0, innovation_cov).
+            // Gaussian log-likelihood of the innovation, without the constant the modes share.
             Eigen::Vector4f sinv_nu = llt.solve(nu);
             float maha = nu.dot(sinv_nu);
             Mat4 cholesky = llt.matrixL();
             float logdet = 2.0f * cholesky.diagonal().array().log().sum();
-            float log_lik = -0.5f * (maha + logdet + 4.0f * std::log(K_TWO_PI));
-            likelihood(j) = std::exp(log_lik);
+            log_posterior(j) =
+                std::log(std::max(cbar_(j), K_EPS)) - 0.5f * (maha + logdet);
         }
 
-        // Mode probability update: μ_j ∝ c̄_j · Λ_j.
-        float sum = 0.0f;
-        for (int j = 0; j < K_NUM_MODES; ++j)
-        {
-            mu_(j) = cbar_(j) * likelihood(j);
-            sum += mu_(j);
-        }
-        if (sum > K_EPS)
-        {
-            mu_ /= sum;
-        }
-        else
-        {
-            static LogThrottle collapsed_throttle;
-            SUSHITRACK_LOG_WARN_LIMITED(K_FILTERING_LOG_CATEGORY, collapsed_throttle,
-                                        "IMM filter: mode likelihood sum {} is below {}; mode "
-                                        "probabilities reset to the prior.",
-                                        sum, K_EPS);
-            mu_ = cbar_;
-        }
+        // The largest exponent is 0, so the sum is at least 1 at any box size and innovation.
+        mu_ = (log_posterior.array() - log_posterior.maxCoeff()).exp().matrix();
+        mu_ /= mu_.sum();
 
         combine(mean, covariance);
         maneuver_probability_ = mu_(index(Mode::CA)) + mu_(index(Mode::CT));

@@ -55,16 +55,12 @@ namespace SushiTrack
 
         protected:
             /**
-             * @brief Projects state distribution with confidence-based noise scaling.
-             * @param projected_mean Output projected mean vector.
-             * @param projected_cov Output projected covariance matrix.
-             * @param score Confidence score of the detection.
+             * @brief Returns the measurement standard deviations, scaled by the detection score.
+             * @param mean State mean the measurement is compared with.
+             * @param score Confidence score of detection.
              */
-            void project(Eigen::Matrix<float, 1, 4, Eigen::RowMajor>& projected_mean,
-                         Eigen::Matrix<float, 4, 4, Eigen::RowMajor>& projected_cov,
-                         const KalmanTypes::StateMean& mean,
-                         const KalmanTypes::StateCov& covariance,
-                         float score = 0.0f) const override;
+            [[nodiscard]] KalmanTypes::DetectBox
+            measurement_std(const KalmanTypes::StateMean& mean, float score) const override;
     };
 
 } // namespace SushiTrack

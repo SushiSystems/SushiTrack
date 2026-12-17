@@ -43,14 +43,14 @@ namespace SushiTrack::Detail
         {
             SUSHITRACK_LOG_WARN_LIMITED(K_FILTERING_LOG_CATEGORY, kalman_throttle,
                                         "Kalman filter {}: covariance failed to factor; "
-                                        "regularising it with 1e-6 on the diagonal.",
+                                        "loading its diagonal until it does.",
                                         step);
         }
         else
         {
             SUSHITRACK_LOG_WARN_LIMITED(K_FILTERING_LOG_CATEGORY, imm_throttle,
                                         "IMM filter {}: covariance failed to factor; "
-                                        "regularising it with 1e-6 on the diagonal.",
+                                        "loading its diagonal until it does.",
                                         step);
         }
     }

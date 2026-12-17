@@ -29,6 +29,8 @@
 
 #include <vector>
 
+#include <cmath>
+
 #include <gtest/gtest.h>
 
 #include <SushiTrack/filtering/kalman_filter.hpp>
@@ -342,4 +344,43 @@ TEST(Small_KalmanFilterTest, UpdateScalesThePositionVarianceByNoiseOverInnovatio
     const double bound = 128.0 * TestSupport::unit_roundoff<float>() * 41.015625;
     EXPECT_TRUE(TestSupport::is_within(
         TestSupport::measure_error(cov(0, 0), 41.015625 * 6.25 / 47.265625, bound)));
+}
+
+/**
+ * @brief An update after a gap of 3000 frames leaves a positive definite covariance: its Cholesky
+ *        factorization succeeds.
+ */
+TEST(Small_KalmanFilterTest, UpdateAfterALongGapKeepsTheCovariancePositiveDefinite)
+{
+    KalmanFilter kf;
+    StateMean mean;
+    StateCov cov;
+    const DetectBox box = make_box(1000.f, 1000.f, 4000.f, 3000.f);
+    kf.initiate(mean, cov, box);
+    for (int frame = 0; frame < 3000; ++frame)
+        kf.predict(mean, cov, 1.0f);
+
+    for (int frame = 0; frame < 20; ++frame)
+        kf.update(mean, cov, box);
+
+    EXPECT_EQ(Eigen::LLT<StateCov>(cov).info(), Eigen::Success);
+}
+
+/**
+ * @brief Under an indefinite covariance that treats x and y alike, equal offsets along x and along
+ *        y are equally far: the covariance is regularised as a whole before it is factored.
+ */
+TEST(Small_KalmanFilterTest, GateDistanceOfAnIndefiniteCovarianceTreatsTheAxesAlike)
+{
+    KalmanFilter kf;
+    StateMean mean;
+    StateCov cov;
+    kf.initiate(mean, cov, make_box(100.f, 100.f, 50.f, 50.f));
+    cov(0, 1) = cov(1, 0) = 60.f;
+
+    const float along_x = kf.mahalanobis_distance(mean, cov, make_box(140.f, 100.f, 50.f, 50.f));
+    const float along_y = kf.mahalanobis_distance(mean, cov, make_box(100.f, 140.f, 50.f, 50.f));
+
+    EXPECT_TRUE(TestSupport::is_within(
+        TestSupport::measure_relative_error<float>(along_x, along_y, 32)));
 }

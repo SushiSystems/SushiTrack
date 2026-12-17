@@ -56,21 +56,11 @@ namespace SushiTrack
     {
         using InnovationFactor = Eigen::LLT<StateHCov>;
 
-        /**
-         * @brief Factors an innovation covariance, loading its diagonal first when it is not
-         *        positive definite.
-         * @param site Name of the caller in the record of a regularization.
-         */
-        InnovationFactor factor_innovation(StateHCov innovation_cov, const char* site)
+        /** @brief Factors an innovation covariance for @p site, which names the caller. */
+        InnovationFactor factor_innovation(const StateHCov& innovation_cov, const char* site)
         {
-            InnovationFactor factor(innovation_cov);
-            if (factor.info() != Eigen::Success)
-            {
-                Detail::report_regularized_covariance(Detail::ConditionedFilter::Kalman, site);
-                innovation_cov.diagonal().array() += 1e-6f;
-                factor.compute(innovation_cov);
-            }
-            return factor;
+            return Detail::factor_covariance(innovation_cov, Detail::ConditionedFilter::Kalman,
+                                             site);
         }
 
         /** @brief Returns the squared Mahalanobis distance of @p measurement under @p factor. */
@@ -196,16 +186,29 @@ namespace SushiTrack
         StateHMean projected_mean;
         StateHCov projected_cov;
         project(projected_mean, projected_cov, mean, covariance, score);
+        const DetectBox noise_std = measurement_std(mean, score);
         const InnovationFactor factor = factor_innovation(projected_cov, "update");
 
-        // With S = L L' and W = L^-1 H P, the gain terms are K S K' = W'W and K y = W' (L^-1 y).
-        Eigen::Matrix<float, 4, 8> gain_root = covariance.leftCols<4>().transpose();
-        factor.matrixL().solveInPlace(gain_root);
+        // With S = L L', C = L^-1 R and W = L^-1 B, where B is the position-velocity block.
+        Eigen::Matrix<float, 4, 4> noise_root = Eigen::Matrix<float, 4, 4>::Zero();
+        noise_root.diagonal() = noise_std.array().square().matrix().transpose();
+        const Eigen::Matrix<float, 4, 1> noise = noise_root.diagonal();
+        factor.matrixL().solveInPlace(noise_root);
+        Eigen::Matrix<float, 4, 4> cross_root = covariance.topRightCorner<4, 4>();
+        factor.matrixL().solveInPlace(cross_root);
         Eigen::Matrix<float, 4, 1> whitened = (measurement - projected_mean).transpose();
         factor.matrixL().solveInPlace(whitened);
 
-        mean.noalias() += whitened.transpose() * gain_root;
-        covariance.noalias() -= gain_root.transpose() * gain_root;
+        mean.head<4>() = measurement;
+        mean.head<4>().noalias() -= whitened.transpose() * noise_root;
+        mean.tail<4>().noalias() += whitened.transpose() * cross_root;
+
+        // Neither measured block is a difference of terms as large as the prior.
+        covariance.topLeftCorner<4, 4>().noalias() = -noise_root.transpose() * noise_root;
+        covariance.topLeftCorner<4, 4>().diagonal() += noise;
+        covariance.topRightCorner<4, 4>().noalias() = noise_root.transpose() * cross_root;
+        covariance.bottomLeftCorner<4, 4>() = covariance.topRightCorner<4, 4>().transpose();
+        covariance.bottomRightCorner<4, 4>().noalias() -= cross_root.transpose() * cross_root;
     }
 
     /**
@@ -329,18 +332,11 @@ namespace SushiTrack
         dynamic_vel_mult_ = vel_mult;
     }
 
-    /**
-     * @brief Projects the state distribution into the measurement space.
-     * @param projected_mean Output projected mean vector.
-     * @param projected_cov Output projected covariance matrix.
-     */
-    void KalmanFilter::project(Eigen::Matrix<float, 1, 4, Eigen::RowMajor>& projected_mean,
-                               Eigen::Matrix<float, 4, 4, Eigen::RowMajor>& projected_cov,
-                               const StateMean& mean, const StateCov& covariance,
-                               float /*score*/) const
+    /** @brief Returns the standard deviation of each measured component at the size of @p mean. */
+    DetectBox KalmanFilter::measurement_std(const StateMean& mean, float /*score*/) const
     {
-        float width = std::max(1e-2f, mean(2));
-        float height = std::max(1e-2f, mean(3));
+        const float width = std::max(1e-2f, mean(2));
+        const float height = std::max(1e-2f, mean(3));
 
         DetectBox std_vec;
         if (enable_xyah_)
@@ -353,10 +349,23 @@ namespace SushiTrack
             std_vec << K_STD_WEIGHT_POSITION * width, K_STD_WEIGHT_POSITION * height,
                 K_STD_WEIGHT_POSITION * width, K_STD_WEIGHT_POSITION * height;
         }
+        return std_vec;
+    }
 
+    /**
+     * @brief Projects the state distribution into the measurement space.
+     * @param projected_mean Output projected mean vector.
+     * @param projected_cov Output projected covariance matrix.
+     */
+    void KalmanFilter::project(Eigen::Matrix<float, 1, 4, Eigen::RowMajor>& projected_mean,
+                               Eigen::Matrix<float, 4, 4, Eigen::RowMajor>& projected_cov,
+                               const StateMean& mean, const StateCov& covariance,
+                               float score) const
+    {
         projected_mean = mean.head<4>();
         projected_cov = covariance.topLeftCorner<4, 4>();
-        projected_cov.diagonal() += std_vec.array().square().matrix().transpose();
+        projected_cov.diagonal() +=
+            measurement_std(mean, score).array().square().matrix().transpose();
     }
 
 } // namespace SushiTrack
