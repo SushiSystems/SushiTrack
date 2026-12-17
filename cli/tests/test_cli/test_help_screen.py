@@ -20,7 +20,7 @@ K_GROUPS = {
     "Tracking": ["eval", "infer", "model"],
     "Environment": ["setup", "doctor", "link", "unlink", "config", "env", "where", "status",
                     "container"],
-    "Records": ["backlog", "design"],
+    "Records": ["backlog", "design", "map"],
 }
 
 

@@ -27,6 +27,7 @@ being run. `eval` and `infer` are the two words only a tracker has.
 | | `st status` | What is built, what is missing, which data sets are present |
 | | `st container build` / `st container run` | Image build / bind-mounted container |
 | Records | `st backlog` / `st design` | The backlog in `docs/backlog/` / the design topics in `docs/design/` |
+| Records | `st map` | The map of the repository's modules and who depends on whom |
 
 Configuration is layered: built-in defaults → `cli/config.toml` → `cli/config.local.toml`
 → `ST_*` environment variables (`ST_BUILD_TYPE`, `ST_GENERATOR`,

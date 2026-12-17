@@ -35,7 +35,7 @@ K_VISIBLE = {
     "container run", "docs bundle", "eval", "infer", "status", "config", "where", "env",
     "model add", "model list", "setup", "doctor", "link", "unlink",
 }
-K_SUSHICORE_GROUPS = ("backlog", "design")
+K_SUSHICORE_GROUPS = ("backlog", "design", "map")
 
 
 def _invoke(*args: str, workspace=None):

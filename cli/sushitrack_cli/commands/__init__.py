@@ -10,7 +10,7 @@ order, so a row's place here is its place on the page.
 
 from __future__ import annotations
 
-from . import (backlog, bench, build, check, clean, container, design, diagnostics, docs,
+from . import (backlog, bench, build, check, clean, container, dependency_map, design, diagnostics, docs,
                evaluate, infer, model, package, provision, run, status, test, where)
 
 __all__ = ["REGISTRATIONS"]
@@ -35,4 +35,5 @@ REGISTRATIONS = (
     container.register,
     backlog.register,
     design.register,
+    dependency_map.register,
 )
