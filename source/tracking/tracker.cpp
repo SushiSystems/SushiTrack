@@ -52,6 +52,7 @@
 #include <SushiTrack/tracking/wall_clock_timing_policy.hpp>
 
 #include <detection/finite_value.hpp>
+#include <detection/usable_box.hpp>
 
 namespace SushiTrack
 {
@@ -141,14 +142,12 @@ namespace SushiTrack
 
         {
             SUSHITRACK_ZONE(Keys::K_ZONE_SPLIT, Keys::K_GROUP_DETECT);
-            int non_finite_objects = 0;
+            int unusable_objects = 0;
             for (const auto& obj : objects)
             {
-                if (is_non_finite(obj.rect.x()) || is_non_finite(obj.rect.y()) ||
-                    is_non_finite(obj.rect.width()) || is_non_finite(obj.rect.height()) ||
-                    is_non_finite(obj.prob))
+                if (!is_usable_box(obj.rect) || is_non_finite(obj.prob))
                 {
-                    ++non_finite_objects;
+                    ++unusable_objects;
                     continue;
                 }
                 TrackletPtr tracklet = std::make_shared<Tracklet>(
@@ -163,13 +162,14 @@ namespace SushiTrack
                 else
                     det_low.push_back(tracklet);
             }
-            if (non_finite_objects > 0)
+            if (unusable_objects > 0)
             {
-                static LogThrottle non_finite_throttle;
-                SUSHITRACK_LOG_WARN_LIMITED(K_TRACKING_LOG_CATEGORY, non_finite_throttle,
-                                            "Frame {}: {} of {} detections hold a non-finite box "
-                                            "or score and were ignored.",
-                                            frame_id_, non_finite_objects, objects.size());
+                static LogThrottle unusable_throttle;
+                SUSHITRACK_LOG_WARN_LIMITED(K_TRACKING_LOG_CATEGORY, unusable_throttle,
+                                            "Frame {}: {} of {} detections hold a non-finite, "
+                                            "empty or oversized box or a non-finite score and "
+                                            "were ignored.",
+                                            frame_id_, unusable_objects, objects.size());
             }
         }
         SUSHITRACK_COUNTER(Keys::K_COUNTER_DETECTIONS_IN, Keys::K_UNIT_DETECTIONS, Set,

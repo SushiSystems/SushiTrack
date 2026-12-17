@@ -78,7 +78,9 @@ frame. The steps are:
 1. **Timestep resolution.** In frame mode (`time_aware=0`) the internal step is
    `1 / frame_rate` regardless of the passed `dt`. In wall-clock mode
    (`time_aware=1`) the passed `dt` is used as elapsed seconds.
-2. **Detection split.** Each detection becomes a `Tracklet`. Detections with
+2. **Detection split.** A detection with a non-finite score or an unusable box is
+   ignored: one that is not finite, has no width or height, or has a coordinate or
+   size above 2^24 px. Every other detection becomes a `Tracklet`. Detections with
    `score >= track_thresh` go to the high pool; the rest go to the low pool.
 3. **Prediction.** Every confirmed track and every lost track is propagated to
    the current timestamp via its predictor. Tentative tracks are predicted

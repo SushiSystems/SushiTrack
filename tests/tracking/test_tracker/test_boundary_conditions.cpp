@@ -197,6 +197,35 @@ INSTANTIATE_TEST_SUITE_P(
     });
 
 /**
+ * @brief Fixture feeding one unusable box to a tracker that starts a track from any usable one.
+ */
+class Small_TrackerUnusableBoxTest : public Small_TrackerMalformedDetectionTest
+{
+};
+
+/** @brief A box that is empty, inverted, oversized or infinite starts no track. */
+TEST_P(Small_TrackerUnusableBoxTest, StartsNoTrack)
+{
+    std::vector<sushitrack_track_t> out(4);
+    const sushitrack_object_t detection = malformed_detection(GetParam(), {});
+
+    EXPECT_EQ(update_frame(hdl_, &detection, 1, out.data(), 4, 0.04f), 0);
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    Boxes, Small_TrackerUnusableBoxTest,
+    ::testing::Values(MalformedRow{"ZeroWidth", 100.0f, 200.0f, 0.0f, 80.0f, 0.9f, false},
+                      MalformedRow{"ZeroHeight", 100.0f, 200.0f, 50.0f, 0.0f, 0.9f, false},
+                      MalformedRow{"NegativeWidth", 100.0f, 200.0f, -50.0f, 80.0f, 0.9f, false},
+                      MalformedRow{"OversizedHeight", 100.0f, 200.0f, 50.0f, 1.0e30f, 0.9f, false},
+                      MalformedRow{"OversizedX", 1.0e30f, 200.0f, 50.0f, 80.0f, 0.9f, false},
+                      MalformedRow{"InfiniteY", 100.0f, K_INF, 50.0f, 80.0f, 0.9f, false}),
+    [](const ::testing::TestParamInfo<MalformedRow>& info)
+    {
+        return std::string(info.param.name);
+    });
+
+/**
  * @brief A detection with NaN coordinates is ignored: the call does not crash, no track
  *        appears for it, and the other track of the same frame stays on its path.
  *
