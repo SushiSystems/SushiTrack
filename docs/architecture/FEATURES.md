@@ -20,10 +20,10 @@ When `enable_tentative=1`, new tracks must accumulate `tentative_confirm_hits` c
 
 ## Visual ReID
 
-`enable_reid=1` activates one of three paths depending on `enable_mahalanobis`:
+`enable_reid=1` activates one of two matching paths, chosen by `enable_mahalanobis`, and a recovery stage both share:
 - ReID-first (default): `ReIDFirstCostCalculator` for the primary/secondary passes with an IoU fallback, plus `PureReIDCostCalculator` for lost recovery.
 - Fused: `FusedCostCalculator` combines IoU, cosine appearance and Mahalanobis gating (when `enable_mahalanobis=1`).
-- Lost recovery: `PureReIDCostCalculator` (`reid_recovery_thresh`), active in all ReID paths.
+- Lost recovery: `PureReIDCostCalculator` (`reid_recovery_thresh`), active in both paths.
 
 Visual features are L2-normalised and exponentially smoothed (`feature_momentum`, default 0.9). A per-tracklet feature history holds up to `max_feature_history` (default 100) vectors and `get_max_feature_similarity` returns the max cosine similarity against the history.
 
@@ -32,11 +32,11 @@ Visual features are L2-normalised and exponentially smoothed (`feature_momentum`
 `enable_mahalanobis=1` filters association candidates via a chi-squared test on the projected state distribution. `gating_thresh` defaults to 9.4877 (95 % CI for 4 DoF). `GatedIoUCostCalculator` combines IoU with the gate; `motion_cost_weight` blends the squared distance into the cost.
 
 > **Why the gate uses only the box (`xyah`), not velocity.**
-> The Kalman state carries eight numbers: the four box numbers (`[cx, cy, a, h]`, or `[x, y, w, h]`) plus their four velocities. A detector only ever reports a box, never a velocity, so the only quantity a track can be compared against is its predicted box. The Mahalanobis gate therefore projects the 8-D state down to the 4-D box it would produce and measures the distance in that 4-D box space, scaling the box residual by the predicted box uncertainty. The velocities are used to *predict* where the box goes, but are never part of the distance, because there is no measured velocity to compare them to. This is why the chi-squared test has **4** degrees of freedom (hence the 9.4877 default = 95 % for 4 DoF) and not 8: feeding in the velocity dimensions would be comparing against numbers no detection contains, which would distort the gate. This holds identically for the IMM estimator (`kalman_type=2`): its internal model bank is collapsed to the same 4-D box estimate before gating, so the gate sees `xyah` only, exactly as the plain Kalman path does. This 4-D-measurement convention is the standard one shared by SORT, DeepSORT, ByteTrack and OC-SORT.
+> The Kalman state carries eight numbers: the four box numbers (`[cx, cy, a, h]`, or `[cx, cy, w, h]`) plus their four velocities. A detector only ever reports a box, never a velocity, so the only quantity a track can be compared against is its predicted box. The Mahalanobis gate therefore projects the 8-D state down to the 4-D box it would produce and measures the distance in that 4-D box space, scaling the box residual by the predicted box uncertainty. The velocities are used to *predict* where the box goes, but are never part of the distance, because there is no measured velocity to compare them to. This is why the chi-squared test has **4** degrees of freedom (hence the 9.4877 default = 95 % for 4 DoF) and not 8: feeding in the velocity dimensions would be comparing against numbers no detection contains, which would distort the gate. This holds identically for the IMM estimator (`kalman_type=2`): its internal model bank is collapsed to the same 4-D box estimate before gating, so the gate sees `xyah` only, exactly as the plain Kalman path does. This 4-D-measurement convention is the standard one shared by SORT, DeepSORT, ByteTrack and OC-SORT.
 
 ## NSA Kalman filter
 
-`kalman_type=1` selects `NSAKalmanFilter`, a variant that scales measurement noise by detection confidence in both `initiate` and `project`.
+`kalman_type=1` selects `NSAKalmanFilter`, a variant that scales measurement noise by detection confidence in both `initiate` and `measurement_std`.
 
 ## IMM motion estimator
 
@@ -44,7 +44,7 @@ Visual features are L2-normalised and exponentially smoothed (`feature_momentum`
 
 ## Coordinate representations
 
-`enable_xyah=0` (default) uses TLWH state (`[x, y, w, h, vx, vy, vw, vh]`); `enable_xyah=1` uses centroid + aspect ratio + height (`[cx, cy, a, h, …]`). `iou_plus_one=1` (default) uses inclusive box dimensions consistent with the ByteTrack reference.
+`enable_xyah=0` (default) uses centre, width and height state (`[cx, cy, w, h, vx, vy, vw, vh]`); `enable_xyah=1` uses centroid + aspect ratio + height (`[cx, cy, a, h, …]`). `iou_plus_one=1` (default) uses inclusive box dimensions consistent with the ByteTrack reference.
 
 ## Primary association mode
 
@@ -56,7 +56,7 @@ Visual features are L2-normalised and exponentially smoothed (`feature_momentum`
 
 ## Last observation recovery
 
-`observation_recovery_thresh` above 0 compares each track still lost after the other stages with the unclaimed high-confidence detections, at the last box a detection gave the track instead of its predicted box. The threshold is the highest height-modulated IoU cost accepted. See [Overview](OVERVIEW.md#last-observation-recovery).
+`observation_recovery_thresh` above 0 compares each confirmed track still lost after the high, low and appearance stages with the unclaimed high-confidence detections, at the last box a detection gave the track instead of its predicted box. The threshold is the highest height-modulated IoU cost accepted. See [Overview](OVERVIEW.md#last-observation-recovery).
 
 ## Observation-centric momentum (OCM)
 

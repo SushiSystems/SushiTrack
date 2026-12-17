@@ -5,7 +5,7 @@
 `st` uses the command words the other Sushi CLIs use (`se`, `sr`, `sb`), in the same panels and
 with the same flags: `--type, -t` picks the build type wherever a build tree is read, `--no-build`
 skips the build a command would start with, and everything after a bare `--` goes to the program
-being run. `eval` and `infer` are the two words only a tracker has.
+being run. `eval`, `infer` and `model` are the words only a tracker has.
 
 | Panel | Command | Purpose |
 |---|---|---|
@@ -303,7 +303,8 @@ st infer --source 0 --detector sushiai --model <model-json> --weights <weights-s
 See [Inference pipeline](../guides/INFERENCE.md) for plugin ABIs and the Python port.
 
 `--profile <dir>` records the run with SushiProfiler and prints the mean time per frame of each stage:
-reading, preprocessing, the model, decoding, tracking and drawing.
+reading, preprocessing, the copies to and from the GPU, the model, decoding, tracking and drawing,
+then what is left over and the whole frame. A run longer than 10 frames leaves out its first 5.
 
 ## `st model`
 
@@ -360,6 +361,11 @@ silences the notice, for these and for every other old spelling.
 `st backlog` and `st design` come from `sushicore` and behave the same in every Sushi CLI:
 `st backlog next`, `st backlog add issue ...`, `st design list`, `st design owner <path>`.
 `--help` on either lists the rest.
+
+`st map` opens a zoomable map of the repository's modules; `--out <path>` picks the page it writes
+and `--no-open` only writes it. `st map who <module>` lists what depends on a module, `deps` what it
+depends on, `why` the chain between two, `detach` what keeps modules from being unplugged, and
+`problems` the cycles and the undeclared or unused dependencies.
 
 ## Root options
 

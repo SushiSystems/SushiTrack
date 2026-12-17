@@ -55,7 +55,7 @@ re-update terms.
 
 The library builds as a shared object and exposes a stable C ABI
 (`include/SushiTrack/c_api/sushitrack_c.h`). A Python `ctypes` binding, a MOTChallenge/DanceTrack
-benchmark, a GoogleTest suite that mirrors the headers, and a YOLOX video
+benchmark, a GoogleTest suite that mirrors the headers, and a C++ video
 inference pipeline are included.
 
 Algorithm components are selected at runtime through configuration flags. The
@@ -64,8 +64,9 @@ association, Kalman prediction, lost-track buffering, and LAPJV assignment. The
 following are optional and off in the compiled defaults: the tentative
 lifecycle, appearance ReID, Mahalanobis gating, the NSA and IMM estimators,
 observation-centric momentum (OCM), observation-centric re-update (ORU),
-wall-clock timing. The shipped `sushitrack.json` enables the tentative
-lifecycle, OCM, and ORU; a caller that constructs `sushitrack_params_t`
+last observation recovery, wall-clock timing. The shipped `sushitrack.json` enables
+the tentative lifecycle, ORU and last observation recovery, and compares boxes with
+HMIoU; a caller that constructs `sushitrack_params_t`
 programmatically gets the compiled defaults instead.
 
 ---
@@ -144,7 +145,7 @@ in place of the process-wide one.
 ## Data model
 
 **`Object`** (`include/SushiTrack/detection/object.hpp`) is one input detection: a `Rect`
-box, a class `label`, a confidence `score`, and an optional appearance feature
+box, a class `label`, a confidence `prob`, and an optional appearance feature
 vector.
 
 **`Rect<T>`** (`include/SushiTrack/detection/rect.hpp`) is a bounding box templated on the
@@ -173,7 +174,7 @@ and is valid only until the next `update`/`destroy`.
 
 Two state parameterizations are supported, selected by `enable_xyah`:
 
-- `enable_xyah=0` (default): TLWH state `[x, y, w, h, vx, vy, vw, vh]`.
+- `enable_xyah=0` (default): centre, width and height state `[cx, cy, w, h, vx, vy, vw, vh]`.
 - `enable_xyah=1`: centroid/aspect/height state `[cx, cy, a, h, ...]`.
 
 The measurement handed to the estimator is 4-D in both cases. `iou_plus_one=1`
@@ -339,7 +340,7 @@ Workspace buffers are retained across frames.
 
 ### States
 
-`TrackState` (`include/SushiTrack/tracking/tracklet.hpp`): `New (0)`, `Tracked (1)`,
+`TrackState` (`include/SushiTrack/tracking/track_state.hpp`): `New (0)`, `Tracked (1)`,
 `Lost (2)`, `Removed (3)`, `Tentative (4)`. A detection begins as `New`; it
 becomes `Tentative` (when the tentative lifecycle is on) or directly `Tracked`.
 A confirmed track that misses observations becomes `Lost`, is recoverable within
@@ -394,8 +395,8 @@ just-recovered long-lived track is not displaced by a young overlapping one.
 ### Initialization suppression
 
 Before seeding new tentative tracks, `suppress_overlapping_inits` drops any
-init-candidate detection whose IoU with a track matched, confirmed or recovered this frame exceeds
-`tentative_init_suppress_iou` (default 0.7). This prevents a freshly initialized
+init-candidate detection whose IoU with a track matched, confirmed or recovered this
+frame exceeds `tentative_init_suppress_iou` (default 0.7). This prevents a freshly initialized
 tentative from duplicating an already-tracked target and splitting its identity
 when it later confirms.
 
@@ -481,8 +482,8 @@ and a runnable example. The deploy is platform-specific (it copies the artefacts
 for the host OS).
 
 The library also integrates as a drop-in tracker behind an Ultralytics YOLO
-model through a `ctypes` adapter over the C API; the recipe is documented in the
-README.
+model through a `ctypes` adapter over the C API; the recipe is in
+[Ultralytics integration](../guides/ULTRALYTICS_INTEGRATION.md).
 
 ---
 
@@ -544,7 +545,7 @@ mutex-protected. A single tracker instance is not designed for concurrent
 
 The tests mirror the public headers under `tests/` and build into one program, each suite labelled
 by its size; [Test suites](../guides/TESTING.md) describes them. The MOT benchmark and its
-TrackEval metrics are in [Evaluation pipeline](../guides/EVALUATION.md), and the YOLOX video
+TrackEval metrics are in [Evaluation pipeline](../guides/EVALUATION.md), and the video
 pipeline in [Inference pipeline](../guides/INFERENCE.md).
 
 ## Future work

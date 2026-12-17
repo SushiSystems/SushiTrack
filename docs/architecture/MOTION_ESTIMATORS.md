@@ -12,7 +12,8 @@ estimator instance and any internal state.
 ## Linear Kalman filter
 
 `KalmanFilter` (`source/filtering/kalman_filter.cpp`) is a constant-velocity filter over the
-8-D state. Process and measurement noise scale with the dominant box dimension,
+8-D state. Process and measurement noise scale with the box: the width for x and w and
+the height for y and h, or the height for all but the aspect ratio with `enable_xyah=1`,
 using the ByteTrack-calibrated compile-time constants
 `K_STD_WEIGHT_POSITION = 1/20`, `K_STD_WEIGHT_VELOCITY = 1/160`,
 `K_INIT_POSITION_MULT = 2.0`, `K_INIT_VELOCITY_MULT = 10.0`
@@ -36,8 +37,9 @@ reset to 1.0 after each `predict`.
 ## NSA Kalman filter
 
 `NSAKalmanFilter` (Noise-Scale-Adaptive, `kalman_type=1`) overrides `initiate`
-and `measurement_std` to scale the position/size measurement-noise standard deviations
-by `sqrt(max(1 - score, 1e-2))`. Higher-confidence detections therefore get
+and `measurement_std` to scale the initial position/size and the measurement-noise
+standard deviations by `sqrt(max(1 - score, 1e-2))`, except the aspect ratio with
+`enable_xyah=1`. Higher-confidence detections therefore get
 smaller measurement noise and a larger Kalman gain. Velocity components are not
 scaled. All other behaviour is inherited from `KalmanFilter`.
 
@@ -73,10 +75,10 @@ so the mixing and combination math is model-agnostic, with no per-mode masking.
    linear in all modes, so the correction is a standard Kalman update.
 3. **Likelihood and probability update** (on an observation). Each mode produces
    a Gaussian innovation likelihood `N(nu; 0, S)` (evaluated in log space with
-   the log-determinant and constant terms); the mode probabilities update to
-   μⱼ ∝ c̄ⱼ · Λⱼ and normalize, with the largest log-likelihood subtracted first so
-   that the result does not depend on the scale of the scene. On an unobserved frame the update
-   is skipped and the probabilities relax to the predicted c̄.
+   the log-determinant, without the constant the modes share); the mode probabilities
+   update to μⱼ ∝ c̄ⱼ · Λⱼ and normalize, with the largest log of c̄ⱼ · Λⱼ subtracted
+   first so that the result does not depend on the scale of the scene. On an unobserved
+   frame the update is skipped and the probabilities relax to the predicted c̄.
 4. **Combination.** The bank collapses to a single 8-D mean/covariance
    (probability-weighted, with the mode-spread term) written back to the
    tracklet.
@@ -118,9 +120,9 @@ The IMM outputs a continuous `maneuver_probability` (mass on CA + CT), a
 `KinematicState` (`include/SushiTrack/tracking/kinematic_state.hpp`) is a discrete
 per-track regime: `Stationary`, `Cruising`, `Maneuvering`, `Coasting`. When an
 IMM predictor drives the track, the regime is derived from the mode
-probabilities: NCP mass above 0.5 reads Stationary, CA+CT mass above 0.5 reads
-Maneuvering, otherwise Cruising; a track without a current observation reads
-Coasting, and the pre-Coasting regime is retained for restoration on recovery.
+probabilities: NCP mass above 0.5, or a centre speed below 2 % of the box height per
+frame, reads Stationary; CA+CT mass above 0.5 reads Maneuvering, otherwise
+Cruising; a track without a current observation reads Coasting, and the pre-Coasting regime is retained for restoration on recovery.
 
 When the predictor is not an IMM, `maneuver_probability()` returns a negative
 sentinel; the tracklet's regime getters then fall back to Cruising, which makes

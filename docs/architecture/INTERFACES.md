@@ -6,11 +6,11 @@ The runtime is organised around interfaces that the tracker depends on. Concrete
 
 | Interface | Purpose | Concrete implementations |
 |---|---|---|
-| `StatePredictor` | State propagation/update | `KalmanFilter`, `NSAKalmanFilter` |
-| `GateValidator` | Mahalanobis gating | `KalmanFilter`, `NSAKalmanFilter`, `NullGateValidator`, `InMemoryGateValidator` |
-| `GatedStatePredictor` | Unified predictor + validator | `KalmanFilter`, `NSAKalmanFilter` |
+| `StatePredictor` | State propagation/update | `KalmanFilter`, `NSAKalmanFilter`, `IMMFilter` |
+| `GateValidator` | Mahalanobis gating | `KalmanFilter`, `NSAKalmanFilter`, `IMMFilter`, `NullGateValidator`, `InMemoryGateValidator` |
+| `GatedStatePredictor` | Unified predictor + validator | `KalmanFilter`, `NSAKalmanFilter`, `IMMFilter` |
 | `KalmanFactory` | Per-tracklet predictor factory | `GenericKalmanFactory` (registry-driven) |
-| `CostCalculator` | Pairwise association cost | `IoUCostCalculator`, `DIoUCostCalculator`, `GIoUCostCalculator`, `SIoUCostCalculator`, `HeightIoUCostCalculator`, `LastObservationCostCalculator`, `CosineCostCalculator`, `ReIDFirstCostCalculator`, `PureReIDCostCalculator`, `FusedCostCalculator`, `GatedIoUCostCalculator`, `FuseScoreDecorator` |
+| `CostCalculator` | Pairwise association cost | `IoUCostCalculator`, `DIoUCostCalculator`, `GIoUCostCalculator`, `SIoUCostCalculator`, `HeightIoUCostCalculator`, `LastObservationCostCalculator`, `CosineCostCalculator`, `ReIDFirstCostCalculator`, `PureReIDCostCalculator`, `FusedCostCalculator`, `GatedIoUCostCalculator`, `FuseScoreDecorator`, `ObservationMomentumDecorator` |
 | `AssignmentSolver` | Bipartite assignment | `LAPJVSolver` (Jonker–Volgenant, one solve per group of matchable pairs) |
 | `TimingPolicy` | dt normalisation, expiry | `FrameTimingPolicy`, `WallClockTimingPolicy` |
 

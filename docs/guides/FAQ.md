@@ -24,7 +24,7 @@ pipeline (`sushitrack_infer`) backed by `SushiAI` and open detector/tracker plug
 
 ## What do I need to build SushiTrack?
 
-A C++17 compiler, CMake 3.14 or later, Ninja, GoogleTest and Python 3.11. `.config/conda/environment.yml`
+A C++17 compiler, CMake 3.22 or later, Ninja, GoogleTest and Python 3.11. `.config/conda/environment.yml`
 defines a conda environment that installs Python, CMake, Ninja, GoogleTest and the Python
 packages the evaluator and the inference pipeline use:
 

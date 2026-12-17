@@ -25,7 +25,7 @@
 | VDC | Velocity direction consistency, the OC-SORT term OCM applies, bounded by `ocm_vdc_weight` |
 | ORU | Observation-centric re-update, `enable_oru`; on recovery it rolls the estimator back and replays the gap along a straight line |
 | ReID | Appearance matching on a feature vector supplied with each detection, switched by `enable_reid` |
-| TLWH, XYAH | The two box states of the Kalman filter: top-left, width, height; or centre, aspect ratio, height (`enable_xyah`) |
+| XYWH, XYAH | The two box states of the Kalman filter: centre, width, height; or centre, aspect ratio, height (`enable_xyah`) |
 | Time-aware | `time_aware=1`; `dt` is real seconds and expiry is measured in wall-clock time |
 | Timing policy | An `TimingPolicy`; it turns `dt` into filter steps and decides when a track expires |
 | C ABI | The binary interface of `include/SushiTrack/c_api/sushitrack_c.h`: the `sushitrack_*` functions and structs |

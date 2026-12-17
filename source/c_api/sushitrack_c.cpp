@@ -378,7 +378,7 @@ namespace SushiTrack
             }
             else
             {
-                // Plain IoU or DIoU path.
+                // The overlap measure alone.
                 high_conf_metric = iou_calc;
                 low_conf_metric = iou_calc;
             }

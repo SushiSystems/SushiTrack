@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 2026-12-17 — tracking: Added a parameter to the `Tracker` constructor, a field to `TrackerConfig` and the virtual `KalmanFilter::measurement_std`; C++ consumers recompile (`include/SushiTrack/`).
 - 2026-12-17 — tracking: Fixed the width of a box flatter than one pixel growing with `enable_xyah` (`Tracklet::update_rect_xyah`).
 - 2026-12-17 — tracking: Fixed a second detection of an object starting a tentative track beside the lost track recovered in the same frame (`Tracker::suppress_overlapping_inits`).
 - 2026-12-17 — c_api: Added `observation_recovery_thresh` as the last field of `sushitrack_params_t`; a program built against the older header must be recompiled (`include/SushiTrack/c_api/sushitrack_c.h`).
@@ -12,7 +13,6 @@
 - 2026-12-17 — filtering: Fixed the Kalman covariance losing positive definiteness after a long gap (`source/filtering/kalman_filter.cpp`).
 - 2026-12-17 — filtering: Fixed the IMM mode probabilities depending on the size of the scene (`source/filtering/imm_filter.cpp`).
 - 2026-12-17 — filtering: Fixed the IMM scaling the horizontal acceleration noise by the aspect ratio with `enable_xyah` (B-52).
-- 2026-12-17 — mot_engine: Made the runner call the tracker on frames that hold no detections (B-51).
 - 2026-12-17 — association: Fixed the assignment solver returning a wrong match for costs above one million (`source/association/lapjv.cpp`).
 - 2026-12-17 — cli: Added `st map`, which opens a zoomable map of the repository's modules and answers who depends on whom (`cli/`).
 - 2026-12-17 — cli: Made `st infer --profile` print the time each stage of a frame took, from the SushiProfiler record (`cli/sushitrack_cli/services/stage_report.py`).

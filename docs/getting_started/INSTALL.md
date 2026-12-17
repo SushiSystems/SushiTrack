@@ -8,7 +8,7 @@ ID that stays with it from frame to frame. It's a C++17 library with a Python bi
 You need:
 
 - Git and Python 3.11
-- CMake 3.14 or newer
+- CMake 3.22 or newer
 - a C++17 compiler: MSVC 19.20+, GCC 9+ or Clang 10+
 
 Eigen is already in the repository. GoogleTest and Ninja come with the
@@ -82,7 +82,7 @@ The exact versions are in `.config/conda/environment.yml`.
 
 ```bash
 st container build   # builds the image from .config/docker/Dockerfile (CUDA 12.1, Ubuntu 22.04)
-st container run     # docker run -it --rm -v $(pwd):/workspace/sushitrack sushitrack bash
+st container run     # docker run -it --rm --gpus all -v $(pwd):/workspace/sushitrack sushitrack bash
 ```
 
 Your checkout is mounted at `/workspace/sushitrack`, so anything the container writes shows up on

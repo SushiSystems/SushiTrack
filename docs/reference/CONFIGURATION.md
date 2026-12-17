@@ -27,7 +27,7 @@ The schema is layered `basic` / `advanced`. The outer `"sushitrack"` wrapper is 
     },
     "advanced": {
       "association":  { "primary_assoc_mode": 1, "fuse_score": 1, "iou_match_thresh": 0.5, "observation_recovery_thresh": 0.7 },
-      "coordinate_system": { "iou_type": 4, "enable_xyah": 0, "iou_plus_one": 1, "kalman_type": 0 }
+      "coordinate_system": { "iou_type": 4, "enable_xyah": 0, "iou_plus_one": 0, "kalman_type": 0 }
     }
   }
 }
@@ -75,7 +75,7 @@ All knobs are exposed both on `sushitrack_params_t` (C API, `include/SushiTrack/
 | `tentative_confirm_hits` | 3 | Consecutive matches required to confirm |
 | `tentative_max_age_seconds` | 0.08 | Wall-clock tentative expiry budget, used only when `time_aware=1` (≈ 2 frames at 25 fps) |
 | `tentative_max_miss_frames` | 2 | Frame-counted tentative expiry budget, used when `time_aware=0` |
-| `tentative_init_suppress_iou` | 0.7 | IoU above which a new-track detection overlapping a confirmed track is suppressed |
+| `tentative_init_suppress_iou` | 0.7 | IoU above which a new-track detection overlapping a track matched, confirmed or recovered this frame is suppressed |
 | `tentative_fast_thresh` | 0.85 | Above this score, `tentative_fast_hits` hits are enough |
 | `tentative_fast_hits` | 1 | Hit count for fast-confirmation regime |
 | `tentative_slow_thresh` | 0.40 | Below this score, extra hits are required |
@@ -86,7 +86,7 @@ All knobs are exposed both on `sushitrack_params_t` (C API, `include/SushiTrack/
 
 | Key | Default | Description |
 |---|---|---|
-| `enable_xyah` | 0 | 0 = TLWH state, 1 = centroid+aspect+height state |
+| `enable_xyah` | 0 | 0 = centre+width+height state, 1 = centroid+aspect+height state |
 | `iou_plus_one` | 1 | Inclusive bounding-box dimensions |
 
 `kalman_type` is documented under [Motion estimator](#motion-estimator) below.
@@ -124,11 +124,11 @@ All knobs are exposed both on `sushitrack_params_t` (C API, `include/SushiTrack/
 | `enable_reid` | 0 | Enable appearance matching |
 | `feature_momentum` | 0.9 | EMA weight for the smoothed feature |
 | `max_feature_history` | 100 | Per-tracklet feature-vector gallery size |
-| `reid_high_thresh` | 0.3 | Direct-association similarity threshold (high stage) |
+| `reid_high_thresh` | 0.3 | Maximum cosine distance for a direct match (high stage) |
 | `reid_high_iou_weight` | 0.3 | IoU fallback weight (high stage) |
-| `reid_low_thresh` | 0.5 | Direct-association similarity threshold (low stage) |
+| `reid_low_thresh` | 0.5 | Maximum cosine distance for a direct match (low stage) |
 | `reid_low_iou_weight` | 0.2 | IoU fallback weight (low stage) |
-| `reid_recovery_thresh` | 0.4 | Similarity threshold for PureReID lost recovery |
+| `reid_recovery_thresh` | 0.4 | Maximum cosine distance for PureReID lost recovery |
 | `reid_direct_assignment_weight` | 0.2 | Scaling for high-confidence direct visual matches |
 
 ### Motion estimator
