@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 2026-12-17 — cli: Raised sushicore to 0.25.7, the first release that carries `st map` (`cli/pyproject.toml`).
 - 2026-12-17 — tracking: Added a parameter to the `Tracker` constructor, a field to `TrackerConfig` and the virtual `KalmanFilter::measurement_std`; C++ consumers recompile (`include/SushiTrack/`).
 - 2026-12-17 — tracking: Fixed the width of a box flatter than one pixel growing with `enable_xyah` (`Tracklet::update_rect_xyah`).
 - 2026-12-17 — tracking: Fixed a second detection of an object starting a tentative track beside the lost track recovered in the same frame (`Tracker::suppress_overlapping_inits`).
