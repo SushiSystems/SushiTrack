@@ -285,3 +285,24 @@ TEST_F(Small_TrackerTwoLaneOcclusionTest, HiddenObjectRecoversItsOwnIdInItsOwnLa
     EXPECT_LT(top->y, K_LANE_SPLIT) << "The recovered identity migrated into the wrong lane.";
     EXPECT_GT(bottom->y, K_LANE_SPLIT);
 }
+
+/**
+ * @brief A second detection of an object whose lost track is found again this frame starts no
+ *        tentative track: the two boxes have an IoU of 48/52.
+ */
+TEST_F(Small_TrackerOcclusionRecoveryTest, RecoveredTrackSuppressesItsDuplicateDetection)
+{
+    configure(30);
+    sushitrack_destroy(hdl_);
+    params_.enable_tentative = 1;
+    hdl_ = sushitrack_create(&params_);
+    const ConfirmedTrack track = confirm_moving_track(100.0f, 200.0f, 0.0f, 6);
+    ASSERT_NE(track.id, -1);
+    hide(2);
+    const sushitrack_object_t twice[2] = {make_det(100.0f, 200.0f), make_det(102.0f, 200.0f)};
+
+    const int n = update_frame(hdl_, twice, 2, out_.data(), 8, 0.04f);
+
+    ASSERT_EQ(n, 1) << "The duplicate detection started a track beside the recovered one.";
+    EXPECT_EQ(out_[0].track_id, track.id);
+}

@@ -292,8 +292,9 @@ namespace SushiTrack
                             det_for_new_init);
 
             std::vector<TrackletPtr> newborn_tentative;
-            // Drop init candidates that overlap a track confirmed this frame to prevent duplicates.
+            // Every track with a detection this frame is in one of these two lists.
             suppress_overlapping_inits(det_for_new_init, activated_tracklets);
+            suppress_overlapping_inits(det_for_new_init, refind_tracklets);
             initialize_tentative(det_for_new_init, newborn_tentative);
             tentative_next = joint_tracklets(tentative_next, newborn_tentative);
 

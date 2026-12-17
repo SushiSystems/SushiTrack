@@ -394,7 +394,7 @@ just-recovered long-lived track is not displaced by a young overlapping one.
 ### Initialization suppression
 
 Before seeding new tentative tracks, `suppress_overlapping_inits` drops any
-init-candidate detection whose IoU with a track confirmed this frame exceeds
+init-candidate detection whose IoU with a track matched, confirmed or recovered this frame exceeds
 `tentative_init_suppress_iou` (default 0.7). This prevents a freshly initialized
 tentative from duplicating an already-tracked target and splitting its identity
 when it later confirms.
