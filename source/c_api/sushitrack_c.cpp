@@ -44,6 +44,7 @@
 #include <SushiTrack/association/gated_iou_cost_calculator.hpp>
 #include <SushiTrack/association/iou_cost_calculator.hpp>
 #include <SushiTrack/association/lapjv_solver.hpp>
+#include <SushiTrack/association/last_observation_cost_calculator.hpp>
 #include <SushiTrack/association/observation_momentum_decorator.hpp>
 #include <SushiTrack/association/pure_reid_cost_calculator.hpp>
 #include <SushiTrack/association/reid_first_cost_calculator.hpp>
@@ -268,6 +269,7 @@ namespace SushiTrack
             config.tentative_slow_hits_offset = params->tentative_slow_hits_offset;
             config.tentative_vslow_hits_offset = params->tentative_vslow_hits_offset;
             config.duplicate_iou_thresh = params->duplicate_iou_thresh;
+            config.observation_recovery_thresh = params->observation_recovery_thresh;
             config.enable_xyah = (params->enable_xyah != 0);
             config.kalman_type = params->kalman_type;
             config.iou_plus_one = (params->iou_plus_one != 0);
@@ -394,11 +396,20 @@ namespace SushiTrack
                     config.ocm_max_age, config.ocm_maneuver_weight_scale);
             }
 
+            std::shared_ptr<SushiTrack::CostCalculator> observation_recovery_metric;
+            if (config.observation_recovery_thresh > 0.0f)
+            {
+                observation_recovery_metric =
+                    std::make_shared<SushiTrack::LastObservationCostCalculator>(
+                        config.max_area_ratio, config.iou_plus_one);
+            }
+
             auto impl = std::make_unique<sushitrack_tracker_impl_t>();
             impl->config = config;
             impl->tracker = std::make_unique<SushiTrack::Tracker>(
                 config, kf_factory, std::move(solver), high_conf_metric, low_conf_metric,
-                tentative_metric, duplicate_metric, lost_recovery_metric);
+                tentative_metric, duplicate_metric, lost_recovery_metric,
+                observation_recovery_metric);
 
             SUSHITRACK_LOG_INFO(K_C_API_LOG_CATEGORY,
                                 "Tracker instance created successfully.");
@@ -468,6 +479,7 @@ extern "C"
         params->iou_match_thresh = 0.5f;
         params->unconfirmed_iou_thresh = 0.7f;
         params->duplicate_iou_thresh = 0.15f;
+        params->observation_recovery_thresh = 0.0f;
 
         params->tentative_match_thresh = 0.3f;
         params->tentative_confirm_hits = 3;

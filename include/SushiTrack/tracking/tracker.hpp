@@ -72,7 +72,8 @@ namespace SushiTrack
                     std::shared_ptr<CostCalculator> low_conf_metric,
                     std::shared_ptr<CostCalculator> tentative_metric,
                     std::shared_ptr<CostCalculator> duplicate_metric,
-                    std::shared_ptr<CostCalculator> lost_recovery_metric = nullptr);
+                    std::shared_ptr<CostCalculator> lost_recovery_metric = nullptr,
+                    std::shared_ptr<CostCalculator> observation_recovery_metric = nullptr);
 
             /**
              * @brief Destroys the Tracker instance.
@@ -122,6 +123,8 @@ namespace SushiTrack
                 duplicate_metric_; ///< Association cost calculator (Duplicates).
             std::shared_ptr<CostCalculator>
                 lost_recovery_metric_; ///< Association cost calculator (Recovery).
+            std::shared_ptr<CostCalculator>
+                observation_recovery_metric_; ///< Last-observation cost, or null when off.
 
             std::vector<TrackletPtr> tentative_tracklets_; ///< Tracks awaiting confirmation.
             std::vector<TrackletPtr> tracked_tracklets_;   ///< Confirmed active tracks.
@@ -179,6 +182,17 @@ namespace SushiTrack
                                      std::vector<TrackletPtr>& det_remaining,
                                      std::vector<TrackletPtr>& activated_tracklets,
                                      std::vector<TrackletPtr>& det_final_remaining);
+
+            /**
+             * @brief Recovers lost tracks whose last observed box a remaining detection overlaps.
+             *
+             * @param tracklet_pool Tracks of the frame; only those still Lost take part.
+             * @param det_remaining Unmatched detections; the matched ones are taken out.
+             * @param refind_tracklets Output list the recovered tracks are added to.
+             */
+            void match_last_observation(const std::vector<TrackletPtr>& tracklet_pool,
+                                        std::vector<TrackletPtr>& det_remaining,
+                                        std::vector<TrackletPtr>& refind_tracklets);
 
             /**
              * @brief Processes association for unconfirmed tentative tracks.

@@ -51,6 +51,7 @@ namespace
             Keys::K_ZONE_MATCH_HIGH,
             Keys::K_ZONE_MATCH_LOW,
             Keys::K_ZONE_LOST_RECOVERY,
+            Keys::K_ZONE_OBSERVATION_RECOVERY,
             Keys::K_ZONE_TENTATIVE,
             Keys::K_ZONE_UNCONFIRMED,
             Keys::K_ZONE_CLEANUP_LOST,

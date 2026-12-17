@@ -183,7 +183,7 @@ class Small_TrackerLevelOneZonesTest : public ::testing::TestWithParam<ZoneRow>
 
 /**
  * @brief Each level 1 zone the plain path runs appears in all three periods, and the zones of
- *        the stages it does not run (lost recovery, tentative) appear in none.
+ *        the stages it does not run (both recoveries, tentative) appear in none.
  */
 TEST_P(Small_TrackerLevelOneZonesTest, ZoneAppearsInTheExpectedFrames)
 {
@@ -202,6 +202,7 @@ INSTANTIATE_TEST_SUITE_P(
                       ZoneRow{Keys::K_ZONE_MATCH_LOW, 3U}, ZoneRow{Keys::K_ZONE_UNCONFIRMED, 3U},
                       ZoneRow{Keys::K_ZONE_CLEANUP_LOST, 3U}, ZoneRow{Keys::K_ZONE_FINALIZE, 3U},
                       ZoneRow{Keys::K_ZONE_OUTPUT, 3U}, ZoneRow{Keys::K_ZONE_LOST_RECOVERY, 0U},
+                      ZoneRow{Keys::K_ZONE_OBSERVATION_RECOVERY, 0U},
                       ZoneRow{Keys::K_ZONE_TENTATIVE, 0U}));
 
 /**

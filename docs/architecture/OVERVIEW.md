@@ -83,14 +83,15 @@ frame. The steps are:
 3. **Prediction.** Every confirmed track and every lost track is propagated to
    the current timestamp via its predictor. Tentative tracks are predicted
    separately.
-4. **Lost/active split.** When a lost-recovery metric is configured, `Tracked`
+4. **Lost/active split.** When the appearance recovery metric is configured, `Tracked`
    tracks and `Lost` tracks are separated so recovery runs on the lost set only.
 5. **High-confidence association.** Confirmed/active tracks match against the
    high pool ([primary stage](#two-stage-byte-association)).
 6. **Low-confidence association.** Tracks unmatched in step 5 match against the
    low pool. Tracks that remain unmatched are marked `Lost`.
 7. **Lost recovery** (when enabled). Lost tracks match against the
-   high-confidence detections still unclaimed, using the recovery metric.
+   high-confidence detections still unclaimed: by appearance with ReID, then at
+   their [last observed box](#last-observation-recovery).
 8. **Tentative stage** (when `enable_tentative=1`). Tentative tracks match the
    remaining detections; matched tentatives accumulate hits and confirm when
    the [dynamic hit threshold](#tentative-confirmation) is met; unmatched
@@ -123,7 +124,7 @@ constructed by the C-API entry point (`sushitrack_create_ex` in
 | `GateValidator` | Mahalanobis gating | `KalmanFilter`, `NSAKalmanFilter`, `IMMFilter`, `NullGateValidator`, `InMemoryGateValidator` |
 | `GatedStatePredictor` | Predictor + validator union | `KalmanFilter`, `NSAKalmanFilter`, `IMMFilter` |
 | `KalmanFactory` | Per-tracklet predictor factory | `GenericKalmanFactory` (registry-backed) |
-| `CostCalculator` | Pairwise association cost | IoU/DIoU/GIoU/SIoU/HeightIoU, Cosine, ReIDFirst, PureReID, Fused, GatedIoU, and the FuseScore and ObservationMomentum decorators |
+| `CostCalculator` | Pairwise association cost | IoU/DIoU/GIoU/SIoU/HeightIoU, LastObservation, Cosine, ReIDFirst, PureReID, Fused, GatedIoU, and the FuseScore and ObservationMomentum decorators |
 | `AssignmentSolver` | Bipartite assignment | `LAPJVSolver` |
 | `TimingPolicy` | `dt` normalization and expiry | `FrameTimingPolicy`, `WallClockTimingPolicy` |
 
@@ -206,7 +207,17 @@ existing track but do not seed new ones.
   each bucket is solved independently, favouring the freshest tracks in
   contested matches.
 
-Lost recovery uses an age-cascade over the lost set regardless of this flag.
+Recovery by appearance uses an age-cascade over the lost set regardless of this flag.
+
+### Last observation recovery
+
+A lost track's predicted box drifts away from an object that slowed down or turned
+while it was hidden. With `observation_recovery_thresh` above 0, each confirmed track
+still lost after the earlier stages is compared at the last box a detection gave it,
+in one assignment over the unclaimed high-confidence detections.
+`LastObservationCostCalculator` gives the height-modulated IoU cost of the two boxes,
+and the threshold is the highest cost accepted. OC-SORT (Cao et al., 2023) introduced
+the recovery step, with plain IoU.
 
 ### Cost calculators
 
@@ -504,7 +515,7 @@ one relaxed load per site.
 
 | Level | Records |
 | --- | --- |
-| 1 | The stage zones `update`, `split`, `predict`, `match_high`, `match_low`, `lost_recovery`, `tentative` or `unconfirmed`, `cleanup_lost`, `finalize` and `output`, and nine counters |
+| 1 | The stage zones `update`, `split`, `predict`, `match_high`, `match_low`, `lost_recovery`, `observation_recovery`, `tentative` or `unconfirmed`, `cleanup_lost`, `finalize` and `output`, and nine counters |
 | 2 | Adds the `solve` and `cost_matrix` zones, the other counters and the track instants |
 
 `SUSHITRACK_PROFILE_LEVEL` is the level compiled in, 1 by default; the build writes it and

@@ -26,6 +26,7 @@ in `include/SushiTrack/profiling/profiler_keys.hpp`; this page lists them.
 | `match_high` | 1 | Associate | The high-confidence stage |
 | `match_low` | 1 | Associate | The low-confidence stage |
 | `lost_recovery` | 1 | Associate | Recovery by appearance; present with ReID only |
+| `observation_recovery` | 1 | Associate | Recovery at the last observed box; present with `observation_recovery_thresh` above 0 |
 | `tentative` | 1 | Associate | The tentative stage; present with `enable_tentative` |
 | `unconfirmed` | 1 | Associate | The unconfirmed stage; present without `enable_tentative` |
 | `cleanup_lost` | 1 | Track | Removing lost tracks past their buffer |

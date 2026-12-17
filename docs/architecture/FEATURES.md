@@ -54,6 +54,10 @@ Visual features are L2-normalised and exponentially smoothed (`feature_momentum`
 
 `duplicate_iou_thresh` (default 0.15, i.e. IoU > 0.85) removes redundant tracklets after each frame using a plain-IoU calculator.
 
+## Last observation recovery
+
+`observation_recovery_thresh` above 0 compares each track still lost after the other stages with the unclaimed high-confidence detections, at the last box a detection gave the track instead of its predicted box. The threshold is the highest height-modulated IoU cost accepted. See [Overview](OVERVIEW.md#last-observation-recovery).
+
 ## Observation-centric momentum (OCM)
 
 `enable_ocm=1` re-ranks the primary cost with a bounded velocity-direction term (OC-SORT VDC). For a track with a fresh, fast-enough, eligible-regime observed direction, it subtracts `clamp(ocm_vdc_weight * cos(theta), -ocm_vdc_weight, +ocm_vdc_weight)` from each in-gate primary cost cell, where `theta` is the angle between the track's observed direction of travel (measured over `ocm_delta_t` observed frames, not from Kalman velocity) and the direction from the last observation to the candidate. The term is bounded, so it only re-ranks candidates already inside the gate. `ocm_min_velocity`, `ocm_max_age`, and `ocm_maneuver_weight_scale` gate and scale the term by observed speed, staleness, and motion regime (Cruising full weight, Maneuvering scaled, Stationary/Coasting skipped).

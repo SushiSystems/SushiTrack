@@ -62,6 +62,7 @@ All knobs are exposed both on `sushitrack_params_t` (C API, `include/SushiTrack/
 | `iou_match_thresh` | 0.5 | Maximum cost for the secondary stage |
 | `unconfirmed_iou_thresh` | 0.7 | Maximum cost for unconfirmed tracks (`enable_tentative=0`) |
 | `duplicate_iou_thresh` | 0.15 | Cost cutoff for duplicate suppression (IoU > 0.85) |
+| `observation_recovery_thresh` | 0.0 | Maximum cost for recovering a lost track at its last observed box; 0 turns the stage off |
 
 ### Track lifecycle
 

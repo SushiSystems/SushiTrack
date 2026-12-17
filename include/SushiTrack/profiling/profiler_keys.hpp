@@ -56,6 +56,8 @@ namespace SushiTrack::ProfilerKeys
     inline constexpr const char* K_ZONE_MATCH_LOW = "match_low";
     /// @brief Recovering lost tracks by appearance, level 1; present with ReID only.
     inline constexpr const char* K_ZONE_LOST_RECOVERY = "lost_recovery";
+    /// @brief Recovering lost tracks at their last box, level 1; present with the stage on only.
+    inline constexpr const char* K_ZONE_OBSERVATION_RECOVERY = "observation_recovery";
     /// @brief The tentative stage, level 1; present with `enable_tentative`.
     inline constexpr const char* K_ZONE_TENTATIVE = "tentative";
     /// @brief The unconfirmed stage, level 1; present without `enable_tentative`.

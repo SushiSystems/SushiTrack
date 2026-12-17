@@ -175,6 +175,7 @@ class SushiTrackParams(Structure):
         ("tentative_slow_hits_offset", c_int),
         ("tentative_vslow_hits_offset", c_int),
         ("reid_direct_assignment_weight", c_float),
+        ("observation_recovery_thresh", c_float),
     ]
 
 

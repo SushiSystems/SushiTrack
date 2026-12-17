@@ -87,6 +87,9 @@ namespace SushiTrack
             /** @brief IoU threshold to identify and remove redundant, duplicate tracks. */
             float duplicate_iou_thresh = 0.15f;
 
+            /** @brief Maximum cost for recovering a lost track at its last observed box; 0 turns the stage off. */
+            float observation_recovery_thresh = 0.0f;
+
             // Coordinate System
 
             /** @brief Flag to enable centroid-based (XYAH) coordinate representation instead of XYWH. */

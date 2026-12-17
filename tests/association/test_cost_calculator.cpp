@@ -44,6 +44,7 @@
 #include <SushiTrack/association/giou_cost_calculator.hpp>
 #include <SushiTrack/association/height_iou_cost_calculator.hpp>
 #include <SushiTrack/association/iou_cost_calculator.hpp>
+#include <SushiTrack/association/last_observation_cost_calculator.hpp>
 #include <SushiTrack/association/observation_momentum_decorator.hpp>
 #include <SushiTrack/association/pure_reid_cost_calculator.hpp>
 #include <SushiTrack/association/reid_first_cost_calculator.hpp>
@@ -100,6 +101,11 @@ namespace
              []
              {
                  return std::make_shared<HeightIoUCostCalculator>();
+             }},
+            {"LastObservation",
+             []
+             {
+                 return std::make_shared<LastObservationCostCalculator>();
              }},
             {"Cosine", cosine},
             {"ReIDFirst",

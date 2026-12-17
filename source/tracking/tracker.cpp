@@ -35,6 +35,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <iterator>
 #include <map>
 #include <set>
 
@@ -68,7 +69,8 @@ namespace SushiTrack
                      std::shared_ptr<CostCalculator> low_conf_metric,
                      std::shared_ptr<CostCalculator> tentative_metric,
                      std::shared_ptr<CostCalculator> duplicate_metric,
-                     std::shared_ptr<CostCalculator> lost_recovery_metric)
+                     std::shared_ptr<CostCalculator> lost_recovery_metric,
+                     std::shared_ptr<CostCalculator> observation_recovery_metric)
         : config_(config),
           timing_policy_(
               config.time_aware
@@ -82,6 +84,7 @@ namespace SushiTrack
           tentative_metric_(tentative_metric),
           duplicate_metric_(duplicate_metric),
           lost_recovery_metric_(lost_recovery_metric),
+          observation_recovery_metric_(observation_recovery_metric),
           frame_id_(0),
           track_id_count_(0),
           current_visit_id_(0)
@@ -259,24 +262,20 @@ namespace SushiTrack
         SUSHITRACK_COUNTER_FINE(Keys::K_COUNTER_DETECTIONS_LOW_REMAINING, Keys::K_UNIT_DETECTIONS,
                                 Set, det_low_remaining.size());
 
-        std::vector<TrackletPtr> det_final_remaining;
+        std::vector<TrackletPtr> det_final_remaining = det_high_remaining;
         if (lost_recovery_metric_ && !lost_pool.empty())
-        {
             match_lost_recovery(lost_pool, det_high_remaining, refind_tracklets,
                                 det_final_remaining);
+        if (observation_recovery_metric_)
+            match_last_observation(tracklet_pool, det_final_remaining, refind_tracklets);
 
-            for (auto& t : lost_pool)
-            {
-                if (t->get_track_state() == TrackState::Lost)
-                    lost_tracklets_curr.push_back(t);
-            }
-            SUSHITRACK_LOG_TRACE(K_TRACKING_LOG_CATEGORY, "Lost recovery: recovered={}",
-                                 refind_tracklets.size());
-        }
-        else
+        for (auto& t : lost_pool)
         {
-            det_final_remaining = det_high_remaining;
+            if (t->get_track_state() == TrackState::Lost)
+                lost_tracklets_curr.push_back(t);
         }
+        SUSHITRACK_LOG_TRACE(K_TRACKING_LOG_CATEGORY, "Lost recovery: recovered={}",
+                             refind_tracklets.size());
         SUSHITRACK_COUNTER(Keys::K_COUNTER_TRACKS_RECOVERED, Keys::K_UNIT_TRACKS, Set,
                            refind_tracklets.size());
 
@@ -677,6 +676,53 @@ namespace SushiTrack
             }
             det_final_remaining = next_det_remaining;
         }
+    }
+
+    /**
+     * @brief Recovers lost tracks whose last observed box a remaining detection overlaps.
+     * @param tracklet_pool Tracks of the frame; only those still Lost take part.
+     * @param det_remaining Unmatched detections; the matched ones are taken out.
+     * @param refind_tracklets Output list the recovered tracks are added to.
+     */
+    void Tracker::match_last_observation(const std::vector<TrackletPtr>& tracklet_pool,
+                                         std::vector<TrackletPtr>& det_remaining,
+                                         std::vector<TrackletPtr>& refind_tracklets)
+    {
+        SUSHITRACK_ZONE(Keys::K_ZONE_OBSERVATION_RECOVERY, Keys::K_GROUP_ASSOCIATE);
+        std::vector<TrackletPtr> lost_tracks;
+        std::copy_if(tracklet_pool.begin(), tracklet_pool.end(), std::back_inserter(lost_tracks),
+                     [](const TrackletPtr& track)
+                     {
+                         return track->get_track_state() == TrackState::Lost;
+                     });
+        if (lost_tracks.empty() || det_remaining.empty())
+            return;
+
+        calculate_costs(*observation_recovery_metric_, lost_tracks, det_remaining,
+                        iou_cost_matrix_);
+        std::vector<std::vector<int>> matches;
+        std::vector<int> unmatched_tracks, unmatched_detections;
+        solver_->solve(iou_cost_matrix_, static_cast<int>(lost_tracks.size()),
+                       static_cast<int>(det_remaining.size()),
+                       config_.observation_recovery_thresh, matches, unmatched_tracks,
+                       unmatched_detections);
+
+        for (const auto& match : matches)
+        {
+            const TrackletPtr& track = lost_tracks[static_cast<size_t>(match[0])];
+            track->re_activate(*det_remaining[static_cast<size_t>(match[1])], frame_id_);
+            refind_tracklets.push_back(track);
+            SUSHITRACK_INSTANT(Keys::K_INSTANT_TRACK_RECOVERED);
+            SUSHITRACK_LOG_DEBUG(K_TRACKING_LOG_CATEGORY,
+                                 "Frame {}: track {} recovered at its last observed box.",
+                                 frame_id_, track->get_track_id());
+        }
+
+        std::vector<TrackletPtr> still_unmatched;
+        still_unmatched.reserve(unmatched_detections.size());
+        for (const int index : unmatched_detections)
+            still_unmatched.push_back(det_remaining[static_cast<size_t>(index)]);
+        det_remaining.swap(still_unmatched);
     }
 
     /**

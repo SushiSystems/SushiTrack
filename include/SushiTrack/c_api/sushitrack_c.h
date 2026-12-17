@@ -164,6 +164,7 @@ extern "C"
             int tentative_slow_hits_offset;
             int tentative_vslow_hits_offset;
             float reid_direct_assignment_weight;
+            float observation_recovery_thresh; ///< Cost limit of last-box recovery; 0 is off.
     } sushitrack_params_t;
 
     /**
