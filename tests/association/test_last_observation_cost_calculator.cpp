@@ -54,7 +54,7 @@ namespace
 TEST(Small_LastObservationCostCalculatorTest, CostIsMeasuredFromTheRawLastBox)
 {
     const std::shared_ptr<Tracklet> track = make_t(0.f, 0.f, 90.f, 90.f);
-    track->activate(std::make_shared<KalmanFilter>(), 1, 1);
+    track->activate(std::make_unique<KalmanFilter>(), 1, 1);
     track->predict(1.0f);
     track->update(*make_t(30.f, 0.f, 90.f, 90.f), 2, true, false);
     ASSERT_LT(track->get_rect().x(), 30.f);
