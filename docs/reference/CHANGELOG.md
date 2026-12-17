@@ -14,7 +14,7 @@
 - 2026-12-17 — filtering: Fixed the IMM mode probabilities depending on the size of the scene (`source/filtering/imm_filter.cpp`).
 - 2026-12-17 — filtering: Fixed the IMM scaling the horizontal acceleration noise by the aspect ratio with `enable_xyah` (B-52).
 - 2026-12-17 — association: Fixed the assignment solver returning a wrong match for costs above one million (`source/association/lapjv.cpp`).
-- 2026-12-17 — cli: Added `st map`, which opens a zoomable map of the repository's modules and answers who depends on whom (`cli/`).
+- 2026-12-17 — cli: Added `st map`, a zoomable map of the repository's modules and who depends on whom, shown when the installed sushicore is newer than 0.25.6 (`cli/`).
 - 2026-12-17 — cli: Made `st infer --profile` print the time each stage of a frame took, from the SushiProfiler record (`cli/sushitrack_cli/services/stage_report.py`).
 - 2026-12-17 — inference: Redrew the preview window and the `--save` video with a fixed palette, id labels, motion trails and a status panel (`applications/inference/opencv/track_overlay.cpp`).
 - 2026-12-17 — inference: Fixed the preview showing 30 FPS for every video; it shows the measured rate (`applications/inference/core/frame_rate_meter.cpp`).

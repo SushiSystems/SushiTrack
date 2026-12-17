@@ -362,7 +362,8 @@ silences the notice, for these and for every other old spelling.
 `st backlog next`, `st backlog add issue ...`, `st design list`, `st design owner <path>`.
 `--help` on either lists the rest.
 
-`st map` opens a zoomable map of the repository's modules; `--out <path>` picks the page it writes
+`st map` is there when the installed `sushicore` carries the dependency map, which 0.25.6 does not.
+It opens a zoomable map of the repository's modules; `--out <path>` picks the page it writes
 and `--no-open` only writes it. `st map who <module>` lists what depends on a module, `deps` what it
 depends on, `why` the chain between two, `detach` what keeps modules from being unplugged, and
 `problems` the cycles and the undeclared or unused dependencies.
