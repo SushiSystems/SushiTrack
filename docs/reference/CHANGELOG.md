@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 2026-12-17 — cli: Raised sushicore to 0.25.8 with the other repositories of the stack (`cli/pyproject.toml`).
 ## v0.2.0 — 2026-12-17
 
 - 2026-12-17 — benchmarks: Recorded the scores and the time per frame of v0.2.0 on the train sets (`docs/reference/BENCHMARKS.md`).
