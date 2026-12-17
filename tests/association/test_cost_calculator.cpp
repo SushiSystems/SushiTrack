@@ -42,6 +42,7 @@
 #include <SushiTrack/association/fused_cost_calculator.hpp>
 #include <SushiTrack/association/gated_iou_cost_calculator.hpp>
 #include <SushiTrack/association/giou_cost_calculator.hpp>
+#include <SushiTrack/association/height_iou_cost_calculator.hpp>
 #include <SushiTrack/association/iou_cost_calculator.hpp>
 #include <SushiTrack/association/observation_momentum_decorator.hpp>
 #include <SushiTrack/association/pure_reid_cost_calculator.hpp>
@@ -94,6 +95,11 @@ namespace
              []
              {
                  return std::make_shared<SIoUCostCalculator>();
+             }},
+            {"HeightIoU",
+             []
+             {
+                 return std::make_shared<HeightIoUCostCalculator>();
              }},
             {"Cosine", cosine},
             {"ReIDFirst",

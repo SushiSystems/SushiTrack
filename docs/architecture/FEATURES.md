@@ -12,7 +12,7 @@ When `enable_tentative=1`, new tracks must accumulate `tentative_confirm_hits` c
 
 ## IoU variants
 
-`iou_type` selects `IoUCostCalculator` (0), `DIoUCostCalculator` (1, default), `GIoUCostCalculator` (2), or `SIoUCostCalculator` (3) for the primary/secondary stages. Tentative and duplicate stages are pinned to plain IoU so their thresholds keep their calibration.
+`iou_type` selects `IoUCostCalculator` (0), `DIoUCostCalculator` (1, default), `GIoUCostCalculator` (2), `SIoUCostCalculator` (3), or `HeightIoUCostCalculator` (4) for the primary/secondary stages. Tentative and duplicate stages are pinned to plain IoU so their thresholds keep their calibration.
 
 ## Score fusion
 

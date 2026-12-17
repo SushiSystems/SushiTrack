@@ -123,7 +123,7 @@ constructed by the C-API entry point (`sushitrack_create_ex` in
 | `GateValidator` | Mahalanobis gating | `KalmanFilter`, `NSAKalmanFilter`, `IMMFilter`, `NullGateValidator`, `InMemoryGateValidator` |
 | `GatedStatePredictor` | Predictor + validator union | `KalmanFilter`, `NSAKalmanFilter`, `IMMFilter` |
 | `KalmanFactory` | Per-tracklet predictor factory | `GenericKalmanFactory` (registry-backed) |
-| `CostCalculator` | Pairwise association cost | IoU/DIoU/GIoU/SIoU, Cosine, ReIDFirst, PureReID, Fused, GatedIoU, and the FuseScore and ObservationMomentum decorators |
+| `CostCalculator` | Pairwise association cost | IoU/DIoU/GIoU/SIoU/HeightIoU, Cosine, ReIDFirst, PureReID, Fused, GatedIoU, and the FuseScore and ObservationMomentum decorators |
 | `AssignmentSolver` | Bipartite assignment | `LAPJVSolver` |
 | `TimingPolicy` | `dt` normalization and expiry | `FrameTimingPolicy`, `WallClockTimingPolicy` |
 
@@ -224,6 +224,10 @@ Geometry metrics, selected by `iou_type` for the primary and secondary stages:
   area_enclosing`.
 - **SIoU** (`3`): cost `1 - SIoU`, combining the IoU with an angle-aware
   distance cost and a shape cost.
+- **HMIoU** (`4`): cost 1 minus the product of the IoU and the height share, which is the
+  height both boxes cover divided by the height of the smallest box around both. It
+  separates people at different depths, whose boxes overlap but start and end at
+  different heights. From Hybrid-SORT (Yang et al., 2024).
 
 The tentative and duplicate stages are pinned to plain IoU regardless of
 `iou_type`, because their thresholds are calibrated against the plain

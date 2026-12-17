@@ -144,7 +144,7 @@ namespace
     }
 } // namespace
 
-/** @brief Parameterised over iou_type: 0=IoU, 1=DIoU, 2=GIoU, 3=SIoU. */
+/** @brief Parameterised over iou_type: 0=IoU, 1=DIoU, 2=GIoU, 3=SIoU, 4=HMIoU. */
 class Small_TrackerIoUVariantTest : public ::testing::TestWithParam<int>
 {
 };
@@ -167,7 +167,8 @@ TEST_P(Small_TrackerIoUVariantTest, EachIoUVariantKeepsOneObjectTrackedOnACurve)
     sushitrack_destroy(hdl);
 }
 
-INSTANTIATE_TEST_SUITE_P(AllVariants, Small_TrackerIoUVariantTest, ::testing::Values(0, 1, 2, 3));
+INSTANTIATE_TEST_SUITE_P(AllVariants, Small_TrackerIoUVariantTest,
+                         ::testing::Values(0, 1, 2, 3, 4));
 
 /**
  * @brief In XYAH mode a box that grows in width and height, so its aspect ratio changes, keeps

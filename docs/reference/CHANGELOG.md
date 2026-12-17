@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 2026-12-17 — association: Added the height-modulated IoU as `iou_type` 4 (`source/association/height_iou_cost_calculator.cpp`).
 - 2026-12-17 — filtering: Fixed the Kalman covariance losing positive definiteness after a long gap (`source/filtering/kalman_filter.cpp`).
 - 2026-12-17 — filtering: Fixed the IMM mode probabilities depending on the size of the scene (`source/filtering/imm_filter.cpp`).
 - 2026-12-17 — filtering: Fixed the IMM scaling the horizontal acceleration noise by the aspect ratio with `enable_xyah` (B-52).

@@ -13,7 +13,7 @@
 | Two-stage association | The ByteTrack scheme: detections at or above `track_thresh` are matched first, then the tracks left over try the low-score detections |
 | Primary stage, secondary stage | The first and second pass of two-stage association |
 | Cost calculator | An `CostCalculator`; it fills the matrix of pairwise costs between tracks and detections |
-| IoU, DIoU, GIoU, SIoU | The four overlap measures `iou_type` selects for the primary and secondary stages |
+| IoU, DIoU, GIoU, SIoU, HMIoU | The five overlap measures `iou_type` selects for the primary and secondary stages |
 | LAPJV | The Jonker-Volgenant algorithm for the linear assignment problem, used by `LAPJVSolver` |
 | Gate | A test that removes a track and detection pair from association before the solver runs |
 | Mahalanobis gating | A gate on the chi-squared distance between a detection and the track's predicted box, switched by `enable_mahalanobis` |

@@ -98,7 +98,7 @@ All knobs are exposed both on `sushitrack_params_t` (C API, `include/SushiTrack/
 |---|---|---|
 | `primary_assoc_mode` | 1 | 0 = age-cascade legacy, 1 = global LAPJV |
 | `fuse_score` | 1 | Score-fusion decorator on the primary cost matrix |
-| `iou_type` | 1 | 0=IoU, 1=DIoU, 2=GIoU, 3=SIoU |
+| `iou_type` | 1 | 0=IoU, 1=DIoU, 2=GIoU, 3=SIoU, 4=HMIoU |
 | `enable_mahalanobis` | 0 | Apply Mahalanobis gating |
 | `gating_thresh` | 9.4877 | Chi-squared threshold (95 % CI, 4 DoF) |
 | `motion_cost_weight` | 0.15 | Weight of squared Mahalanobis distance in gated IoU |

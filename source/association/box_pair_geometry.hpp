@@ -47,6 +47,7 @@ namespace SushiTrack::Detail
     {
             float iou;              /**< Intersection over union. */
             float united;           /**< Area of the union. */
+            float shared_height;    /**< Height both boxes cover. */
             float enclosing_width;  /**< Width of the smallest box around both. */
             float enclosing_height; /**< Height of the smallest box around both. */
             float centre_dx;        /**< Horizontal offset between the centres. */
@@ -85,9 +86,27 @@ namespace SushiTrack::Detail
 
         return {intersection / std::max(K_MIN_EXTENT, united),
                 united,
+                shared_height,
                 std::max(right_a, right_b) - std::min(a.x(), b.x()) + offset,
                 std::max(bottom_a, bottom_b) - std::min(a.y(), b.y()) + offset,
                 (a.x() + a.width() * 0.5f) - (b.x() + b.width() * 0.5f),
                 (a.y() + a.height() * 0.5f) - (b.y() + b.height() * 0.5f)};
+    }
+
+    /**
+     * @brief Returns 1 minus the product of the IoU and the share of the enclosing height that
+     *        both boxes cover, or the forbidden cost when the areas differ too much.
+     * @param max_area_ratio Largest allowed ratio between the two areas.
+     * @param offset Pixels added to every extent: 1 for inclusive pixel boxes, else 0.
+     */
+    [[nodiscard]] inline float height_iou_cost(const Rect<float>& a, const Rect<float>& b,
+                                               float max_area_ratio, float offset)
+    {
+        if (differs_in_area(a, b, max_area_ratio))
+            return K_FORBIDDEN_PAIR_COST;
+
+        const BoxPairGeometry pair = measure_box_pair(a, b, offset);
+        return 1.0f -
+               pair.iou * pair.shared_height / std::max(K_MIN_EXTENT, pair.enclosing_height);
     }
 } // namespace SushiTrack::Detail

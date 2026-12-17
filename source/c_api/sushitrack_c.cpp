@@ -39,17 +39,14 @@
 #include <vector>
 
 #include <SushiTrack/association/cosine_cost_calculator.hpp>
-#include <SushiTrack/association/diou_cost_calculator.hpp>
 #include <SushiTrack/association/fuse_score_decorator.hpp>
 #include <SushiTrack/association/fused_cost_calculator.hpp>
 #include <SushiTrack/association/gated_iou_cost_calculator.hpp>
-#include <SushiTrack/association/giou_cost_calculator.hpp>
 #include <SushiTrack/association/iou_cost_calculator.hpp>
 #include <SushiTrack/association/lapjv_solver.hpp>
 #include <SushiTrack/association/observation_momentum_decorator.hpp>
 #include <SushiTrack/association/pure_reid_cost_calculator.hpp>
 #include <SushiTrack/association/reid_first_cost_calculator.hpp>
-#include <SushiTrack/association/siou_cost_calculator.hpp>
 #include <SushiTrack/c_api/c_api_log_category.hpp>
 #include <SushiTrack/detection/object.hpp>
 #include <SushiTrack/filtering/gate_validator.hpp>
@@ -64,6 +61,8 @@
 #include <SushiTrack/profiling/profiling.hpp>
 #include <SushiTrack/tracking/track_state.hpp>
 #include <SushiTrack/tracking/tracker.hpp>
+
+#include <association/overlap_calculator_factory.hpp>
 
 /**
  * @brief Internal handle encapsulating tracker state and configuration.
@@ -197,11 +196,6 @@ namespace
                                 "track_buffer {} is below 1; the tracker clamps it to 1.",
                                 config.track_buffer);
         }
-        if (config.iou_type < 0 || config.iou_type > 3)
-        {
-            SUSHITRACK_LOG_WARN(K_C_API_LOG_CATEGORY,
-                                "iou_type {} is unknown; using plain IoU.", config.iou_type);
-        }
     }
 } // namespace
 
@@ -318,24 +312,13 @@ namespace SushiTrack
 
             auto solver = std::make_unique<SushiTrack::LAPJVSolver>();
 
-            std::shared_ptr<SushiTrack::CostCalculator> iou_calc;
-            if (config.iou_type == 1)
+            std::shared_ptr<SushiTrack::CostCalculator> iou_calc =
+                SushiTrack::create_overlap_calculator(config.iou_type, config.max_area_ratio,
+                                                      config.iou_plus_one);
+            if (!iou_calc)
             {
-                iou_calc = std::make_shared<SushiTrack::DIoUCostCalculator>(config.max_area_ratio,
-                                                                            config.iou_plus_one);
-            }
-            else if (config.iou_type == 2)
-            {
-                iou_calc = std::make_shared<SushiTrack::GIoUCostCalculator>(config.max_area_ratio,
-                                                                            config.iou_plus_one);
-            }
-            else if (config.iou_type == 3)
-            {
-                iou_calc = std::make_shared<SushiTrack::SIoUCostCalculator>(config.max_area_ratio,
-                                                                            config.iou_plus_one);
-            }
-            else
-            {
+                SUSHITRACK_LOG_WARN(K_C_API_LOG_CATEGORY,
+                                    "iou_type {} is unknown; using plain IoU.", config.iou_type);
                 iou_calc = std::make_shared<SushiTrack::IoUCostCalculator>(config.max_area_ratio,
                                                                            config.iou_plus_one);
             }
