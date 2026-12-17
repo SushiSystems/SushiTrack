@@ -81,3 +81,22 @@ TEST(Small_LAPJVTest, WorkspaceResizedDownStillSolvesTheLargerProblem)
 
     EXPECT_EQ(x, (std::vector<int>{2, 3, 4, 0, 1}));
 }
+
+/**
+ * @brief Costs above a million are still minimized: of the two permutations of a 2 x 2 matrix, the
+ *        one of total 5e6 is taken over the one of total 7e6.
+ */
+TEST(Small_LAPJVTest, MinimizesCostsAboveAMillion)
+{
+    std::vector<double> data = {3e6, 2e6, //
+                                5e6, 2e6};
+    std::vector<double*> rows = {&data[0], &data[2]};
+    std::vector<int> x(2, -1);
+    std::vector<int> y(2, -1);
+    LAPJVWorkspace workspace;
+    workspace.resize(2);
+
+    ASSERT_EQ(lapjv_internal(2, rows.data(), x.data(), y.data(), &workspace), 0);
+
+    EXPECT_EQ(x, (std::vector<int>{0, 1}));
+}

@@ -37,7 +37,7 @@
 
 #include <algorithm>
 #include <cstddef>
-#include <cstring>
+#include <limits>
 #include <stdexcept>
 #include <vector>
 
@@ -47,7 +47,8 @@ namespace SushiTrack
 {
     namespace
     {
-        constexpr size_t K_LARGE = 1000000;
+        /** @brief Exceeds every cost, so no finite cost is mistaken for a missing one. */
+        constexpr double K_LARGE = std::numeric_limits<double>::max();
 
         /**
          * @brief Performs column-reduction and reduction transfer for a dense cost matrix.
@@ -102,7 +103,7 @@ namespace SushiTrack
                 {
                     free_rows[n_free_rows++] = (int)i;
                 }
-                else if (unique[i])
+                else if (unique[i] && n > 1)
                 {
                     const int j = x[i];
                     double min = K_LARGE;
