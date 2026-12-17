@@ -9,12 +9,13 @@ the commands are in [Building](../getting_started/BUILD.md).
 
 | File | Holds |
 | --- | --- |
-| `CMakeLists.txt` | `project()`, the options and the calls that add each folder; it holds no `if` or loop |
+| `CMakeLists.txt` | `project()`, `include(SushiBuild)`, the options and the calls that add each folder; it holds no `if` or loop |
+| `cmake/SushiTrackSushiCore.cmake` | `sushitrack_find_sushicore_modules`, which locates `sushicore`'s shared CMake modules before `project()` |
 | `cmake/SushiTrackBuildPolicy.cmake` | The language standard, output folders, symbol visibility and compiler flags |
-| `cmake/SushiTrackSanitizers.cmake` | `SUSHITRACK_SANITIZE` and `sushitrack_apply_sanitizers` |
+| `cmake/SushiTrackSanitizers.cmake` | `SUSHITRACK_SANITIZE` and `sushitrack_apply_sanitizers`, delegating to `SushiCore`'s `sushi_sanitizers()` |
 | `cmake/SushiTrackEigen.cmake` | The `Eigen3::Eigen` target over the `third_party/eigen` submodule |
 | `cmake/SushiTrackApplications.cmake` | `sushitrack_add_applications`, which adds `applications/` when `SUSHITRACK_BUILD_APPLICATIONS` is on |
-| `source/CMakeLists.txt` | The library `sushitrack` and its object twin `sushitrack_static` |
+| `source/CMakeLists.txt` | The shared library `sushitrack`, its pure-internal object set `sushitrack_internal`, and its export-boundary object twin `sushitrack_static` |
 | `tests/CMakeLists.txt` | The test programs |
 
 Every executable and the library land in `bin` of their tree (`build/default-debug/bin`), so a test program finds `sushitrack.dll`
@@ -58,15 +59,21 @@ position-independent code because both are linked into the shared `tracker_bridg
 
 ## The object twin
 
-The tests and the applications reach classes the shared library keeps hidden, such as `Rect`,
-`LAPJVSolver` and the cost calculators. Exporting them would widen the public surface,
-so `sushitrack_static` compiles the same sources a second time with `SUSHITRACK_STATIC`, which
-turns `SUSHITRACK_API` into nothing. The define is public, so a consumer's own translation units
-do not see `__declspec(dllimport)` for a library that has no DLL.
+The tests reach classes the shared library keeps hidden, such as `Rect`, `LAPJVSolver` and the cost
+calculators. Exporting them would widen the public surface, so `source/CMakeLists.txt` splits the
+library into two object sets:
 
-The twin is an `OBJECT` library, not a `STATIC` one. `IMMFilter` and `NSAKalmanFilter` register
-themselves in `KalmanFilterRegistry` from a static initialiser, and nothing else in a program
-calls into their translation units. A linker pulls archive members only on demand, so MSVC
-dropped `imm_filter.obj` from a `STATIC` twin, the registration never ran, and a tracker with
-`kalman_type` 2 crashed on a null predictor. An `OBJECT` library hands every object file to the
-link line, as the shared library does.
+- `sushitrack_internal` compiles the 22 pure-internal translation units (filters, association cost
+  calculators, `lapjv`, `object`, `rect`) once with position-independent code, since none of them
+  touch `SUSHITRACK_API`, `SUSHITRACK_EXPORTS` or `SUSHITRACK_STATIC`. Both `sushitrack` and
+  `sushitrack_tests` link those object files directly.
+- `sushitrack_static` compiles only the 11 export-boundary translation units a second time with
+  `SUSHITRACK_STATIC`, turning `SUSHITRACK_API` into nothing. The define is public, so a consumer's
+  own translation units do not see `__declspec(dllimport)` for a library that has no DLL.
+
+Both `sushitrack_internal` and `sushitrack_static` are `OBJECT` libraries, not `STATIC` archives.
+`IMMFilter` and `NSAKalmanFilter` register themselves in `KalmanFilterRegistry` from a static
+initialiser, and nothing else in a program calls into their translation units. A linker pulls
+archive members only on demand, so MSVC dropped `imm_filter.obj` from a `STATIC` twin, the
+registration never ran, and a tracker with `kalman_type` 2 crashed on a null predictor. Linking
+`OBJECT` libraries directly hands every object file to the link line, as the shared library does.

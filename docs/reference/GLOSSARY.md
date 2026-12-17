@@ -56,3 +56,5 @@ The list is generated in `docs/design/README.md`.
 **MIGRATION**: The repository came from a project that carried another name, another licence and a layout of its own. See [the design](../design/MIGRATION/README.md).
 
 **INFERENCE**: SushiAI runs stock detection and ReID inside SushiTrack while narrow C++, C-plugin, Python and MOT-file ports stay open for external detectors, trackers and custom benchmarks. See [the design](../design/INFERENCE/README.md).
+
+**BUILD_THROUGHPUT**: SushiBuild policy adoption, shared Eigen precompiled header, unity test batching and single-compile library targets. See [the design](../design/BUILD_THROUGHPUT/README.md).

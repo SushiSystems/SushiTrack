@@ -20,6 +20,7 @@ target_link_libraries(sushitrack_infer_core PUBLIC tracker_adapters mot_engine_r
 set_target_properties(sushitrack_infer_core PROPERTIES POSITION_INDEPENDENT_CODE ON)
 sushitrack_link_profiling(sushitrack_infer_core)
 sushitrack_apply_sanitizers(sushitrack_infer_core)
+sushi_precompile_headers(sushitrack_infer_core)
 
 if(SUSHITRACK_BUILD_INFERENCE)
     set(SUSHITRACK_INFER_SOURCES
