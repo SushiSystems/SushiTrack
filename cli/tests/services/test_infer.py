@@ -34,7 +34,7 @@ def _checkout(tmp_path):
     binary = tmp_path / "build" / "bin" / artifacts.executable_name(infer.INFER_BINARY)
     binary.parent.mkdir(parents=True)
     binary.write_text("", encoding="utf-8")
-    return SimpleNamespace(root=tmp_path, build=tmp_path / "build",
+    return SimpleNamespace(root=tmp_path, inference_build=tmp_path / "build",
                            config=tmp_path / "sushitrack.json", binary=binary)
 
 
@@ -64,7 +64,7 @@ def test_infer_without_a_source_exits_two_and_says_so(tmp_path, session):
 
 def test_infer_reports_when_binary_is_not_built(tmp_path, session):
     cfg = SimpleNamespace(test_tracker="sushitrack", tool=SimpleNamespace())
-    paths = SimpleNamespace(root=tmp_path, build=tmp_path / "empty_build",
+    paths = SimpleNamespace(root=tmp_path, inference_build=tmp_path / "empty_build",
                             config=tmp_path / "sushitrack.json")
 
     code = infer.run(cfg, paths, _args("clip.mp4"), workspace=session.workspace)
@@ -89,7 +89,7 @@ def test_runtime_paths_prioritise_opencv_prefix_over_the_sushiai_package_and_set
     config = (tmp_path / "sushiai" / "lib" / "cmake" / "SushiAI").as_posix()
 
     paths = _checkout(tmp_path)
-    (paths.build / "CMakeCache.txt").write_text(
+    (paths.inference_build / "CMakeCache.txt").write_text(
         f"OpenCV_DIR:PATH={conda_lib / 'cmake'}\nSushiAI_DIR:PATH={config}\n", encoding="utf-8"
     )
 

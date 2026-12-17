@@ -18,6 +18,7 @@ from pathlib import Path
 
 from sushicore.build_admission import hardware_threads
 from sushicore.build_tree import K_DEFAULT_BUILD_TYPE, tree_dir
+from sushicore.tree_variants import TreeFeature, TreeVariants
 from sushicore.config_base import load_tool_config
 from sushicore.errors import ProjectRootNotFoundError, SushiCoreError
 from sushicore.module_config import ModuleConfig
@@ -27,6 +28,10 @@ from sushicore.workspace import read_toml
 
 #: The name of the plain tree; a sanitizer tree is named by its sanitizer.
 K_DEFAULT_TREE = "default"
+
+#: The features a tree can be built with; each gives the tree a name of its own.
+K_TREE_VARIANTS = TreeVariants((TreeFeature("inference", "SUSHITRACK_BUILD_INFERENCE"),))
+K_INFERENCE_FEATURES = ("inference",)
 
 #: The values of `--type`, in the order the help page offers them.
 K_BUILD_TYPE_CHOICES = ("debug", "relwithdebinfo", "minsizerel", "release")
@@ -319,6 +324,8 @@ class Paths:
         self.include = self._resolve(cfg, cfg.paths_include)
         self.build_root = root / "build"
         self.build = tree_dir(root, K_DEFAULT_TREE, cfg.build_type)
+        self.inference_build = K_TREE_VARIANTS.directory(
+            root, K_DEFAULT_TREE, cfg.build_type, K_INFERENCE_FEATURES)
         self.data = self._resolve(cfg, cfg.paths_data)
         self.third_party = self._resolve(cfg, cfg.paths_third_party)
         self.config = self._resolve(cfg, cfg.paths_config)

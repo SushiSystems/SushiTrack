@@ -12,13 +12,13 @@ from pathlib import Path
 
 from sushicore import build_admission, build_report
 from sushicore.command_surface import BuildRequest
-from sushicore.build_tree import refuse_another_build_type, tree_dir
+from sushicore.build_tree import refuse_another_build_type
 from sushicore.cmake_driver import CleanTreeError
 from sushicore.provision.sushi_packages import PackageError
 from sushicore.tree_reuse import refuse_unreusable_tree
 
 from .. import library_packages
-from ..config import K_DEFAULT_TREE, PROFILE
+from ..config import K_DEFAULT_TREE, K_INFERENCE_FEATURES, K_TREE_VARIANTS, PROFILE
 from ..errors import UnknownBuildTypeError
 from ..workspace import Workspace, current_workspace
 from . import deploy as deploy_svc
@@ -52,9 +52,21 @@ def tree_name(sanitizer: Sanitizer | None) -> str:
     return K_SANITIZER_TREES[sanitizer] if sanitizer is not None else K_DEFAULT_TREE
 
 
-def tree_for(paths, build_type: str, sanitizer: Sanitizer | None = None) -> Path:
-    """Returns the tree of *build_type* for *sanitizer*, `build/<name>-<type>` under the root."""
-    return tree_dir(paths.root, tree_name(sanitizer), build_type)
+def tree_for(paths, build_type: str, sanitizer: Sanitizer | None = None,
+             inference: bool = False) -> Path:
+    """Returns the tree of *build_type*, *sanitizer* and *inference*, `build/<name>-<type>`."""
+    return K_TREE_VARIANTS.directory(paths.root, tree_name(sanitizer), build_type,
+                                     K_INFERENCE_FEATURES if inference else ())
+
+
+def _clean_command(build_type: str, sanitizer: Sanitizer | None, inference: bool) -> str:
+    """Returns the command that removes the tree of the three selectors."""
+    command = f"{PROFILE.program} clean --type {build_type.lower()}"
+    if sanitizer is not None:
+        command += f" --sanitize {sanitizer.value}"
+    if inference:
+        command += " --inference"
+    return command + " --yes"
 
 
 def sanitizer_defines(sanitizer: Sanitizer | None) -> list[str]:
@@ -147,15 +159,16 @@ def build(cfg, paths, build_type=None, jobs=None, tests=True,
     driver = space.driver
     console.header("Build")
     build_type = build_type or normalize_build_type(cfg.build_type)
-    build_dir = tree_for(paths, build_type, sanitizer)
+    build_dir = tree_for(paths, build_type, sanitizer, inference)
     generator_name = generator(cfg)
-    wants_inference = inference or any(
-        d.startswith("-DSUSHITRACK_BUILD_INFERENCE=ON") for d in defines
-    )
-    if inference and not any(d.startswith("-DSUSHITRACK_BUILD_INFERENCE=") for d in defines):
-        defines = (*defines, "-DSUSHITRACK_BUILD_INFERENCE=ON")
-    defines = (*sanitizer_defines(sanitizer), *defines)
-    refuse_another_build_type(build_dir, build_type, [item.removeprefix("-D") for item in defines])
+    features = K_INFERENCE_FEATURES if inference else ()
+    entries = [item.removeprefix("-D") for item in defines]
+    K_TREE_VARIANTS.refuse_defines(entries)
+    defines = (*sanitizer_defines(sanitizer),
+               *(f"-D{entry}" for entry in K_TREE_VARIANTS.defines(features)), *defines)
+    refuse_another_build_type(build_dir, build_type, entries)
+    K_TREE_VARIANTS.refuse_another_variant(
+        build_dir, features, _clean_command(build_type, sanitizer, inference))
     build_admission.refuse_a_stopped_gate(build_dir)
     refuse_unreusable_tree(driver, build_dir, generator=generator_name, root=paths.root,
                            program=PROFILE.program)
@@ -168,14 +181,14 @@ def build(cfg, paths, build_type=None, jobs=None, tests=True,
     # The libraries are built packages made with this tree's compiler; CMake compiles none.
     compiler = cfg.tool.resolved_compiler(paths.root)
     try:
-        tool = inference_tool(cfg.tool) if wants_inference else cfg.tool
+        tool = inference_tool(cfg.tool) if inference else cfg.tool
         packages = library_packages.resolve(
             tool, paths.root, build_type, compiler, console.info, console.warn)
     except PackageError as error:
         console.error(str(error))
         return 1
     extra_infer_defines: list[str] = []
-    if wants_inference:
+    if inference:
         extra_infer_defines = library_packages.inference_configure_extras(
             cfg.tool, paths.root, defines)
 
@@ -204,7 +217,7 @@ def build(cfg, paths, build_type=None, jobs=None, tests=True,
                      "skipping cmake configure.")
 
     targets = [LIBRARY_TARGET, *APPLICATION_TARGETS] + (
-        [INFERENCE_TARGET] if wants_inference else []
+        [INFERENCE_TARGET] if inference else []
     ) + (list(TEST_TARGETS) if tests else [])
     console.info("Building...")
     offset = build_report.ninja_log_offset(build_dir)

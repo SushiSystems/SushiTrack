@@ -29,7 +29,7 @@ def add(
     """Convert a checkpoint with SushiAI and store it, so `st infer --model NAME` finds it."""
     cfg, paths = context()
     types = dict.fromkeys((cfg.build_type, *K_BUILD_TYPES))
-    package = package_with_importer(tree_for(paths, build_type) for build_type in types)
+    package = package_with_importer(tree_for(paths, build_type, inference=True) for build_type in types)
     if package is None:
         console.error("No inference build of this checkout has SushiAI's importer. "
                       "Run `st setup --inference` and `st build --inference -t release` first.")

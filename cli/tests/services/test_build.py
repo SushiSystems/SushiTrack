@@ -61,9 +61,10 @@ def _paths(tmp_path, name="default", build_type="debug"):
 
 
 def _launcher_stamp(tmp_path):
-    """Return the launcher entries the default tree's stamp holds, sorted, as -D options."""
-    return sorted(f"-D{entry}" for entry in build_admission.launcher_defines(
-        _paths(tmp_path).build))
+    """Return the feature and launcher entries the default tree's stamp holds, sorted, as -D options."""
+    return sorted(["-DSUSHITRACK_BUILD_INFERENCE=OFF",
+                   *(f"-D{entry}" for entry in build_admission.launcher_defines(
+                       _paths(tmp_path).build))])
 
 
 @pytest.fixture
@@ -224,7 +225,8 @@ def test_a_fresh_tree_is_configured_then_built(tmp_path, runner):
     launchers = [f"-D{entry}" for entry in build_admission.launcher_defines(paths.build)]
     assert configure == with_cmake_modules(["cmake", "-S", str(tmp_path), "-B", str(paths.build),
                                             "-G", "Ninja", "-DCMAKE_BUILD_TYPE=Debug",
-                                            "-DSUSHITRACK_BUILD_TESTS=ON", *launchers])
+                                            "-DSUSHITRACK_BUILD_TESTS=ON",
+                                            "-DSUSHITRACK_BUILD_INFERENCE=OFF", *launchers])
     assert compile_ == ["cmake", "--build", str(paths.build), "--config", "Debug",
                         "--parallel", "3", "--target", "sushitrack",
                         "--target", "tracker_bridge", "--target", "mot_engine",
@@ -321,3 +323,33 @@ def test_a_clean_of_every_tree_also_names_the_package_directory(tmp_path, sessio
     target = build_svc.clean_target(paths, workspace=session.workspace)
 
     assert build_svc.package_folders(target) == [paths.package]
+
+
+def test_an_inference_build_configures_in_its_own_tree(tmp_path, runner, monkeypatch):
+    """Configures build/inference-debug with the option on and creates nothing in the plain tree."""
+    monkeypatch.setattr(build_svc.library_packages, "inference_configure_extras",
+                        lambda tool, root, defines: [])
+    paths = _paths(tmp_path)
+    build_svc.build(_cfg(), paths, tests=False, inference=True, workspace=runner.workspace)
+    tree = tmp_path / "build" / "inference-debug"
+    assert runner.commands[0][runner.commands[0].index("-B") + 1] == str(tree)
+    assert "-DSUSHITRACK_BUILD_INFERENCE=ON" in runner.commands[0]
+    assert not paths.build.exists()
+
+
+def test_a_plain_tree_cached_with_inference_is_refused(tmp_path, runner):
+    """Stops before cmake runs and names the command that removes the tree."""
+    paths = _paths(tmp_path)
+    paths.build.mkdir(parents=True)
+    (paths.build / "CMakeCache.txt").write_text("SUSHITRACK_BUILD_INFERENCE:BOOL=ON\n",
+                                                encoding="utf-8")
+    with pytest.raises(ConfigError, match="st clean --type debug --yes"):
+        build_svc.build(_cfg(), paths, tests=False, workspace=runner.workspace)
+    assert runner.commands == []
+
+
+def test_the_inference_option_is_not_set_through_a_define(tmp_path, runner):
+    """A -D of the feature's variable is refused: the flag picks the tree."""
+    with pytest.raises(ConfigError, match="--inference"):
+        build_svc.build(_cfg(), _paths(tmp_path), tests=False,
+                        defines=["-DSUSHITRACK_BUILD_INFERENCE=ON"], workspace=runner.workspace)

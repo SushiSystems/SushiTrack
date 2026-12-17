@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 2026-12-17 — cli: Moved inference builds to a build tree of their own, which `st infer` runs from and `st clean` selects with the same flag (`cli/`).
 - 2026-12-17 — cli: Raised sushicore to 0.25.8 with the other repositories of the stack (`cli/pyproject.toml`).
 ## v0.2.0 — 2026-12-17
 

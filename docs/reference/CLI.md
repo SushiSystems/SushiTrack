@@ -43,7 +43,7 @@ prints which layer each value came from.
 | `--define, -D VAR=VALUE` | Extra `-D` option forwarded to cmake (repeatable) |
 | `--jobs, -j <n>` | Parallel build jobs |
 | `--no-test` | Build without the test programs |
-| `--inference` | Enable `SUSHITRACK_BUILD_INFERENCE=ON` and build `sushitrack_infer` with `SushiAI::vision_c` and OpenCV |
+| `--inference` | Enable `SUSHITRACK_BUILD_INFERENCE=ON` and build `sushitrack_infer` with `SushiAI::vision_c` and OpenCV, in `build/inference-<type>`. A `default-<type>` tree configured with it on is refused until `st clean --type <type> --yes` removes it |
 | `--report, -r` | Print the time and peak memory per kind of edge and write `build_report.json` into the tree |
 
 ```bash

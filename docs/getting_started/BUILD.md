@@ -36,7 +36,9 @@ The CMake options `st build` sets:
 finds both with `find_package(... CONFIG REQUIRED)` and compiles none of their sources.
 
 Each build type has its own tree, `build/<name>-<type>`: `build/default-debug`,
-`build/default-release`, and `build/asan-debug` or `build/tsan-debug` for a sanitizer build.
+`build/default-release`, and `build/asan-debug` or `build/tsan-debug` for a sanitizer build. An
+`--inference` build has a tree of its own too, `build/inference-<type>`, which `st infer` runs from
+and `st clean --inference` selects.
 The type is fixed when a tree is created, so switching type never recompiles a tree, and a
 configure of another type into an existing tree is refused. Debug is the default; Release is
 for releases and for measurements, so build it with `--type release`. `st test`, `st run`

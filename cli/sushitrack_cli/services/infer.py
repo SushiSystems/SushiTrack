@@ -59,7 +59,7 @@ def _extra_runtime_dirs(paths) -> tuple[list[str], Path | None]:
     DLLs (harfbuzz, libpng16, ogg, opus, vorbis, vulkan-1, Qt6) ahead of the SushiAI package's.
     """
     candidates: list[Path] = []
-    build_dir = Path(paths.build)
+    build_dir = Path(paths.inference_build)
 
     opencv_bins, qt_platforms = _opencv_runtime_setup(build_dir)
     candidates.extend(opencv_bins)
@@ -119,9 +119,9 @@ def run(cfg, paths, args, workspace=None):
         console.error("--detector plugin requires --detector-plugin <library path>.")
         return 2
 
-    binary = find_binary(paths.build, INFER_BINARY)
+    binary = find_binary(paths.inference_build, INFER_BINARY)
     if not binary:
-        console.error(f"{INFER_BINARY} not found in {paths.build}. Run `st build --inference` first.")
+        console.error(f"{INFER_BINARY} not found in {paths.inference_build}. Run `st build --inference` first.")
         return 1
 
     tracker = args.tracker or cfg.test_tracker
@@ -165,7 +165,7 @@ def run(cfg, paths, args, workspace=None):
 
     console.header("Infer")
     console.info(f"Detector: {detector}  |  tracker: {tracker}  |  source: {args.source}")
-    env = _with_runtime_paths(space.build_env(cfg.tool, paths.build, paths.config), paths)
+    env = _with_runtime_paths(space.build_env(cfg.tool, paths.inference_build, paths.config), paths)
     code = space.runner.run(command, paths.root, env=env)
     profile = getattr(args, "profile", None)
     if code == 0 and profile is not None:
