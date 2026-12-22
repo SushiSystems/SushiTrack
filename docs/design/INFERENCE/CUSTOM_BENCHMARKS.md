@@ -132,5 +132,5 @@ holds one collector. When `sushitrack_infer` opens a session through `ProfileFra
   `match_high`, `match_low`, `solve`, `finalize`).
 
 One `.sprec.json` file records decode, detection, ReID, and tracking together without Python
-instrumentation. `docs/design/PROFILING/README.md` phase 8 and backlog items `B-27` and `B-28` stay
+instrumentation. `docs/design/PROFILING/README.md` phase 8 stays
 scoped to `bindings/python/sushitrack.py` and the optional Python port.

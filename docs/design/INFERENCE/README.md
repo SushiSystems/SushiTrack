@@ -196,8 +196,8 @@ superseded. Existing records connect to this topic as follows:
 | Record | Repository | Relationship |
 | --- | --- | --- |
 | `PROFILING` phase 8 | SushiTrack | Stock C++ `sushitrack_infer` links `SushiProfiler` directly and records `sushitrack.frame` plus SushiAI zones in one process; `PROFILING` phase 8 narrows to `bindings/python/sushitrack.py` and the optional Python port |
-| `B-23`, `B-22` | SushiTrack | `B-23` (SushiAI + OpenCV inference) maps to phases 4 to 6 and 10 of this topic; `B-22` (`v0.1.0` release) clears once `B-17` and the `v0.1.0` phases finish |
-| `B-27`, `B-28` | SushiTrack | Stock C++ inference logs through `SushiLog` and profiles through `SushiProfiler` natively; `B-27` and `B-28` stay scoped to the Python binding only |
+| `B-23`, `B-22` | SushiTrack | `B-23` (SushiAI + OpenCV inference) maps to phases 4 to 6 and 10 of this topic; `B-22` (`v0.1.0` release) clears once the generated version and the `v0.1.0` phases finish |
+| Python logging and profiling | SushiTrack | Stock C++ inference logs through `SushiLog` and profiles through `SushiProfiler` natively; the Python work stays scoped to the binding only |
 | `B-49`, `B-51` | SushiTrack | `B-49` (installing upstream library CLIs in `st setup`) also gates building `SushiAI` packages automatically; `B-51` (`mot_engine` skipping empty frames) affects custom benchmarks with empty frames |
 | `MODEL_IMPORT`, `DOMAIN_MODULES` | SushiAI | Supplies the `.json` + `.sushi` format, `sa import` (Darknet, Ultralytics, ONNX, Caffe, YOLOX-X weights) and `SushiAI::vision`; this topic consumes that door and never duplicates foreign importers |
 | `B-185`, `B-213` | SushiAI | Non-square inputs (`800 x 1440` YOLOX-X) and box clipping intersect `ImagePreprocessor` and `DetectionSession` |
