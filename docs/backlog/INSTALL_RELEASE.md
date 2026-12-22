@@ -2,5 +2,3 @@
 
 | ID | Pri | State | Title | Done when | Blocked by | Source | Origin | Opened |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| B-17 | P2 | open | Generate every version number from CMakeLists.txt | the binding and the CLI read the version `project()` declares, and `__version__ = "2.0.0"` is gone |  |  |  | 2026-10-19 |
-| B-18 | P2 | open | Check for GoogleTest in st doctor | the GoogleTest fragment in `cli/sushistack.deps.toml` carries a check command and describes the default `st build` truly |  |  |  | 2026-10-19 |
