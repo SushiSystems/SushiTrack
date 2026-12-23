@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- 2026-12-23 — cli: Fixed `st build` naming its targets, which skipped the step that copies the vcpkg DLLs beside the programs and the header compile checks (`cli/sushitrack_cli/services/build.py`).
+- 2026-12-23 — cli: Fixed `st build` naming its targets, which skipped the step that copies the vcpkg DLLs beside the programs and the header compile checks (`cli/sushitrack_cli/services/build.py`, B-59).
 - 2026-12-23 — cli: Raised sushicore to 0.27.0 with the other repositories of the stack (`cli/pyproject.toml`).
 - 2026-12-23 — cli: Raised sushicore to 0.26.0 with the other repositories of the stack (`cli/pyproject.toml`).
 - 2026-12-17 — cmake: Adopted `SushiBuild` on CMake 3.29, added reused library and test precompiled headers, enabled unity test batching and single-pass runtime staging; not built yet (`docs/design/BUILD_THROUGHPUT/README.md`).
