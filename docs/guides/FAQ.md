@@ -2,191 +2,107 @@
 
 **Describes:** `include/SushiTrack/c_api/sushitrack_c.h`, `bindings/python/sushitrack.py`
 
-This page answers the questions a developer meeting SushiTrack for the first time tends to ask:
-what it is, what it needs, how to build and call it, where it runs, what it leaves to the caller
-and how it is licensed. Each answer links to the manual page that holds the detail.
+Short answers for a developer meeting SushiTrack for the first time. Each one links to the page
+that holds the detail.
 
 ## What is SushiTrack?
 
-SushiTrack is a multi-object tracking library in C++17. It takes the detections of one frame and
-returns tracks with stable identities. A detection is a box with a top-left origin, a score and a
-label: `(x, y, width, height, score, label)`.
+SushiTrack is a multi-object tracking library in C++17 with a C API and a Python binding. You give
+it the boxes your detector found in one frame, each as `(x, y, width, height, score, label)`, and it
+returns tracks whose IDs stay the same from frame to frame. It does not compute appearance
+embeddings, and it matches across labels, so split detections by class first if you need per-class
+tracking. The [architecture overview](../architecture/OVERVIEW.md) explains the pipeline.
 
-The pipeline follows the ByteTrack two-stage association: detections at or above `track_thresh`
-are matched first, then the tracks left over try the low-score detections. Appearance ReID,
-Mahalanobis gating, the NSA and IMM motion estimators, observation-centric momentum and
-observation-centric re-update are optional and off in the compiled defaults. The
-[architecture overview](../architecture/OVERVIEW.md) describes each stage.
+## What do I need to build it?
 
-The repository also holds a Python binding and stdlib open-port package (`bindings/python/`), the
-`st` developer CLI, a MOTChallenge and custom-dataset benchmark engine and a C++ video inference
-pipeline (`sushitrack_infer`) backed by `SushiAI` and open detector/tracker plugin ports.
+Windows or Linux, Git, Python 3.11 or later, CMake 3.29 or later and a C++17 compiler: MSVC 19.20+,
+GCC 9+ or Clang 10+. Ninja and GoogleTest come from the conda environment in
+`.config/conda/environment.yml` or from your system. On Windows `st setup` installs GoogleTest
+through vcpkg. [Installing](../getting_started/INSTALL.md) has the full steps, Docker included.
 
-## What do I need to build SushiTrack?
-
-A C++17 compiler, CMake 3.22 or later, Ninja, GoogleTest and Python 3.11. `.config/conda/environment.yml`
-defines a conda environment that installs Python, CMake, Ninja, GoogleTest and the Python
-packages the evaluator and the inference pipeline use:
+## How do I get it and build it?
 
 ```bash
-conda env create -f .config/conda/environment.yml
-conda activate sushitrack
-```
-
-Eigen and TrackEval are git submodules, so run `git submodule update --init` after
-cloning. Docker is optional; CUDA inference in the container needs Engine 20.10 or later with the
-NVIDIA Container Toolkit. [Installing](../getting_started/INSTALL.md) lists every version.
-
-## How do I install the `st` command?
-
-`st` is the developer CLI of this repository, also installed as `sushitrack`. It is a Python
-package in `cli/`, installed with pipx:
-
-```bash
+git clone https://github.com/SushiSystems/SushiTrack.git
+cd SushiTrack
+git submodule update --init
 pipx install cli/
-```
-
-`cli/pyproject.toml` names the `sushicore` version, and pip resolves it from PyPI. The conda
-environment and the Docker image name none; see [Installing](../getting_started/INSTALL.md#standalone).
-
-`st --help` lists every command and `st --version` prints the installed version of
-`sushitrack-cli`.
-
-## How do I build and test SushiTrack?
-
-```bash
+st setup
 st build
-st test
 ```
 
-`st build` configures and compiles the library and every test target; `st build --no-test`
-compiles the library only, and `st build --inference` also builds `sushitrack_infer` with
-`SushiAI::vision_c` and OpenCV. The build type is `debug` unless `--type` names `release`,
-`relwithdebinfo` or `minsizerel`, and each type builds in its own tree. The library lands at
-`build/default-<type>/bin/sushitrack.{dll,so}`.
+`st` is the command line tool for this repository. `st test` then runs the small and medium tests,
+and `st --help` lists every command. See [Building](../getting_started/BUILD.md), the
+[command line reference](../reference/CLI.md) and [Test suites](TESTING.md).
 
-`st test` runs the small and medium tests together. `st test --label small` runs one size. [Building](../getting_started/BUILD.md) holds
-the CMake options and the [command line reference](../reference/CLI.md) holds every flag.
+## How do I use it from Python?
 
-## How do I use SushiTrack from Python?
-
-After `st build`, put `bindings/python` on `PYTHONPATH`. The module finds the library under
-`build/` by itself.
+After `st build`, put `bindings/python` on `PYTHONPATH`; the module finds the library under
+`build/`.
 
 ```python
 from sushitrack import Tracker
 
-tracker = Tracker(config="auto")              # reads sushitrack.json
-tracks = tracker.update([(100.0, 100.0, 50.0, 80.0, 0.9, 0)], dt=1.0 / 30.0)
-for t in tracks:
-    print(t.track_id, t.x, t.y, t.width, t.height)
-tracker.close()
+with Tracker(config="auto") as tracker:
+    for t in tracker.update([(100.0, 100.0, 50.0, 80.0, 0.9, 0)], dt=1.0 / 30.0):
+        print(t.track_id, t.x, t.y, t.width, t.height)
 ```
 
 Source: not compiled
 
-`bindings/python/sushitrack.py` is a `ctypes` binding with no dependency outside the standard
-library. For a project outside this repository, `st package python` assembles `package/`
-with the binding and the native library side by side; copy its `sushitrack/` directory into your
-source tree. The [binding README](../../bindings/python/README.md) lists the constructor arguments
-and the order in which the module looks for the library, and
-[Deploy packages](DEPLOY_PACKAGES.md) shows the package layout.
+Use one tracker per video stream. For your own project, `st package python` puts the binding and
+the library together; see [Deploy packages](DEPLOY_PACKAGES.md) and the
+[binding README](../../bindings/python/README.md).
 
-## How do I use SushiTrack from a C or C++ project?
+## How do I use it from a C or C++ project?
 
-Through the C API in `include/SushiTrack/c_api/sushitrack_c.h`, linked against the compiled `sushitrack`
-shared library. The header includes `SushiTrack/c_api/sushitrack_export.hpp`, which holds preprocessor
-macros only, and nothing else from the library, so a C consumer needs no Eigen and no C++ header.
-Fill a `sushitrack_params_t` with `sushitrack_get_default_params`, create the tracker with
-`sushitrack_create_ex`, and call `sushitrack_update` once per frame with an array of
-`sushitrack_object_t`; it returns a `sushitrack_status_t` and writes the number of
-`sushitrack_track_t` records through its last argument. The
-[C API reference](../reference/C_API.md) has the status codes and the track fields.
+Include `SushiTrack/c_api/sushitrack_c.h` and link the `sushitrack` shared library. The header needs
+no Eigen and no C++ header. Create a tracker with `sushitrack_create_ex`, then call
+`sushitrack_update` once per frame. `st package cpp` assembles the headers, the library, a default
+config and a working example under `package/`. See the [C API reference](../reference/C_API.md) and
+[Deploy packages](DEPLOY_PACKAGES.md).
 
-`st package cpp` assembles `package/` with the headers, the library, a default
-`sushitrack.json` and `example/example.c` with its `CMakeLists.txt`. Add `package/include` to the
-include path and link against `package/lib/sushitrack.lib` on Windows or
-`package/lib/libsushitrack.so` on Linux. [Deploy packages](DEPLOY_PACKAGES.md) covers how the
-runtime library is found at load time.
+## How do I run it on a video?
 
-## Which platforms and compilers does SushiTrack support?
+Detection runs on SushiAI and video handling uses OpenCV; the `--inference` flag brings in both.
+Start from a YOLOX checkpoint:
 
-SushiTrack builds on Windows and Linux. The compilers listed are MSVC 19.20 or later, GCC 9 or
-later and Clang 10 or later. The library is built as a shared library with hidden-by-default
-symbol visibility on every platform; only functions carrying `SUSHITRACK_API` are exported.
+```bash
+st setup --inference
+st build --inference -t release
+st model add yolox-x <checkpoint.pth>
+st infer --model yolox-x --source <video> -t release
+```
 
-A deploy package is platform-specific: `st package` copies the artefacts of the operating
-system it runs on, a `.dll` and `.lib` on Windows or a `.so` on Linux. There is no
-cross-compilation, so shipping both platforms means running the deploy once on each.
+[Inference pipeline](INFERENCE.md) also covers other detectors, and
+[Ultralytics integration](ULTRALYTICS_INTEGRATION.md) covers `model.track()`. To score trackers,
+see the [evaluation pipeline](EVALUATION.md) and [Benchmarks](../reference/BENCHMARKS.md).
 
-`st container build` builds an image from `.config/docker/Dockerfile` on a CUDA 12.1, Ubuntu 22.04 base, and
-`st container run` starts it with the repository mounted at `/workspace/sushitrack`. See
-[Installing](../getting_started/INSTALL.md#docker).
+## How do I change the tracker's settings?
 
-## How do I change the tracker's parameters?
+Edit a `sushitrack.json`; the library reads it at run time, so nothing is recompiled. It takes the
+file named by `SUSHITRACK_CONFIG`, or else searches upward from the working directory. The
+repository's copy is `assets/sushitrack.json`, which that search does not reach, so set the
+variable when you run your own script. Parameters passed to the create call in code bypass the
+file. [Configuration](../reference/CONFIGURATION.md) lists every parameter.
 
-Edit `sushitrack.json`. The library parses the file itself, so a compiled build is retuned with no
-recompilation. It looks for the file in the `SUSHITRACK_CONFIG` environment variable first, then
-searches upward from the working directory for `sushitrack.json`. A key absent from the file keeps
-its compiled default.
+## How does it relate to the other Sushi Systems parts?
 
-The shipped `sushitrack.json` enables the tentative lifecycle, observation-centric re-update and
-the recovery of lost tracks at their last observed box, and compares boxes with HMIoU. A caller
-that fills `sushitrack_params_t` in code and passes it to the create call bypasses the file and
-gets the compiled defaults: those three off, and DIoU. In Python, `Tracker(config="auto")` resolves
-the file through the library, and keyword overrides win over the file.
-[Configuration](../reference/CONFIGURATION.md) lists every parameter with its default.
+The library uses SushiLog for logging and SushiProfiler for profiling; `st setup` fetches both.
+Only the video program needs SushiAI. The `st` tool is built on `sushicore`, the base of the Sushi
+command line tools. With SushiHub, `hub add sushitrack` clones the repository and
+installs `st`, and `hub link sushitrack <path>` adopts a checkout you already have. See [Installing](../getting_started/INSTALL.md#with-sushihub).
 
-## How does SushiTrack compare with ByteTrack and OC-SORT?
+## What licence is it under?
 
-Measured on v0.2.0, it takes the least time per frame of the three on MOT17, MOT20 and DanceTrack
-and has the highest HOTA on each. Its settings were chosen on about half of those sequences, so the
-scores are no held-out result.
-[Benchmarks](../reference/BENCHMARKS.md) has the tables, the machine and the raw output.
+Apache License 2.0, so commercial use is allowed. [`LICENSE`](../../LICENSE) is the binding text.
+Third-party code keeps its own licence, listed in [`NOTICE.md`](../../NOTICE.md). Benchmark data
+sets are not part of the repository and carry their own licences; see
+[Data layout](../reference/DATA_LAYOUT.md).
 
-`st eval --compare` scores all three trackers side by side and `st bench --compare` times them; see
-the [evaluation pipeline](EVALUATION.md) and the [command line reference](../reference/CLI.md#st-bench).
+## Where do I report a problem?
 
-## How does SushiTrack relate to the other Sushi Systems parts?
-
-The `st` CLI is built on `sushicore`, the Sushi Systems package that gives every Sushi CLI (`sr`,
-`se`, `sa`, `sb`, `sd`, `hub`) its console, configuration layering and build driver. `st setup`,
-`st doctor`, `st link` and `st unlink` come from `sushicore` and behave the same in each of them.
-
-Inside a SushiStack workspace, `hub add sushitrack` installs the CLI, and `st link` and
-`st unlink` register a checkout in a workspace or remove it. `cli/sushistack.deps.toml` is the
-SushiStack dependency fragment; it names GoogleTest, the only port SushiTrack does not vendor.
-`st setup` provisions what that fragment lists.
-
-The library itself links Eigen and JSON for Modern C++. The Python binding depends on the compiled
-library and on nothing else in the repository.
-
-## What does SushiTrack not do?
-
-The manual states these limits:
-
-- It does not compute appearance embeddings. With `enable_reid=1`, each detection carries an
-  external embedding as a seventh tuple element.
-- It associates across all detections regardless of `label`. Partition the detections before
-  `update` if you need per-class tracking.
-- A single tracker instance is not designed for concurrent `update` calls. Construct one instance
-  per stream.
-- The C API does not report which input detection produced each track.
-- It does not bundle third-party detector weights or Python deep-learning runtimes. Stock video
-  inference uses `SushiAI` (`st model add` + `st infer`); external frameworks connect through the
-  MOT-file, C plugin or stdlib Python `Protocol` ports in [Inference pipeline](INFERENCE.md) and
-  [Ultralytics integration](ULTRALYTICS_INTEGRATION.md).
-- No built Docker image is published.
-
-Contributions from outside Sushi Systems are not accepted yet. Recorded defects are in
-[Known issues](../backlog/README.md).
-
-## How is SushiTrack licensed?
-
-SushiTrack is open source under the Apache License 2.0, and [`LICENSE`](../../LICENSE) is the
-binding text. Any use is allowed, commercial use included, as long as the licence and the notices
-travel with the code.
-
-Third-party code keeps its own licence, listed in [`NOTICE.md`](../../NOTICE.md). The MOT17,
-MOT20 and DanceTrack sequences are not in the repository; each machine downloads them, under their
-own licences, as the [Data layout](../reference/DATA_LAYOUT.md) describes.
+Check [Known issues](../backlog/README.md) and the [changelog](../reference/CHANGELOG.md) first. If
+your problem is not there, open an issue on
+[GitHub](https://github.com/SushiSystems/SushiTrack/issues) with your platform, compiler, the
+command you ran and its output.
