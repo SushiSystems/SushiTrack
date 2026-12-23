@@ -40,13 +40,14 @@ class NoPackages:
         return []
 
 
-def _cfg(generator="", windows=True, sushi=()):
+def _cfg(generator="", windows=True, sushi=(), vcpkg=""):
     """Build a Config with st's tool settings, a pin that is no package, and no compiler."""
     tool = SimpleNamespace(cmake_exe="", ctest_exe="", generator=generator, ccache_exe="",
                            is_windows=windows, platform="x", vs_vcvars="",
                            expand=lambda v: v,
                            sushi_definitions=lambda root, packaged=None: list(sushi),
                            sushi_packages=lambda *args, **kwargs: NoPackages(),
+                           resolved_vcpkg=lambda root: vcpkg, vcpkg_triplet="x64-windows",
                            resolved_compiler=lambda root: "")
     cfg = Config()
     cfg.tool = tool
@@ -97,6 +98,12 @@ def test_a_pinned_sushi_library_reaches_the_configure(tmp_path, runner):
     assert "-DSUSHILOG_DIR=/stack/sushilog" in runner.commands[0]
     stamp = (paths.build / build_svc.STAMP_NAME).read_text(encoding="utf-8")
     assert "-DSUSHILOG_DIR=/stack/sushilog" in stamp
+
+
+def test_a_plain_build_looks_for_googletest_where_setup_installs_it(tmp_path, runner):
+    """Names the vcpkg tree to CMake, or a GoogleTest found through PATH is taken in its place."""
+    build_svc.build(_cfg(vcpkg="/stack/vcpkg"), _paths(tmp_path), workspace=runner.workspace)
+    assert "-DCMAKE_PREFIX_PATH=/stack/vcpkg/installed/x64-windows" in runner.commands[0]
 
 
 K_SANITIZERS = [(build_svc.Sanitizer.address, "asan"), (build_svc.Sanitizer.thread, "tsan")]
@@ -325,8 +332,8 @@ def test_a_clean_of_every_tree_also_names_the_package_directory(tmp_path, sessio
 
 def test_an_inference_build_configures_in_its_own_tree(tmp_path, runner, monkeypatch):
     """Configures build/inference-debug with the option on and creates nothing in the plain tree."""
-    monkeypatch.setattr(build_svc.library_packages, "inference_configure_extras",
-                        lambda tool, root, defines: [])
+    monkeypatch.setattr(build_svc.third_party_arguments, "opencv_arguments",
+                        lambda tool, defines: [])
     paths = _paths(tmp_path)
     build_svc.build(_cfg(), paths, tests=False, inference=True, workspace=runner.workspace)
     tree = tmp_path / "build" / "inference-debug"

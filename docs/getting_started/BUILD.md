@@ -29,6 +29,7 @@ The CMake options `st build` sets:
 | `SUSHITRACK_ENABLE_LOGGING` | ON | Compiles log calls below ERROR; OFF keeps ERROR and FATAL only |
 | `SUSHITRACK_ENABLE_PROFILER` | ON | Records zones, counters and instants through SushiProfiler; OFF compiles the macros out and builds without SushiProfiler |
 | `SUSHITRACK_PROFILE_LEVEL` | 1 | The most detailed profiling level compiled in: 0, 1 or 2, written to a generated header |
+| `CMAKE_PREFIX_PATH` | set by `st` on Windows | The vcpkg tree `st setup` installs GoogleTest into, searched before `PATH`; `-D CMAKE_PREFIX_PATH=<folder>` replaces it |
 | `SushiProfiler_DIR` | set by `st` | The config folder of the SushiProfiler package `cli/sushistack.deps.toml` pins |
 | `SushiLog_DIR` | set by `st` | The config folder of the SushiLog package `cli/sushistack.deps.toml` pins |
 

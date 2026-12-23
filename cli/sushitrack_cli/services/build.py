@@ -16,7 +16,7 @@ from sushicore.cmake_driver import CleanTreeError
 from sushicore.provision.sushi_packages import PackageError
 from sushicore.tree_guard import VariantClaim, refuse_unfit_tree
 
-from .. import library_packages
+from .. import library_packages, third_party_arguments
 from ..config import K_DEFAULT_TREE, K_INFERENCE_FEATURES, K_TREE_VARIANTS, PROFILE
 from ..errors import UnknownBuildTypeError
 from ..workspace import Workspace, current_workspace
@@ -179,10 +179,10 @@ def build(cfg, paths, build_type=None, jobs=None, tests=True,
         return 1
     extra_infer_defines: list[str] = []
     if inference:
-        extra_infer_defines = library_packages.inference_configure_extras(
-            cfg.tool, paths.root, defines)
+        extra_infer_defines = third_party_arguments.opencv_arguments(cfg.tool, defines)
 
-    defines = (*defines, *extra_infer_defines, *library_packages.compiler_arguments(compiler),
+    defines = (*defines, *third_party_arguments.port_arguments(cfg.tool, paths.root, defines),
+               *extra_infer_defines, *library_packages.compiler_arguments(compiler),
                *library_packages.configure_arguments(tool, paths.root, packages),
                *(f"-D{entry}" for entry in build_admission.launcher_defines(
                    build_dir, build_admission.compiler_cache(cfg.tool.ccache_exe))))

@@ -12,7 +12,8 @@ You need:
 - a C++17 compiler: MSVC 19.20+, GCC 9+ or Clang 10+
 
 Eigen is already in the repository. GoogleTest and Ninja come with the
-[conda environment](#conda-environment), or from your system.
+[conda environment](#conda-environment), or from your system. On Windows `st setup` installs
+GoogleTest through vcpkg, and `st build` looks there first.
 
 ## Standalone
 

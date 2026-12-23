@@ -51,7 +51,8 @@ def _tool(asked, windows=False, compiler="clang++"):
         cmake_exe="", ctest_exe="", ccache_exe="", generator="Ninja", is_windows=windows,
         platform="windows" if windows else "linux", vs_vcvars="", expand=lambda v: v,
         sushi_definitions=lambda root, packaged=None: [], sushi_packages=sushi_packages,
-        resolved_compiler=lambda root: compiler)
+        resolved_compiler=lambda root: compiler, resolved_vcpkg=lambda root: "",
+        vcpkg_triplet="x64-windows")
 
 
 @pytest.fixture
