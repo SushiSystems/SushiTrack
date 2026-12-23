@@ -34,7 +34,7 @@
 
 namespace TrackerBridge
 {
-    TEST(Small_SharedLibraryTest, MissingPathThrows)
+    TEST(Medium_SharedLibraryTest, MissingPathThrows)
     {
         EXPECT_THROW((void)SharedLibrary("missing_sushitrack_shared_lib.bin"),
                      std::runtime_error);
