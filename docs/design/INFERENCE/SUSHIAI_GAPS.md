@@ -18,7 +18,6 @@ verified against the SushiAI, SushiTrack and SushiCore source trees.
 | G9 | Runtime device selection | `inference.cpp` creates `SushiRuntime::Runtime` with default `RuntimeConfig{}`; no CPU/GPU selector reaches a consumer | Users cannot pass `--device cpu` or `--device gpu` to `st infer` |
 | G10 | ABI version export | `SushiAI/version.hpp` exports `version_string()` only; no `sushiai_abi_version()` exists | Violates `dependencies` rule 5 for shared organisation libraries |
 | G11 | ReID / embedding gaps | `onnx_operator_table.cpp` lacks `AveragePool` and `GlobalAveragePool` even though `nn::AvgPool2d` and `nn::GlobalAvgPool` exist; no `embedding` task type or L2-normalization runner exists; `EvaluationStep` compiles one static batch size | OSNet-x1.0 ONNX cannot import into SushiAI, and variable per-frame crop counts (`0..N`) cannot run without graph recompilation |
-| G12 | Upstream CLI install (`B-49`) | `st setup` fetches library sources but installs none of their CLIs (`sl`, `sp`, `sr`, `sb`, `sa`) | Cold `st build` fails with `cannot run sa` unless the user or CI installs the fetched CLIs |
 
 ## Library inference layer (`modules/vision/inference/`)
 
