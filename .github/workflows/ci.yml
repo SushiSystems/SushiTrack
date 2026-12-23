@@ -185,7 +185,9 @@ jobs:
           for library in sorted(programs.glob("*.dll")):
               say(f"bin {library.name} {library.stat().st_size} bytes")
           imports = shutil.which("llvm-objdump", path=search)
-          hung = False
+          folders = [programs, *(Path(entry) for entry in search.split(os.pathsep) if entry),
+                     Path(os.environ["SystemRoot"]) / "System32"]
+          failed = False
           for program in sorted(programs.glob("*_tests.exe")):
               if imports:
                   table = subprocess.run([imports, "-p", str(program)], capture_output=True,
@@ -193,8 +195,8 @@ jobs:
                   for line in table.splitlines():
                       if "DLL Name:" in line:
                           name = line.split(":", 1)[1].strip()
-                          local = programs / name
-                          found = local if local.is_file() else shutil.which(name, path=search)
+                          found = next((folder / name for folder in folders
+                                        if (folder / name).is_file()), None)
                           say(f"{program.name} imports {name} from {found}")
               for argument in ("--gtest_list_tests", "--gtest_filter=Small_*:*/Small_*"):
                   with tempfile.TemporaryFile("w+", errors="replace") as output:
@@ -203,8 +205,9 @@ jobs:
                       try:
                           code = child.wait(timeout=K_LIMIT_SECONDS)
                           say(f"{program.name} {argument} exit {code}")
+                          failed = failed or (argument == "--gtest_list_tests" and code != 0)
                       except subprocess.TimeoutExpired:
-                          hung = True
+                          failed = True
                           say(f"{program.name} {argument} runs after {K_LIMIT_SECONDS} s")
                           inspect(child.pid)
                           child.kill()
@@ -212,7 +215,7 @@ jobs:
                       output.seek(0)
                       for line in output.read().splitlines()[-30:]:
                           say(f"out: {line}")
-                  if hung:
+                  if failed:
                       sys.exit(1)
       - name: Run the small and medium tests
         shell: pwsh
