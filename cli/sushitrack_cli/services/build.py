@@ -12,10 +12,9 @@ from pathlib import Path
 
 from sushicore import build_admission, build_report
 from sushicore.command_surface import BuildRequest
-from sushicore.build_tree import refuse_another_build_type
 from sushicore.cmake_driver import CleanTreeError
 from sushicore.provision.sushi_packages import PackageError
-from sushicore.tree_reuse import refuse_unreusable_tree
+from sushicore.tree_guard import VariantClaim, refuse_unfit_tree
 
 from .. import library_packages
 from ..config import K_DEFAULT_TREE, K_INFERENCE_FEATURES, K_TREE_VARIANTS, PROFILE
@@ -166,12 +165,10 @@ def build(cfg, paths, build_type=None, jobs=None, tests=True,
     K_TREE_VARIANTS.refuse_defines(entries)
     defines = (*sanitizer_defines(sanitizer),
                *(f"-D{entry}" for entry in K_TREE_VARIANTS.defines(features)), *defines)
-    refuse_another_build_type(build_dir, build_type, entries)
-    K_TREE_VARIANTS.refuse_another_variant(
-        build_dir, features, _clean_command(build_type, sanitizer, inference))
-    build_admission.refuse_a_stopped_gate(build_dir)
-    refuse_unreusable_tree(driver, build_dir, generator=generator_name, root=paths.root,
-                           program=PROFILE.program)
+    refuse_unfit_tree(driver, build_dir, build_type=build_type, generator=generator_name,
+                      source=paths.root, program=PROFILE.program, defines=entries,
+                      variant=VariantClaim(K_TREE_VARIANTS, features,
+                                           _clean_command(build_type, sanitizer, inference)))
 
     console.info(f"Tree: {build_dir}")
     console.info(f"Type: {build_type}  |  tests: {'ON' if tests else 'OFF'}"
