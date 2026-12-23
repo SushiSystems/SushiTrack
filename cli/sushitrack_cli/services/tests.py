@@ -62,9 +62,8 @@ def module_tests(context, panel=None, workspace=None):
 
     def rebuilt(build_dir):
         cfg, paths = context()
-        targets = (build_svc.LIBRARY_TARGET, *build_svc.APPLICATION_TARGETS, *build_svc.TEST_TARGETS)
         return space.driver.tree_is_current(cfg.tool, build_dir,
-                                            space.build_env(cfg.tool, build_dir, paths.config), targets=targets)
+                                            space.build_env(cfg.tool, build_dir, paths.config))
 
     def run_cli_tests(selection: LabelSelection):
         _, paths = context()

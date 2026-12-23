@@ -54,10 +54,12 @@ its expected peak fits in the free memory less a reserve. `st build --report` pr
 build cost. Create a file named `stop` in `build/build_gate/` to make the gate refuse every
 edge; delete it to build again.
 
-Artefacts land in `bin` of the tree, for example `build/default-debug/bin`: `sushitrack.{dll,so}`, `sushilog.{dll,so}`,
+Artefacts land in `bin` of the tree, for example `build/default-debug/bin`: `sushitrack.{dll,so}`,
 `sushitrack_tests{,.exe}`, `sushitrack_application_tests{,.exe}`, `mot_engine{,.exe}`,
-`tracker_bridge.{dll,so}` and, when built with `--inference`, `sushitrack_infer{,.exe}`. How the tests
-run is in [Test suites](../guides/TESTING.md); how the tree is laid out is in
+`tracker_bridge.{dll,so}` and, when built with `--inference`, `sushitrack_infer{,.exe}`. On Windows
+the build copies the vcpkg DLLs they load beside them. SushiLog and SushiProfiler stay in their
+packages, and `st` puts their folders on the search path. How the tests run is in
+[Test suites](../guides/TESTING.md); how the tree is laid out is in
 [Build system](../architecture/BUILD_SYSTEM.md).
 
 `st package` assembles a self-contained, redistributable `package/`

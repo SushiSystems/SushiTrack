@@ -228,9 +228,7 @@ def test_a_fresh_tree_is_configured_then_built(tmp_path, runner):
                                             "-DSUSHITRACK_BUILD_TESTS=ON",
                                             "-DSUSHITRACK_BUILD_INFERENCE=OFF", *launchers])
     assert compile_ == ["cmake", "--build", str(paths.build), "--config", "Debug",
-                        "--parallel", "3", "--target", "sushitrack",
-                        "--target", "tracker_bridge", "--target", "mot_engine",
-                        "--target", "sushitrack_tests", "--target", "sushitrack_application_tests"]
+                        "--parallel", "3"]
 
 
 def test_a_matching_stamp_skips_configure(tmp_path, runner):

@@ -72,14 +72,7 @@ def sanitizer_defines(sanitizer: Sanitizer | None) -> list[str]:
     """Returns the -D option that turns *sanitizer* on, or nothing."""
     return [f"-DSUSHITRACK_SANITIZE={sanitizer.value}"] if sanitizer is not None else []
 
-LIBRARY_TARGET = "sushitrack"
-# TEST_TARGETS names every target the test build produces.
-TEST_TARGETS = ("sushitrack_tests", "sushitrack_application_tests")
-#: The applications every build makes: the inference bridge and the MOT benchmark.
-APPLICATION_TARGETS = ("tracker_bridge", "mot_engine")
-#: The optional stock inference executable built when --inference is passed.
-INFERENCE_TARGET = "sushitrack_infer"
-# The CMake options those targets are gated behind.
+#: The CMake options the test programs are gated behind.
 TEST_OPTIONS = ("SUSHITRACK_BUILD_TESTS",)
 
 # The stamp file records the configuration the build tree was configured with.
@@ -142,7 +135,7 @@ def _configure_args(space, cfg, paths, build_dir, build_type, tests, generator_n
 
 def build(cfg, paths, build_type=None, jobs=None, tests=True,
           defines=(), sanitizer=None, report=False, inference=False, workspace=None):
-    """Configure when needed, then build st's targets in the tree of the build type.
+    """Configure when needed, then build the whole tree of the build type.
 
     Args:
         sanitizer: Builds with this sanitizer, in the tree of its own.
@@ -213,13 +206,11 @@ def build(cfg, paths, build_type=None, jobs=None, tests=True,
         console.info("Build tree already configured for this configuration; "
                      "skipping cmake configure.")
 
-    targets = [LIBRARY_TARGET, *APPLICATION_TARGETS] + (
-        [INFERENCE_TARGET] if inference else []
-    ) + (list(TEST_TARGETS) if tests else [])
     console.info("Building...")
     offset = build_report.ninja_log_offset(build_dir)
+    # No target is named: the vcpkg deploy steps and the header compile checks hang off ALL only.
     code = driver.compile(cfg.tool, build_dir, paths.root, env, config=build_type,
-                          targets=targets, jobs=jobs or cfg.jobs())
+                          jobs=jobs or cfg.jobs())
     if report:
         measured = build_report.of_build(build_dir, offset, build_admission.state_dir(build_dir))
         for line in measured.lines():
@@ -228,7 +219,7 @@ def build(cfg, paths, build_type=None, jobs=None, tests=True,
     if code != 0:
         console.error("Build failed.")
         return code
-    console.success(f"Build completed ({', '.join(targets)}).")
+    console.success("Build completed.")
     return 0
 
 
