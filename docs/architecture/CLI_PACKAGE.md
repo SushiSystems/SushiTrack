@@ -9,7 +9,7 @@ The CLI lives in `cli/` as the package `sushitrack-cli`. Its commands are in the
 |---|---|
 | `cli/pyproject.toml` | Package metadata; installed with pipx, provides the `st` and `sushitrack` entry points |
 | `cli/sushitrack_cli/cli.py` | Builds the Typer application by calling each row of `commands.REGISTRATIONS`, and the two entry functions |
-| `cli/sushitrack_cli/commands/` | One module per command word, each with a `register(app)`: it declares the arguments, the help panel and the examples, and hands over to a service. `build`, `run`, `bench` and `check` are declared through `sushicore.command_surface`. `declaration.py` holds what the modules share |
+| `cli/sushitrack_cli/commands/` | One module per command word, except `records.py` for `backlog`, `design` and `map`, each with a `register(app)`: it declares the arguments, the help panel and the examples, and hands over to a service. `build`, `run`, `bench` and `check` are declared through `sushicore.command_surface`. `declaration.py` holds what the modules share |
 | `cli/sushitrack_cli/aliases.py` | The old command spellings `st` still answers to, each with its last day |
 | `cli/sushitrack_cli/errors.py` | The failures `st` prints as one line with exit code 1 |
 | `cli/sushitrack_cli/config.py` | Layered TOML config, `ST_*` overrides, project-root and path resolution via `sushicore.module_config` |

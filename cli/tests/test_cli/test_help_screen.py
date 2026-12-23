@@ -6,8 +6,6 @@
 
 from __future__ import annotations
 
-from importlib.util import find_spec
-
 from typer.testing import CliRunner
 
 import pytest
@@ -22,7 +20,7 @@ K_GROUPS = {
     "Tracking": ["eval", "infer", "model"],
     "Environment": ["setup", "doctor", "link", "unlink", "config", "env", "where", "status",
                     "container"],
-    "Records": ["backlog", "design"],
+    "Records": ["backlog", "design", "map"],
 }
 
 
@@ -44,12 +42,6 @@ def _commands_by_heading(page: str) -> dict[str, list[str]]:
         elif line.startswith("  ") and stripped and heading:
             grouped[heading].append(stripped.split()[0])
     return grouped
-
-
-def test_map_is_listed_exactly_when_sushicore_carries_it():
-    """`st map` sits under Records with a sushicore that has the dependency map, else nowhere."""
-    records = _commands_by_heading(_run("--help"))["Records"]
-    assert ("map" in records) == (find_spec("sushicore.map") is not None)
 
 
 def test_root_help_lists_the_groups_in_order():
