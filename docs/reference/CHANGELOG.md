@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 2026-12-23 — cli: Split finding OpenCV from installing it, so the build arguments no longer import a service (`cli/sushitrack_cli/opencv_location.py`).
 - 2026-12-23 — cli: Fixed `st build` on Windows taking a GoogleTest found through `PATH`: it now looks first in the vcpkg tree `st setup` installs into (`cli/sushitrack_cli/third_party_arguments.py`).
 - 2026-12-23 — cli: Fixed `st build` naming its targets, which skipped the step that copies the vcpkg DLLs beside the programs and the header compile checks (`cli/sushitrack_cli/services/build.py`, B-59).
 - 2026-12-23 — cli: Raised sushicore to 0.27.0 with the other repositories of the stack (`cli/pyproject.toml`).

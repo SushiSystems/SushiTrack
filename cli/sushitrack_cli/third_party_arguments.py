@@ -12,7 +12,7 @@ from pathlib import Path
 from sushicore.provision import home as provision_home
 from sushicore.toolchain_args import vcpkg_prefix
 
-from .services.opencv_install import default_candidates, find_opencv
+from .opencv_location import default_candidates, find_opencv
 
 
 def port_arguments(tool, root: Path, existing_defines: Sequence[str]) -> list[str]:

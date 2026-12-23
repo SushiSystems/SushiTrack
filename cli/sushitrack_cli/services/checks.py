@@ -13,9 +13,9 @@ from sushicore.provision.checks import path_check, python_module_check, tool_che
 from sushicore.provision.doctor import Check, CheckResult, FunctionCheck, State
 
 from .. import config
+from ..opencv_location import default_candidates, find_opencv
 from .inference_setup import K_DETECTOR_LIBRARY
 from .inference_tool import inference_tool
-from .opencv_install import default_candidates, find_opencv
 
 _INFERENCE_FIX = "st setup --inference"
 

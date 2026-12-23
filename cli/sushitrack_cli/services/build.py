@@ -13,7 +13,7 @@ from pathlib import Path
 from sushicore import build_admission, build_report
 from sushicore.command_surface import BuildRequest
 from sushicore.cmake_driver import CleanTreeError
-from sushicore.provision.sushi_packages import PackageError
+from sushicore.provision.sushi_packages import PackageError, configure_arguments
 from sushicore.tree_guard import VariantClaim, refuse_unfit_tree
 
 from .. import library_packages, third_party_arguments
@@ -183,7 +183,7 @@ def build(cfg, paths, build_type=None, jobs=None, tests=True,
 
     defines = (*defines, *third_party_arguments.port_arguments(cfg.tool, paths.root, defines),
                *extra_infer_defines, *library_packages.compiler_arguments(compiler),
-               *library_packages.configure_arguments(tool, paths.root, packages),
+               *configure_arguments(tool, paths.root, packages),
                *(f"-D{entry}" for entry in build_admission.launcher_defines(
                    build_dir, build_admission.compiler_cache(cfg.tool.ccache_exe))))
     stamp_key = _stamp_key(tests, generator_name, defines)

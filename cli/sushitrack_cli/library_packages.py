@@ -11,7 +11,6 @@ from pathlib import Path
 
 from sushicore.build_tree import package_build_type
 from sushicore.provision.sushi_packages import PackageSet, RunDirs
-from sushicore.provision.sushi_packages import configure_arguments  # noqa: F401  (callers take it from here)
 from sushicore.toolchain_args import c_compiler_for
 
 #: The file of a build tree that names the run-time folders of the packages it linked.

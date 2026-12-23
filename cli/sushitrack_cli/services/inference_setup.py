@@ -21,8 +21,9 @@ from sushicore.provision.git_client import GitClient, IGitClient
 from sushicore.provision.install_context import InstallContext
 from sushicore.provision.pin_chain import walk
 
+from ..opencv_location import default_candidates, find_opencv
 from .inference_tool import K_INFERENCE_FRAGMENT
-from .opencv_install import OpenCvInstall, default_candidates, find_opencv
+from .opencv_install import OpenCvInstall
 
 #: The library an inference build links directly; its own setup provisions what it builds with.
 K_DETECTOR_LIBRARY = "sushiai"
