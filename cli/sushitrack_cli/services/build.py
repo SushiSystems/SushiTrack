@@ -13,6 +13,7 @@ from pathlib import Path
 from sushicore import build_admission, build_report
 from sushicore.command_surface import BuildRequest
 from sushicore.cmake_driver import CleanTreeError
+from sushicore.ninja_log import mark_ninja_log
 from sushicore.provision.sushi_packages import PackageError, configure_arguments
 from sushicore.tree_guard import VariantClaim, refuse_unfit_tree
 
@@ -207,12 +208,12 @@ def build(cfg, paths, build_type=None, jobs=None, tests=True,
                      "skipping cmake configure.")
 
     console.info("Building...")
-    offset = build_report.ninja_log_offset(build_dir)
+    mark = mark_ninja_log(build_dir)
     # No target is named: the vcpkg deploy steps and the header compile checks hang off ALL only.
     code = driver.compile(cfg.tool, build_dir, paths.root, env, config=build_type,
                           jobs=jobs or cfg.jobs())
     if report:
-        measured = build_report.of_build(build_dir, offset, build_admission.state_dir(build_dir))
+        measured = build_report.of_build(build_dir, mark, build_admission.state_dir(build_dir))
         for line in measured.lines():
             console.info(line)
         console.info(f"Report: {measured.write(build_dir)}")

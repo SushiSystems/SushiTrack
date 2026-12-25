@@ -167,6 +167,6 @@ def test_a_tree_without_a_record_adds_nothing_to_the_path(tmp_path):
 
 def test_load_tool_reads_the_stack_compiler_from_the_environment(tmp_path, monkeypatch):
     monkeypatch.chdir(tmp_path)
-    monkeypatch.setenv(config.K_STACK_CXX_ENV, "/env/clang++")
+    monkeypatch.setenv("SUSHISTACK_CXX", "/env/clang++")
 
     assert config.load_tool().stack_cxx == "/env/clang++"

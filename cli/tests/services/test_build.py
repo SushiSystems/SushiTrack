@@ -199,9 +199,9 @@ def test_the_compile_takes_the_jobs_or_else_the_hardware_threads(tmp_path, runne
 
 
 def test_a_report_is_printed_and_written(tmp_path, runner, monkeypatch):
-    """Measures the compile from the log offset taken before it and writes the report."""
+    """Measures the compile from the mark of the log made before it and writes the report."""
     seen = {}
-    monkeypatch.setattr(build_svc.build_report, "ninja_log_offset", lambda tree: 7)
+    monkeypatch.setattr(build_svc, "mark_ninja_log", lambda tree: "before")
 
     class Report:
         def lines(self):
@@ -211,14 +211,14 @@ def test_a_report_is_printed_and_written(tmp_path, runner, monkeypatch):
             seen["written"] = tree
             return tree / "build_report.json"
 
-    def of_build(tree, offset, state):
-        seen["offset"] = offset
+    def of_build(tree, mark, state):
+        seen["mark"] = mark
         return Report()
 
     monkeypatch.setattr(build_svc.build_report, "of_build", of_build)
     paths = _paths(tmp_path)
     assert build_svc.build(_cfg(), paths, tests=False, report=True, workspace=runner.workspace) == 0
-    assert seen == {"offset": 7, "written": paths.build}
+    assert seen == {"mark": "before", "written": paths.build}
     assert runner.said("report line")
     assert runner.said(f"Report: {paths.build / 'build_report.json'}")
 

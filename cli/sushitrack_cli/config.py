@@ -22,6 +22,7 @@ from sushicore.tree_variants import TreeFeature, TreeVariants
 from sushicore.config_base import load_tool_config
 from sushicore.errors import ProjectRootNotFoundError, SushiCoreError
 from sushicore.module_config import ModuleConfig
+from sushicore.nested_build import take_choices
 from sushicore.profile import ModuleProfile
 from sushicore.stack_config import StackConfig
 from sushicore.workspace import read_toml
@@ -35,9 +36,6 @@ K_INFERENCE_FEATURES = ("inference",)
 
 #: The values of `--type`, in the order the help page offers them.
 K_BUILD_TYPE_CHOICES = ("debug", "relwithdebinfo", "minsizerel", "release")
-
-#: The compiler a consumer's package build hands the CLI; it outranks the configured one.
-K_STACK_CXX_ENV = "SUSHISTACK_CXX"
 
 #: root_marker exists only at the SushiTrack root; see docs/architecture/CLI_PACKAGE.md.
 PROFILE = ModuleProfile(
@@ -79,15 +77,6 @@ class ToolSettings(StackConfig):
     """Holds the ``[tool]`` section: host build tools and provisioned toolchain roots."""
 
     generator: str = ""
-
-    # The compiler SUSHISTACK_CXX names; empty outside a package build. It outranks `cxx`.
-    stack_cxx: str = ""
-
-    def resolved_compiler(self, root) -> str:
-        """Return the C++ compiler: SUSHISTACK_CXX, else the one the shared resolution finds."""
-        if self.stack_cxx:
-            return self.expand(self.stack_cxx)
-        return super().resolved_compiler(root)
 
 
 @dataclass
@@ -252,11 +241,8 @@ def load_tool(root=None):
         config_dir(root)
     except ProjectRootNotFoundError:
         plat = platform.system().lower()
-        tool = load_tool_config(ToolSettings, [], plat, PROFILE.env_overrides())
-    else:
-        tool = _MODULE.load(ToolSettings)
-    tool.stack_cxx = os.environ.get(K_STACK_CXX_ENV, "")
-    return tool
+        return take_choices(load_tool_config(ToolSettings, [], plat, PROFILE.env_overrides()))
+    return _MODULE.load(ToolSettings)
 
 
 def load_config(root=None, warn=None):
