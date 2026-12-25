@@ -33,7 +33,7 @@ Nothing in this table is stored in the repository.
 | OpenCV (`opencv4`, optional) | `cli/sushistack.deps.toml` | 4.5+ (optional; video/image I/O in `sushitrack_infer`) | Apache-2.0 |
 | GoogleTest | `cli/sushistack.deps.toml`, `.config/conda/environment.yml` | 1.17.0 in `.config/conda/environment.yml`; unpinned in the fragment | BSD-3-Clause |
 | typer, rich, pytest, pytest-timeout | `cli/pyproject.toml` | lower bounds only | MIT |
-| sushicore | `cli/pyproject.toml` | `>=0.28.0` | A Sushi Systems package under the Apache License 2.0 |
+| sushicore | `cli/pyproject.toml` | `>=0.29.0` | A Sushi Systems package under the Apache License 2.0 |
 | PyTorch, torchvision, torchaudio | `.config/docker/Dockerfile` | 2.5.1, 0.20.1 and 2.5.1 in `.config/docker/Dockerfile` | unverified |
 | `nvidia/cuda:12.1.1-devel-ubuntu22.04` base image | `.config/docker/Dockerfile` | as named | NVIDIA's own terms; unverified |
 | The other conda and pip packages | `.config/conda/environment.yml` | pinned there | unverified, not read one by one |
