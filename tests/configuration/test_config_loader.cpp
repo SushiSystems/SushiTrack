@@ -53,11 +53,8 @@ namespace
     using Json = nlohmann::json;
 
     /**
-     * @brief Resolves the path to sushitrack.json relative to the source tree.
-     *
-     * GoogleTest's working directory is set to ${CMAKE_SOURCE_DIR} via the
-     * gtest_discover_tests WORKING_DIRECTORY argument (see tests/unit/CMakeLists.txt
-     * and tests/regression/CMakeLists.txt for precedent), so the relative path
+     * @brief Returns the path of sushitrack.json: SUSHITRACK_CONFIG, which the registration of the
+     *        test sets, or the path from the repository's root.
      */
     std::string config_path()
     {

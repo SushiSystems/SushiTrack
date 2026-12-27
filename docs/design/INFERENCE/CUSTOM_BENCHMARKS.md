@@ -1,11 +1,12 @@
 # Custom benchmarks and tracker validation
 
 Companion page to [Inference](README.md), covering phase 7 and the `PROFILING` reconciliation.
-Every limitation below was verified in `applications/benchmarks/` and `cli/sushitrack_cli/services/`.
 
-## Verified gaps in SushiTrack's benchmark and evaluation stack
+## The gaps the design started from
 
-| # | Location | Verified defect |
+Phase 7 closed all of them.
+
+| # | Location | Defect before phase 7 |
 | --- | --- | --- |
 | B1 | `applications/benchmarks/mot_engine/main.cpp` | `make_adapter()` hardcodes an `if/else` chain for `sushitrack`, `bytetrack`, and `ocsort`, and never calls `TrackerRegistry` |
 | B2 | `cli/sushitrack_cli/services/label.py` | `TRACKERS` hardcodes three names; `resolve_tracker()` raises `UnknownTrackerError` for any custom tracker even under `--eval-only` |

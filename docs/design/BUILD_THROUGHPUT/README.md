@@ -1,6 +1,6 @@
 # Build throughput
 
-**Status:** Open — phases 1-4 to be verified
+**Status:** Shipped — 2026-12-27
 **About:** SushiBuild policy adoption, shared Eigen precompiled header and unity test batching
 **Modules:** `cmake`
 
@@ -30,8 +30,8 @@ of that compile cost:
 
 ## Solution
 
-Adopt `include(SushiBuild)` from `sushicore`, precompile Eigen and standard headers once in a
-shared donor PCH, batch test targets with unity builds, and eliminate double compilation between
+Adopt `include(SushiBuild)` from `sushicore`, precompile Eigen and the standard headers once in
+each target, batch test targets with unity builds, and eliminate double compilation between
 `sushitrack` and `sushitrack_static`.
 
 - Upgrade `CMakeLists.txt` to CMake 3.29 and call `include(SushiBuild)` (`sushi_vcpkg_disable_applocal()`,
@@ -59,8 +59,8 @@ shared donor PCH, batch test targets with unity builds, and eliminate double com
 - **CMake `target_precompile_headers` (`REUSE_FROM`) and `UNITY_BUILD`**
   ([cmake.org](https://cmake.org/cmake/help/latest/command/target_precompile_headers.html)).
   Eigen is a header-only template library whose fixed-size matrix headers (`<Eigen/Dense>`) are
-  stable across edits; precompiling them once and reusing the PCH across library and test targets
-  eliminates repeated template parsing.
+  stable across edits; precompiling them once a target ends the repeated template
+  parsing.
 
 ## Design
 
@@ -72,12 +72,12 @@ shared donor PCH, batch test targets with unity builds, and eliminate double com
   Only the thin public export units (`SUSHITRACK_API` / C API) compile twice when both targets are
   built.
 - **Dependency Inversion (`cmake/`).** Delegate `LLD` linking, `compile_commands.json`,
-  `-gline-tables-only`, CRT/STL ABI pinning, sanitizers, PCH reuse, unity test batching and vcpkg
+  `-gline-tables-only`, CRT/STL ABI pinning, sanitizers, precompiled headers, unity test batching and vcpkg
   runtime staging to `include(SushiBuild)` in `sushicore`. Remove the global `add_compile_options`
   fallback default to `Release` in `cmake/SushiTrackBuildPolicy.cmake` where it conflicts with
   `build-throughput` boundary 2 (Debug default).
 - **Header stability for PCH.** Only third-party `<Eigen/Core>`, `<Eigen/Dense>`, standard headers
-  and `<gtest/gtest.h>` enter the donor PCHs; zero SushiTrack headers enter the PCH so editing any
+  and `<gtest/gtest.h>` enter the PCHs; zero SushiTrack headers enter the PCH so editing any
   tracker header never triggers a full rebuild.
 
 ### Alternatives set aside
@@ -91,10 +91,10 @@ shared donor PCH, batch test targets with unity builds, and eliminate double com
 
 | Id | Phase | State |
 | --- | --- | --- |
-| 1 | Adopt include(SushiBuild) on CMake 3.29 and remove duplicated ABI pinning and debug-info setup | building |
-| 2 | Precompile Eigen and standard headers in one shared donor PCH reused across library and test targets | building |
-| 3 | Enable unity batching for test targets | building |
-| 4 | Eliminate double compilation between sushitrack and sushitrack_static | building |
+| 1 | Adopt include(SushiBuild) on CMake 3.29 and remove duplicated ABI pinning and debug-info setup | verified |
+| 2 | Precompile Eigen and the standard headers on the library and test targets | verified |
+| 3 | Enable unity batching for test targets | verified |
+| 4 | Eliminate double compilation between sushitrack and sushitrack_static | verified |
 
 ## Open questions
 

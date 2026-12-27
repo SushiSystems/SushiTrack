@@ -1,11 +1,12 @@
 # Open detector, ReID and tracker ports
 
-Companion page to [Inference](README.md), covering phases 4, 5, 6, 9 and 10. Every gap in
-SushiTrack below was verified against the repository source.
+Companion page to [Inference](README.md), covering phases 4, 5, 6, 9 and 10.
 
-## Verified gaps in SushiTrack's inference stack
+## The gaps the design started from
 
-| # | Location | Verified defect |
+Phases 4 to 6 closed all of them, and the Python files the table names are gone.
+
+| # | Location | Defect before phase 4 |
 | --- | --- | --- |
 | T1 | `.gitmodules`, `third_party/yolox` | Bundles Megvii YOLOX as a git submodule solely for `applications/inference/pipeline.py`, adding a `B-30` test finding in `tools/known_findings.toml` |
 | T2 | `applications/inference/pipeline.py` | Packs five responsibilities into one 497-line file: `YOLOXDetector` (ported Megvii `preproc` + PyTorch), `OSNetExtractor` (ONNX Runtime), video/sequence reader, tracking loop + MOT writer (with a Turkish comment at line 278), and OpenCV renderer |
@@ -170,8 +171,9 @@ import path and the direct open-port path:
 
 ## Removing YOLOX and PyTorch from SushiTrack (phase 10)
 
-Once phases 4 to 6 pass parity on a MOT17 sequence (comparing detections from SushiAI's `yolox_x`
-against the archived reference `det.txt` and confirming TrackEval HOTA/IDF1 agreement):
+The removal went ahead of the parity run, which is still to be made on a MOT17 sequence: detections
+of SushiAI's `yolox_x` against the archived reference `det.txt`, and agreement of TrackEval's HOTA and
+IDF1. The removal was:
 
 1. Remove the `third_party/yolox` git submodule from `.gitmodules` and the working tree.
 2. Delete `third_party/licenses/YOLOX_APACHE_2_0.txt`, the YOLOX row and ported-file entry in

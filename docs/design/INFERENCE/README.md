@@ -1,30 +1,27 @@
 # Inference
 
-**Status:** Open — owner rulings recorded; phases 1 to 7 and 10 planned for v0.1.0, phases 8 and 9 for a release after v0.2.0
+**Status:** Open — phases 5, 8-10 to be verified
 **About:** SushiAI runs stock detection and ReID inside SushiTrack while narrow C++, C-plugin, Python and MOT-file ports stay open for external detectors, trackers and custom benchmarks.
 **Modules:** `applications/inference`, `applications/tracker_bridge`, `applications/benchmarks`
 
 ## Problem
 
-SushiTrack's video demo (`applications/inference/`) depends on a vendored Megvii `third_party/yolox`
-submodule, PyTorch, CUDA and ONNX Runtime. One 497-line Python script (`pipeline.py`) mixes YOLOX
-inference, OSNet feature extraction, video and image-sequence reading, hardcoded person-only class
-filtering (`labels == 0`), MOT detection logging and OpenCV drawing. Both `tracker_bridge.py` and
-`tracker_bridge.cpp` pass a hardcoded `dt = 1.0` and never call `set_frame_rate(fps)`, which breaks
-wall-clock tracking and frame-rate-scaled lost buffers during live runs.
+The video demo of `applications/inference/` was a 497-line Python script on a vendored YOLOX
+submodule, PyTorch, CUDA and ONNX Runtime. The script mixed YOLOX inference, OSNet feature
+extraction, video and image-sequence reading, a person-only class filter, MOT detection logging and
+OpenCV drawing. The tracker bridge passed `dt = 1.0` for every frame and never set the frame rate,
+which breaks wall-clock tracking and the lost buffers scaled by the frame rate.
 
-Benchmarking and validation are closed to outside detectors and trackers in four places:
-`applications/benchmarks/mot_engine/main.cpp` branches on three hardcoded tracker names instead of
-calling `TrackerRegistry`, `cli/sushitrack_cli/services/label.py` rejects any tracker outside
-`TRACKERS` and treats `-YOLOX` as the only private-detector suffix, `evaluate.py` assumes `MOT17` or
-`MOT20`, and `data_loader.py` ignores every ground-truth class other than pedestrian class `1`.
+Benchmarking was closed to outside detectors and trackers: `mot_engine` branched on three tracker
+names, the CLI refused any other name and knew `-YOLOX` as the one private-detector suffix, and the
+evaluation assumed MOT17 or MOT20 and pedestrian class 1.
 
-SushiAI already imports Darknet, Ultralytics, ONNX, Caffe and ByteTrack's `yolox_x` checkpoints into
-`.json` and `.sushi` files (`docs/design/MODEL_IMPORT/README.md` in SushiAI). SushiTrack still
-cannot consume SushiAI as a stock dependency because SushiAI exposes no library inference API outside
-`applications/programs/`, lacks `sa package` and `sa build --build-dir --lean` for `sushicore`,
-exports SYCL headers transitively through `SushiBLAS` and `SushiRuntime`, and pins `SushiLog` `v0.5.3`
-while SushiTrack pins `v0.5.2`.
+SushiAI imported Darknet, Ultralytics, ONNX, Caffe and ByteTrack's `yolox_x` checkpoints, but it had
+no library interface for inference outside its programs, no package command, and its headers brought
+SYCL to every consumer.
+
+Phases 1 to 7 removed these three. What is left is the parity run of phase 10 and appearance
+embeddings on SushiAI, phases 8 and 9.
 
 ## Solution
 
@@ -206,16 +203,16 @@ superseded. Existing records connect to this topic as follows:
 
 | Id | Phase | State |
 | --- | --- | --- |
-| 1 | SushiAI: add `modules/vision/inference/` (`ImagePreprocessor`, `DetectionDecoderRegistry`, `DetectionSession`) fixing anchor-free `map_to_source`, threshold overrides and configurable NMS class mode, and route `sushiai_inference` through it | planned |
-| 2 | SushiAI: export pure-C ABI shared library `SushiAI::vision_c` with `sushiai_abi_version()`, add `sa build --build-dir --lean` and `sa package`, and cut a release tag | planned |
-| 3 | Stack wiring: align SushiTrack's `sushilog` pin to `v0.5.3`, resolve `sushicore` C-ABI toolchain policy, pin the released SushiAI tag and optional OpenCV port in `cli/sushistack.deps.toml` | planned |
-| 4 | SushiTrack: build `sushitrack_infer_core` (`FrameView`, `FrameSource`, `Detector`, `FeatureExtractor`, `FrameSink`, `TrackingPipeline`, `MotFileDetector`, `MotDet`/`MotPred` writers) with `Small_` unit tests and fix `tracker_bridge` `dt` and frame rate | planned |
-| 5 | SushiTrack: build `sushitrack_infer` (`SushiAIDetector` with ABI check, `OpenCvVideoSource`, `ImageSequenceSource`, `OpenCvDisplaySink`, `OpenCvVideoWriterSink`, unified `SushiProfiler` session) behind `SUSHITRACK_BUILD_INFERENCE` and wire `st infer` | planned |
-| 6 | Open native and Python ports: add `sushitrack_{detector,reid,tracker}_plugin_v1` C plugin loaders, stdlib Python `Protocol` port, and reference adapter recipes for Ultralytics, Darknet, external YOLOX and SushiAI `ctypes` | planned |
-| 7 | Custom benchmarks and tracker validation: route `mot_engine` through `TrackerRegistry` plus `--tracker-plugin`, add `--data <dir>` and versioned `benchmark.json` to `st eval` and `st bench`, and remove hardcoded tracker and MOT17/MOT20 checks | planned |
+| 1 | SushiAI: add `modules/vision/inference/` (`ImagePreprocessor`, `DetectionDecoderRegistry`, `DetectionSession`) fixing anchor-free `map_to_source`, threshold overrides and configurable NMS class mode, and route `sushiai_inference` through it | verified |
+| 2 | SushiAI: export pure-C ABI shared library `SushiAI::vision_c` with `sushiai_abi_version()`, add `sa build --build-dir --lean` and `sa package`, and cut a release tag | verified |
+| 3 | Stack wiring: align SushiTrack's `sushilog` pin to `v0.5.3`, resolve `sushicore` C-ABI toolchain policy, pin the released SushiAI tag and optional OpenCV port in `cli/sushistack.deps.toml` | verified |
+| 4 | SushiTrack: build `sushitrack_infer_core` (`FrameView`, `FrameSource`, `Detector`, `FeatureExtractor`, `FrameSink`, `TrackingPipeline`, `MotFileDetector`, `MotDet`/`MotPred` writers) with `Small_` unit tests and fix `tracker_bridge` `dt` and frame rate | verified |
+| 5 | SushiTrack: build `sushitrack_infer` (`SushiAIDetector` with ABI check, `OpenCvVideoSource`, `ImageSequenceSource`, `OpenCvDisplaySink`, `OpenCvVideoWriterSink`, unified `SushiProfiler` session) behind `SUSHITRACK_BUILD_INFERENCE` and wire `st infer` | built |
+| 6 | Open native and Python ports: add `sushitrack_{detector,reid,tracker}_plugin_v1` C plugin loaders, stdlib Python `Protocol` port, and reference adapter recipes for Ultralytics, Darknet, external YOLOX and SushiAI `ctypes` | verified |
+| 7 | Custom benchmarks and tracker validation: route `mot_engine` through `TrackerRegistry` plus `--tracker-plugin`, add `--data <dir>` and versioned `benchmark.json` to `st eval` and `st bench`, and remove hardcoded tracker and MOT17/MOT20 checks | verified |
 | 8 | SushiAI ReID: add ONNX `AveragePool` and `GlobalAveragePool` translators, `embedding` task type and fixed-microbatch `EmbeddingSession` to `SushiAI::vision_c`, and cut the next SushiAI release | planned |
 | 9 | SushiTrack ReID: add `SushiAIFeatureExtractor` to `sushitrack_infer` behind `FeatureExtractor` and verify OSNet-x1.0 parity against the reference embedding pipeline | planned |
-| 10 | Cleanup and verification: remove `third_party/yolox` submodule, update `NOTICE.md`, `.config/conda/environment.yml` and manual pages (`INFERENCE.md`, `CLI.md`, `EVALUATION.md`, `INSTALL.md`, `FAQ.md`), and verify MOT17 YOLOX-X parity on SushiAI | planned |
+| 10 | Cleanup and verification: remove `third_party/yolox` submodule, update `NOTICE.md`, `.config/conda/environment.yml` and manual pages (`INFERENCE.md`, `CLI.md`, `EVALUATION.md`, `INSTALL.md`, `FAQ.md`), and verify MOT17 YOLOX-X parity on SushiAI. Missing: the parity run | building |
 
 ## Open questions
 

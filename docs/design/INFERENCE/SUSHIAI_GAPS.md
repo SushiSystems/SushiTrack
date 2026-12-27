@@ -1,11 +1,12 @@
 # SushiAI gaps and consumer boundary
 
-Companion page to [Inference](README.md), covering phases 1, 2, 3 and 8. Every gap below was
-verified against the SushiAI, SushiTrack and SushiCore source trees.
+Companion page to [Inference](README.md), covering phases 1, 2, 3 and 8.
 
-## Verified gaps in SushiAI and SushiCore
+## The gaps the design started from
 
-| # | Area | Verified state in source | Cost to SushiTrack |
+Phases 1 to 3 closed G1 to G10. G11 is open and is phase 8.
+
+| # | Area | State before phase 1 | Cost to SushiTrack |
 | --- | --- | --- | --- |
 | G1 | Package CLI contract | `sushicore` (`package_builder.py`) invokes `sa build --type <t> --build-dir <rel> --lean` and `sa package --build-dir <rel> --prefix <p> --no-archive --force`. `SushiAI/cli/sushiai/cli.py` lacks `--build-dir`, `--lean` and the `package` command | `st build` cannot resolve `sushiai` through `sushicore` at all |
 | G2 | SYCL and float-flag leakage | `SushiAI::sushiai` links `SushiBLAS::sushiblas` and `SushiRuntime::SushiRuntime` `PUBLIC`; their public headers include `<sycl/sycl.hpp>`. `SushiAI`'s `project.py` states that consumers require SYCL-aware `clang++`. `SushiTrackBuildPolicy.cmake` sets global `-ffast-math` / `/fp:fast`, contradicting SushiAI's `-ffp-contract=off` contract | Direct C++ linking forces SYCL `clang++` on SushiTrack, breaks MSVC/GCC builds and risks float-flag clashes |

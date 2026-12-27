@@ -1,6 +1,6 @@
 # Migration and rebranding
 
-**Status:** Open — phase 1 building with two items left, phases 2 to 4 built
+**Status:** Shipped — 2026-12-27
 **About:** The repository came from a project that carried another name, another licence and a layout of its own.
 **Modules:** none
 
@@ -42,8 +42,8 @@ under one developer CLI.
 ### Repository layout
 
 The Sushi Systems single-module structure: public headers in `include/SushiTrack/`, sources in
-`source/`, vendored code in `third_party/`, checkers in `tools/`, tests in `tests/unit`,
-`tests/integration` and `tests/regression`, the CLI package in `cli/` and the binding in
+`source/`, vendored code in `third_party/`, checkers in `tools/`, tests in one folder of `tests/`
+per area, the CLI package in `cli/` and the binding in
 `bindings/python/`. The tree as it landed is drawn in
 [Project structure](../../architecture/PROJECT_STRUCTURE.md). The root also holds `.clang-format`
 and `.editorconfig`.
@@ -107,10 +107,10 @@ All C API declarations use the full prefix `sushitrack_`:
 
 | Id | Phase | State |
 | --- | --- | --- |
-| 1 | Licensing and repository structure: root licence files, `source/`, `third_party/`, `tools/`, the `docs/` tree, stray test discovery files | building |
-| 2 | Header tree, C++ core and C API: `include/SushiTrack/`, snake_case files, licence blocks, `sushitrack_` prefixes | built |
-| 3 | Developer CLI and Python bindings: `sushitrack_cli`, the `st` and `sushitrack` entry points, `sushitrack` module | built |
-| 4 | Test suite and full verification: tests on `<SushiTrack/*.hpp>`, `st build`, `st test`, the checkers | built |
+| 1 | Licensing and repository structure: root licence files, `source/`, `third_party/`, `tools/`, the `docs/` tree, stray test discovery files | verified |
+| 2 | Header tree, C++ core and C API: `include/SushiTrack/`, snake_case files, licence blocks, `sushitrack_` prefixes | verified |
+| 3 | Developer CLI and Python bindings: `sushitrack_cli`, the `st` and `sushitrack` entry points, `sushitrack` module | verified |
+| 4 | Test suite and full verification: tests on `<SushiTrack/*.hpp>`, `st build`, `st test`, the checkers | verified |
 
 ### Work
 
@@ -120,9 +120,4 @@ No open work.
 
 ## Open questions
 
-Phase 1 leaves two items, each also in [the backlog](../../backlog/README.md):
-
-- `.clang-format` and `.editorconfig` do not exist at the root.
-- The test discovery files are still written to the root: `gtest_discover_tests` runs with
-  `WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}` in `tests/unit/CMakeLists.txt`,
-  `tests/integration/CMakeLists.txt` and `tests/regression/CMakeLists.txt`.
+None.
