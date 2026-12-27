@@ -38,19 +38,17 @@ def _register_setup(app: typer.Typer, module: ModuleProvision) -> None:
             False, "--yes", "-y", help="Assume yes on the LLVM-download prompt, for unattended runs."),
         toolchain: Optional[list[str]] = typer.Option(
             None, "--toolchain", help="Also install this toolchain. Repeatable."),
-        no_gpu: bool = typer.Option(
-            False, "--no-gpu", help="Skip the toolkit for this machine's GPU."),
         accept_licences: bool = typer.Option(
             False, "--accept-licences",
             help="Accept the third-party licences setup names, for unattended runs."),
     ) -> None:
         """Provision what this module needs to build, then report readiness."""
         outcome = run_setup(module, dry_run=dry_run, yes=yes, toolchains=toolchain or (),
-                            gpu=not no_gpu, accept_licences=accept_licences)
+                            accept_licences=accept_licences)
         if not inference or outcome.code != 0:
             raise typer.Exit(finish(module.console(), outcome))
         passed_on = [flag for flag, given in (
-            ("--yes", yes), ("--no-gpu", no_gpu), ("--accept-licences", accept_licences)) if given]
+            ("--yes", yes), ("--accept-licences", accept_licences)) if given]
         steps = inference_setup(module.project_root(), module.load_config(), module.profile.key,
                                 module.profile.program, module.console())
         raise typer.Exit(steps.run(module.console(), dry_run, passed_on))

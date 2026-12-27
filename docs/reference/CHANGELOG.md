@@ -3,6 +3,8 @@
 ## Unreleased
 
 - 2026-12-27 — cli: Raised `sushicore` to 0.30.0, which holds the devices of a machine and their levels (`cli/pyproject.toml`).
+- 2026-12-26 — cli: Removed `st setup --no-gpu` (breaking); `SUSHI_DEVICES=cpu` in the environment leaves the GPU toolkits of `--inference` out (`commands/provision.py`).
+- 2026-12-26 — tests: Changed the tests of the environment cache to read and write it through sushicore, whose format has a version now (`cli/tests/test_env.py`).
 - 2026-12-25 — cli: Raised sushicore to 0.29.3, which ends what a stopped command left running and never waits for a dead build edge (`cli/pyproject.toml`).
 - 2026-12-25 — cli: Raised sushicore to 0.29.0 with the other repositories of the stack (`cli/pyproject.toml`).
 - 2026-12-25 — cli: Raised sushicore to 0.28.0 and took the compiler a package build hands down from it (`cli/sushitrack_cli/config.py`).

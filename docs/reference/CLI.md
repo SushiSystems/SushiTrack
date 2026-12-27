@@ -326,7 +326,7 @@ Sushi CLI, except `st setup --inference`, which is SushiTrack's own.
 
 | Command | Flags |
 |---|---|
-| `st setup` | `--inference` also fetches and provisions SushiAI and installs OpenCV; `--dry-run` shows what would be installed; `--yes` answers the LLVM-download prompt; `--toolchain NAME` (repeatable) also installs `intel-llvm`, `adaptivecpp` or `oneapi`; `--no-gpu` skips the GPU toolkit |
+| `st setup` | `--inference` also fetches and provisions SushiAI and installs OpenCV; `--dry-run` shows what would be installed; `--yes` answers the LLVM-download prompt; `--toolchain NAME` (repeatable) also installs `intel-llvm`, `adaptivecpp` or `oneapi` |
 | `st doctor` | `--for GROUP` limits the report to `build`, `test`, `infer` or `eval`; non-zero exit when a required check fails |
 | `st link` / `st unlink` | `--workspace PATH` names the SushiStack workspace |
 

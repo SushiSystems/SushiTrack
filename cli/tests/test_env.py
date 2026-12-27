@@ -8,10 +8,10 @@ from __future__ import annotations
 
 import pytest
 
-import json
 import os
 from types import SimpleNamespace
 
+from sushicore.build_env import read_cache, write_cache
 from sushitrack_cli import env
 
 pytestmark = pytest.mark.medium
@@ -45,8 +45,7 @@ def test_a_cached_snapshot_is_read_back(tmp_path, monkeypatch):
     """Runs vcvars once per build tree."""
     _no_vcvars_run(monkeypatch)
     tool = _tool()
-    (tmp_path / env.CACHE_NAME).write_text(json.dumps(
-        {"key": env.cache_key(tool), "env": {"INCLUDE": "C:/from-cache"}}), encoding="utf-8")
+    write_cache(tmp_path / env.CACHE_NAME, env.cache_key(tool), {"INCLUDE": "C:/from-cache"})
     assert env.load_build_env(tool, tmp_path)["INCLUDE"] == "C:/from-cache"
 
 
@@ -55,8 +54,7 @@ def test_a_cache_from_another_vcvars_is_ignored(tmp_path, monkeypatch):
     monkeypatch.delenv("VSINSTALLDIR", raising=False)
     _detected_vcvars(monkeypatch)
     monkeypatch.setattr(env, "snapshot_vcvars", lambda path, out: {"INCLUDE": "C:/fresh"})
-    (tmp_path / env.CACHE_NAME).write_text(json.dumps(
-        {"key": "stale", "env": {"INCLUDE": "C:/gone"}}), encoding="utf-8")
+    write_cache(tmp_path / env.CACHE_NAME, "stale", {"INCLUDE": "C:/gone"})
     assert env.load_build_env(_tool(), tmp_path)["INCLUDE"] == "C:/fresh"
 
 
@@ -76,8 +74,7 @@ def test_a_fresh_snapshot_is_written_to_the_cache(tmp_path, monkeypatch):
     monkeypatch.setattr(env, "snapshot_vcvars", lambda path, out: {"LIB": "C:/libs"})
     tool = _tool()
     env.load_build_env(tool, tmp_path)
-    cached = json.loads((tmp_path / env.CACHE_NAME).read_text(encoding="utf-8"))
-    assert cached == {"key": env.cache_key(tool), "env": {"LIB": "C:/libs"}}
+    assert read_cache(tmp_path / env.CACHE_NAME, env.cache_key(tool)) == {"LIB": "C:/libs"}
 
 
 def test_no_snapshot_means_the_environment_is_left_alone(tmp_path, monkeypatch):

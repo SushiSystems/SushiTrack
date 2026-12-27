@@ -85,7 +85,7 @@ jobs:
           key: ccache-linux-gcc-release-${{ hashFiles('**/CMakeLists.txt', 'cmake/**') }}-${{ github.sha }}
           restore-keys: ccache-linux-gcc-release-${{ hashFiles('**/CMakeLists.txt', 'cmake/**') }}-
       - name: Fetch SushiLog and SushiProfiler
-        run: st setup --yes --no-gpu
+        run: st setup --yes
       - name: Build
         run: st build
       - name: Run the small and medium tests
@@ -115,7 +115,7 @@ jobs:
       # One command per step: pwsh reports only the last command's exit code.
       - name: Fetch SushiLog and SushiProfiler
         shell: pwsh
-        run: st setup --yes --no-gpu
+        run: st setup --yes
       # The runner's MSVC library asks for Clang 22 or newer; the LLVM it ships is 20.
       - name: Install LLVM 22
         shell: pwsh
@@ -178,7 +178,7 @@ jobs:
           restore-keys: ccache-linux-gcc-${{ matrix.sanitizer }}-${{ hashFiles('**/CMakeLists.txt', 'cmake/**') }}-
       - name: Fetch SushiLog and SushiProfiler
         if: env.RUN == 'true'
-        run: st setup --yes --no-gpu
+        run: st setup --yes
       - name: Build
         if: env.RUN == 'true'
         run: st build --sanitize ${{ matrix.sanitizer }}
