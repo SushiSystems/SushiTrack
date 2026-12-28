@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 2026-12-28 — deps: Raised `sushicore` to 0.31.1, the version every Sushi repository takes (`cli/pyproject.toml`).
 - 2026-12-27 — deps: Raised `sushicore` to 0.31.0, which reads both versions of a benchmark's results and leaves slowed rows out of a report (`cli/pyproject.toml`).
 - 2026-12-27 — cli: Raised `sushicore` to 0.30.0, which holds the devices of a machine and their levels (`cli/pyproject.toml`).
 - 2026-12-26 — cli: Removed `st setup --no-gpu` (breaking); `SUSHI_DEVICES=cpu` in the environment leaves the GPU toolkits of `--inference` out (`commands/provision.py`).
