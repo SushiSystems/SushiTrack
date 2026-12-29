@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 2026-12-30 — deps: Raised SushiAI, which `st setup --inference` fetches, from v0.3.1 to v0.5.0 (`cli/sushistack.inference.deps.toml`).
 - 2026-12-30 — cli: Fixed `st setup` refusing `--inference`: the shared `setup` of `sushicore` replaced the one of `st` (`commands/provision.py`).
 - 2026-12-28 — deps: Raised `sushicore` to 0.31.1, the version every Sushi repository takes (`cli/pyproject.toml`).
 - 2026-12-27 — deps: Raised `sushicore` to 0.31.0, which reads both versions of a benchmark's results and leaves slowed rows out of a report (`cli/pyproject.toml`).
