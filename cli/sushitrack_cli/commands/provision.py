@@ -23,7 +23,7 @@ from ..services.inference_setup import inference_setup
 def _register_setup(app: typer.Typer, module: ModuleProvision) -> None:
     """Replaces the shared `setup` with one that also takes `--inference`."""
     app.registered_commands = [command for command in app.registered_commands
-                               if command.callback is None or command.callback.__name__ != "setup"]
+                               if command.name != "setup"]
 
     @app.command(rich_help_panel=module.panel, epilog="\n".join((
         "st setup",

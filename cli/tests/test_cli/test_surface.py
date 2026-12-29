@@ -112,6 +112,13 @@ def test_test_offers_the_sanitizer_and_the_own_suite():
     assert {"--sanitize", "--cli", "--all"} <= set(page.split())
 
 
+def test_setup_offers_the_inference_libraries():
+    """Lists `--inference` on the help page of `st setup`."""
+    result = _invoke("setup", "--help")
+    assert result.exit_code == 0, result.output
+    assert "--inference" in _plain(result.output).split()
+
+
 def test_config_prints_the_resolved_configuration(tmp_path, monkeypatch):
     """Runs `st config` in a checkout and prints the resolved settings table."""
     _marked_checkout(tmp_path)
