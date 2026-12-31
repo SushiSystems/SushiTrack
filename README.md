@@ -45,14 +45,6 @@ st test
 `hub add sushitrack` and `hub install-cli sushitrack`, or `hub link sushitrack <path>` for a
 checkout you already have.
 
-## Status
-
-The library, its C API, the Python binding, the test suites and the MOT17, MOT20 and DanceTrack
-benchmarks under `applications/benchmarks/` build and run on Windows and Linux; CI builds and
-tests both, and runs the small tests under ASan and UBSan. The benchmark sequences are not in git; [the data layout](docs/reference/DATA_LAYOUT.md)
-names their sources.
-`st backlog list` prints the open work and defects.
-
 ## Benchmarks
 
 Against the bundled ByteTrack and OC-SORT at matched parameters, measured on v0.2.0 on 2026-12-17.
