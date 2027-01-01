@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 2027-01-01 — deps: Raised SushiAI, which `st setup --inference` fetches, from v0.5.0 to v0.6.0, whose C interface has ABI version 2 (`cli/sushistack.inference.deps.toml`).
 - 2027-01-01 — cli: Added `--precision <fp32 | fp16>` to `st infer`; `fp16` runs a SushiAI detector in half precision (`commands/infer.py`, `main.cpp`).
 - 2027-01-01 — cli: Changed `st model add` to take an Ultralytics `.pt` and a Darknet `.cfg` with its `.weights` beside a YOLOX checkpoint (`checkpoint_importers.py`).
 - 2027-01-01 — python: Added `Precision` and the `precision` argument of the detector recipes; the SushiAI recipe needs ABI version 2, a breaking change (`precision.py`, `sushiai_ctypes.py`).
