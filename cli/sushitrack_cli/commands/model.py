@@ -16,7 +16,7 @@ from ..services.build import tree_for
 from ..services.inference_setup import run_inherited
 from ..services.model_store import ModelStore, ModelStoreError
 from ..services.sushiai_package import package_with_importer
-from .declaration import K_TRACKING_PANEL, group
+from .declaration import K_TRACKING_PANEL, example_epilog, group
 
 #: The build types whose trees are searched for the importer, after the configured one.
 K_BUILD_TYPES = ("release", "relwithdebinfo", "debug")
@@ -24,9 +24,11 @@ K_BUILD_TYPES = ("release", "relwithdebinfo", "debug")
 
 def add(
     name: str = typer.Argument(..., help="Name to store the model under, such as yolox-x."),
-    checkpoint: Path = typer.Argument(..., help="PyTorch checkpoint to convert (.pth, .pth.tar)."),
+    checkpoint: list[Path] = typer.Argument(
+        ..., help="YOLOX weights (.pth, .pth.tar), an Ultralytics .pt, or a Darknet .cfg and "
+                  ".weights."),
 ) -> None:
-    """Convert a checkpoint with SushiAI and store it, so `st infer --model NAME` finds it."""
+    """Convert a YOLOX, Ultralytics or Darknet model with SushiAI for `st infer --model NAME`."""
     cfg, paths = context()
     types = dict.fromkeys((cfg.build_type, *K_BUILD_TYPES))
     package = package_with_importer(tree_for(paths, build_type, inference=True) for build_type in types)
@@ -56,6 +58,10 @@ def show() -> None:
 def register(app: typer.Typer) -> None:
     """Attaches the `st model` group to *app*."""
     model = group("Detector models `st infer` finds by name.")
-    model.command("add", epilog="st model add yolox-x weights/mot17x.pth.tar")(add)
+    model.command("add", epilog=example_epilog(
+        "st model add yolox-x weights/mot17x.pth.tar",
+        "st model add yolov8n yolov8n.pt",
+        "st model add yolov4 yolov4.cfg yolov4.weights",
+    ))(add)
     model.command("list", epilog="st model list")(show)
     app.add_typer(model, name="model", rich_help_panel=K_TRACKING_PANEL)

@@ -11,8 +11,12 @@ from pathlib import Path
 from typing import Any, final
 
 from ..ports import DetectionItem
+from ..precision import Precision
 
-K_EXPECTED_ABI_VERSION = 1
+K_EXPECTED_ABI_VERSION = 2
+
+#: The sushiai_precision_t value of each precision.
+K_PRECISION_VALUES = {Precision.FP32: 0, Precision.FP16: 1}
 
 
 class _FrameView(ctypes.Structure):
@@ -43,6 +47,7 @@ class _Options(ctypes.Structure):
         ("suppression_threshold", ctypes.c_float),
         ("class_agnostic_nms", ctypes.c_int32),
         ("max_detections", ctypes.c_int32),
+        ("precision", ctypes.c_int32),
     ]
 
 
@@ -53,7 +58,9 @@ class SushiAICtypesDetector:
     def __init__(self, library_path: str | Path, model_json: str | Path,
                  weights_sushi: str | Path, *, device: int = 0,
                  score_threshold: float = -1.0, suppression_threshold: float = -1.0,
-                 max_detections: int = 300) -> None:
+                 max_detections: int = 300,
+                 precision: Precision | str = Precision.FP32) -> None:
+        precision_value = K_PRECISION_VALUES[Precision(precision)]
         self._lib = ctypes.CDLL(str(library_path))
         self._lib.sushiai_abi_version.restype = ctypes.c_uint32
         loaded = int(self._lib.sushiai_abi_version())
@@ -78,7 +85,7 @@ class SushiAICtypesDetector:
         if self._lib.sushiai_runtime_create(device, ctypes.byref(self._runtime)) != 0:
             raise RuntimeError(self._last_error())
 
-        opts = _Options(score_threshold, suppression_threshold, -1, max_detections)
+        opts = _Options(score_threshold, suppression_threshold, -1, max_detections, precision_value)
         self._detector = ctypes.c_void_p()
         if self._lib.sushiai_detector_create(
             self._runtime, str(model_json).encode("utf-8"), str(weights_sushi).encode("utf-8"),

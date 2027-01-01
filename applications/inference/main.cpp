@@ -73,6 +73,7 @@ namespace
         std::filesystem::path detector_config;
         std::filesystem::path detections_file;
         std::string device = "auto";
+        std::string precision = "fp32";
         float conf = -1.0f;
         float nms = -1.0f;
         int class_agnostic_nms = -1;
@@ -98,6 +99,7 @@ namespace
             << "                        [--model <model.json> --weights <model.sushi>]\n"
             << "                        [--detector-plugin <path>] [--detector-config <path>]\n"
             << "                        [--detections <det.txt>] [--device auto|gpu|cpu]\n"
+            << "                        [--precision fp32|fp16]\n"
             << "                        [--conf <f>] [--nms <f>] [--class-agnostic-nms]\n"
             << "                        [--classes <id,...>] [--reid-plugin <path>]\n"
             << "                        [--tracker <name>] [--tracker-plugin <path>]\n"
@@ -143,6 +145,16 @@ namespace
         if (text == "cpu")
             return SUSHIAI_DEVICE_CPU;
         throw std::runtime_error("unknown --device '" + text + "' (use auto, gpu or cpu)");
+    }
+
+    /** @brief Converts `--precision` text into sushiai_precision_t. */
+    sushiai_precision_t parse_precision(const std::string& text)
+    {
+        if (text == "fp32")
+            return SUSHIAI_PRECISION_FP32;
+        if (text == "fp16")
+            return SUSHIAI_PRECISION_FP16;
+        throw std::runtime_error("unknown --precision '" + text + "' (use fp32 or fp16)");
     }
 
     /** @brief Parses argv into Arguments; returns false on usage/flag error. */
@@ -191,6 +203,8 @@ namespace
                 args.detections_file = val;
             else if (flag == "--device")
                 args.device = val;
+            else if (flag == "--precision")
+                args.precision = val;
             else if (flag == "--conf")
                 args.conf = std::stof(val);
             else if (flag == "--nms")
@@ -283,6 +297,7 @@ int main(int argc, char** argv)
             if (args.nms >= 0.0f)
                 options.suppression_threshold = args.nms;
             options.class_agnostic_nms = args.class_agnostic_nms;
+            options.precision = parse_precision(args.precision);
             detector = std::make_unique<SushiAIDetector>(*runtime, args.model, args.weights,
                                                          options, filter);
         }

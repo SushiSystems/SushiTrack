@@ -10,18 +10,24 @@ from collections.abc import Callable
 from typing import Any, final
 
 from ..ports import DetectionItem
+from ..precision import Precision
 
 
 @final
 class DarknetDetectorPort:
     """Converts Darknet `(label, confidence, (cx, cy, w, h))` rows to SushiTrack DetectionItems.
 
-    Users with Darknet weights can also import them once via `sa import darknet` and run them
-    natively on stock SushiAI through `st infer`.
+    Darknet computes in fp32 alone, so `precision="fp16"` raises ValueError. `st model add`
+    converts a `.cfg` and its `.weights` once, and `st infer --precision fp16` runs them on SushiAI.
     """
 
     def __init__(self, detect_fn: Callable[[Any], list[tuple[str, float, tuple[float, float, float, float]]]],
-                 class_map: dict[str, int] | None = None) -> None:
+                 class_map: dict[str, int] | None = None,
+                 precision: Precision | str = Precision.FP32) -> None:
+        if Precision(precision) is not Precision.FP32:
+            raise ValueError(
+                "Darknet has no fp16 inference; convert the model with `st model add <name> "
+                "<cfg> <weights>` and run `st infer --model <name> --precision fp16`.")
         self._detect_fn = detect_fn
         self._class_map = class_map or {}
 

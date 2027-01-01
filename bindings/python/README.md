@@ -91,8 +91,9 @@ dependencies to this repository:
 | Module | Holds |
 | --- | --- |
 | `sushitrack/ports.py` | `DetectionItem`, `TrackOutput`, `DetectorPort`, `FeatureExtractorPort`, `TrackerPort`, `FrameSinkPort`, `SushiTrackPort`, `BridgeTrackerPort`, `run_tracking_loop` |
+| `sushitrack/precision.py` | `Precision`, `fp32` or `fp16`, which every recipe takes as `precision` |
 | `sushitrack/mot_io.py` | `load_mot_detections`, `MotDetWriter`, `MotPredWriter` |
-| `sushitrack/recipes/sushiai_ctypes.py` | `SushiAiDetectorPort`, loading `SushiAI::vision_c` via `ctypes` |
-| `sushitrack/recipes/ultralytics_recipe.py` | `UltralyticsDetectorPort` adapter |
-| `sushitrack/recipes/darknet_recipe.py` | `DarknetDetectorPort` adapter |
-| `sushitrack/recipes/yolox_recipe.py` | `ExternalYoloxDetectorPort` adapter |
+| `sushitrack/recipes/sushiai_ctypes.py` | `SushiAICtypesDetector`, loading `SushiAI::vision_c` of ABI version 2 via `ctypes` |
+| `sushitrack/recipes/ultralytics_recipe.py` | `UltralyticsDetectorPort` adapter; `fp16` is Ultralytics' own, on a CUDA device |
+| `sushitrack/recipes/darknet_recipe.py` | `DarknetDetectorPort` adapter; refuses `fp16`, which Darknet does not have |
+| `sushitrack/recipes/yolox_recipe.py` | `ExternalYoloxDetectorPort` adapter; with `fp16` it calls your function with `half=True` |

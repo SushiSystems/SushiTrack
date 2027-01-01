@@ -23,6 +23,7 @@ from .ports import (
     TrackOutput,
     run_tracking_loop,
 )
+from .precision import Precision
 
 __all__ = [
     "BridgeTrackerPort",
@@ -33,6 +34,7 @@ __all__ = [
     "MotDetWriter",
     "MotPredWriter",
     "NullFeatureExtractorPort",
+    "Precision",
     "SushiTrackPort",
     "TrackOutput",
     "TrackerPort",

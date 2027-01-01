@@ -35,15 +35,40 @@ st model add yolox-x <mot17x-checkpoint>
 st infer --model yolox-x --source <video-or-img1> -t release
 ```
 
-`st model add` converts with the importer, the model file and the name map that the SushiAI
-package of your inference build ships, and stores the result in `models/`. `st model list`
-prints the names. A model you imported yourself runs by its two files:
+`st model add` converts with the importer that the SushiAI package of your inference build ships,
+and stores the result in `models/`. `st model list` prints the names. It takes three kinds of
+checkpoint, and no other framework has to be installed:
+
+| From | Command |
+| --- | --- |
+| Ultralytics | `st model add yolov8n yolov8n.pt` |
+| Darknet | `st model add yolov4 yolov4.cfg yolov4.weights` |
+| YOLOX | `st model add yolox-x <checkpoint>.pth.tar` |
+
+An Ultralytics or Darknet checkpoint describes its own architecture, so the name is yours to choose.
+A YOLOX one holds weights alone; SushiAI ships the model file and the name map of ByteTrack's
+`yolox-x`, and other sizes need both written first. A model you imported yourself runs by its two files:
 `--model <model-json> --weights <weights-sushi>`.
 
 `--source` accepts a video file, a camera index (`0`) or an image-sequence folder (`<seq>/img1`;
 binary P6 `.ppm` sequences work even without OpenCV). `--emit-det <path>` writes MOTChallenge
 detections (`det.txt`) and `--emit-pred <path>` writes MOTChallenge tracks so you can score the
 run directly with `st eval --eval-only`.
+
+### Half precision
+
+```bash
+st infer --model yolov8n --precision fp16 --source <video> -t release
+```
+
+`--precision fp16` runs the forward pass of a SushiAI detector in half precision, whichever
+checkpoint the model came from. The stored weights stay as they are: a converted copy is made when
+the program starts. Boxes and scores stay float32 and move slightly. A GPU with half matrix units,
+such as an NVIDIA one of Turing or newer, gains most. SushiAI's `BENCHMARKS.md` holds the times and
+the mAP of both precisions. INT8 is not available yet.
+
+The flag is refused with `--detector mot-file` and `--detector plugin`, which run no SushiAI model.
+The Python recipes take the same choice as `precision="fp16"`.
 
 ## Open ports for external detectors and trackers
 

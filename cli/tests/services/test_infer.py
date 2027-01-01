@@ -11,6 +11,7 @@ from types import SimpleNamespace
 import pytest
 
 from sushitrack_cli.services import artifacts, infer
+from sushitrack_cli.services.precision import Precision
 
 pytestmark = pytest.mark.medium
 
@@ -20,7 +21,7 @@ def _args(source, **overrides):
     values = dict(
         source=source, detector="sushiai", model="model.json", weights="weights.sushi",
         detector_plugin=None, detector_config=None, detections=None, device="auto",
-        conf=None, nms=None, class_agnostic_nms=False, classes=None,
+        precision=None, conf=None, nms=None, class_agnostic_nms=False, classes=None,
         reid_plugin=None, reid_config=None, tracker=None, tracker_plugin=None,
         tracker_config=None, emit_det=None, emit_pred=None, save=None,
         headless=False, stress=False, profile=None, forwarded=[],
@@ -51,6 +52,26 @@ def test_infer_launches_sushitrack_infer_on_the_source(tmp_path, session):
     assert command[command.index("--detector") + 1] == "sushiai"
     assert command[command.index("--model") + 1] == "model.json"
     assert command[command.index("--weights") + 1] == "weights.sushi"
+
+
+def test_infer_passes_the_precision_to_the_binary(tmp_path, session):
+    cfg = SimpleNamespace(test_tracker="sushitrack", tool=SimpleNamespace())
+
+    infer.run(cfg, _checkout(tmp_path), _args("clip.mp4", precision=Precision.FP16),
+              workspace=session.workspace)
+
+    (command,) = session.commands
+    assert command[command.index("--precision") + 1] == "fp16"
+
+
+def test_infer_refuses_a_precision_for_a_detector_that_has_none(tmp_path, session):
+    cfg = SimpleNamespace(test_tracker="sushitrack", tool=SimpleNamespace())
+    args = _args("img1", detector="mot-file", detections="det.txt", precision=Precision.FP16)
+
+    code = infer.run(cfg, _checkout(tmp_path), args, workspace=session.workspace)
+
+    assert code == 2 and session.commands == []
+    assert session.said("--precision")
 
 
 def test_infer_without_a_source_exits_two_and_says_so(tmp_path, session):

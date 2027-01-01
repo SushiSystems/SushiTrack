@@ -118,6 +118,9 @@ def run(cfg, paths, args, workspace=None):
     if detector == "plugin" and not args.detector_plugin:
         console.error("--detector plugin requires --detector-plugin <library path>.")
         return 2
+    if detector != "sushiai" and args.precision is not None:
+        console.error(f"--precision sets what a SushiAI detector computes in; '{detector}' is none.")
+        return 2
 
     binary = find_binary(paths.inference_build, INFER_BINARY)
     if not binary:
@@ -132,6 +135,8 @@ def run(cfg, paths, args, workspace=None):
         "--device", str(args.device),
         "--tracker", str(tracker),
     ]
+    if args.precision is not None:
+        command += ["--precision", args.precision.value]
     optional_values = (
         ("model", "--model"),
         ("weights", "--weights"),

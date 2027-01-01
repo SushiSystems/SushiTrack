@@ -213,6 +213,7 @@ superseded. Existing records connect to this topic as follows:
 | 8 | SushiAI ReID: add ONNX `AveragePool` and `GlobalAveragePool` translators, `embedding` task type and fixed-microbatch `EmbeddingSession` to `SushiAI::vision_c`, and cut the next SushiAI release | planned |
 | 9 | SushiTrack ReID: add `SushiAIFeatureExtractor` to `sushitrack_infer` behind `FeatureExtractor` and verify OSNet-x1.0 parity against the reference embedding pipeline | planned |
 | 10 | Cleanup and verification: remove `third_party/yolox` submodule, update `NOTICE.md`, `.config/conda/environment.yml` and manual pages (`INFERENCE.md`, `CLI.md`, `EVALUATION.md`, `INSTALL.md`, `FAQ.md`), and verify MOT17 YOLOX-X parity on SushiAI. Missing: the parity run | building |
+| 11 | Half precision: `st infer --precision` over the `precision` field of `SushiAI::vision_c` (ABI version 2), `st model add` for Ultralytics and Darknet checkpoints, and the `precision` argument of the Python recipes | verified |
 
 ## Open questions
 

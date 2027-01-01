@@ -278,6 +278,7 @@ Arguments after `--` are forwarded to `sushitrack_infer` untouched.
 | `--tracker-plugin <path>` | – | Shared library exporting `tracker_plugin_v1.h` |
 | `--tracker-config <path>` | – | Optional tracker configuration file |
 | `--device {auto,gpu,cpu}` | `auto` | `SushiAI` execution device |
+| `--precision {fp32,fp16}` | `fp32` | What a `SushiAI` detector computes in; refused with another detector |
 | `--conf <float>` | model default | Override detection confidence threshold |
 | `--nms <float>` | model default | Override NMS IoU threshold |
 | `--class-agnostic-nms` | off | Suppress overlapping boxes across classes |
@@ -308,15 +309,18 @@ then what is left over and the whole frame. A run longer than 10 frames leaves o
 
 ## `st model`
 
-`st model add <name> <checkpoint>` converts a PyTorch checkpoint with `sushiai_import` and stores
-the model in `models/<name>/`. The importer, the model file and the name map for `<name>` come from
-the SushiAI package of an inference build, so run `st build --inference` first. To convert a
-model again, delete its folder in `models/`.
+`st model add <name> <files...>` converts a checkpoint with `sushiai_import` and stores the model in
+`models/<name>/`. The files are an Ultralytics `.pt`, a Darknet `.cfg` with its `.weights`, or a
+PyTorch weight file of a model SushiAI describes, such as `yolox-x`. The importer and those
+descriptions come from the SushiAI package of an inference build, so run `st build --inference`
+first. To convert a model again, delete its folder in `models/`.
 `st model list` prints the names `st infer --model` can find.
 
 ```bash
 st model add yolox-x <mot17x-checkpoint>
-st infer --model yolox-x --source video.mp4 -t release
+st model add yolov8n yolov8n.pt
+st model add yolov4 yolov4.cfg yolov4.weights
+st infer --model yolov8n --precision fp16 --source video.mp4 -t release
 ```
 
 ## Environment

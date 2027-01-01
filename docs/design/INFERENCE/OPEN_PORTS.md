@@ -134,10 +134,14 @@ import path and the direct open-port path:
 
 | Library | Stock SushiAI route (no external runtime) | Direct open-port route (keep external runtime) |
 | --- | --- | --- |
-| Darknet (YOLOv3/v4/v7) | `sa import darknet <cfg> <weights> -o <dir>` -> `st infer --model ... --weights ...` | Implement `sushitrack_detector_plugin_v1` over `libdarknet`, or export MOT `det.txt` -> `st infer --detector mot-file` |
-| Ultralytics (YOLOv5/v8/11/26) | `sa import ultralytics <model.pt> -o <dir>` -> `st infer --model ... --weights ...` | Wrap `YOLO(...).predict` in `DetectorPort`, or hook `SushiTrack` into `model.track()` (`ULTRALYTICS_INTEGRATION.md`) |
-| YOLOX (Megvii / ByteTrack) | `sa import weights model.json mot17x.pth.tar --map map.json` -> `st infer` | Implement `DetectorPort` in the user's own YOLOX environment, or export `det.txt` -> `st infer --detector mot-file` |
+| Darknet (YOLOv3/v4/v7) | `st model add <name> <cfg> <weights>` -> `st infer --model <name>` | Implement `sushitrack_detector_plugin_v1` over `libdarknet`, or export MOT `det.txt` -> `st infer --detector mot-file` |
+| Ultralytics (YOLOv5/v8/11/26) | `st model add <name> <model.pt>` -> `st infer --model <name>` | Wrap `YOLO(...).predict` in `DetectorPort`, or hook `SushiTrack` into `model.track()` (`ULTRALYTICS_INTEGRATION.md`) |
+| YOLOX (Megvii / ByteTrack) | `st model add yolox-x mot17x.pth.tar` -> `st infer --model yolox-x` | Implement `DetectorPort` in the user's own YOLOX environment, or export `det.txt` -> `st infer --detector mot-file` |
 | ONNX / Caffe / TensorRT | `sa import onnx` or `sa import caffe` -> `st infer` | Implement `sushitrack_detector_plugin_v1` or `DetectorPort` |
+
+Both routes take the precision: `st infer --precision` for SushiAI, and the `precision` argument of a
+Python recipe for the framework it wraps. A recipe whose framework has no fp16 raises `ValueError`
+and names the SushiAI route, so a request is never answered in another precision than it asked for.
 
 ## `st infer` CLI surface
 
@@ -154,6 +158,7 @@ import path and the direct open-port path:
 | `--detector-config <path>` | none | Optional JSON config forwarded to a detector plugin |
 | `--detections <det.txt>` | none | MOT detection file when `--detector mot-file` is selected |
 | `--device <auto\|gpu\|cpu>` | `auto` | Execution device handed to `SushiAI` |
+| `--precision <fp32\|fp16>` | `fp32` | What the SushiAI detector computes in |
 | `--conf <float>` | model task default | Override detection confidence threshold |
 | `--nms <float>` | model task default | Override NMS suppression threshold |
 | `--classes <id,...>` | all | Comma-separated class IDs to keep |

@@ -65,7 +65,7 @@ config and a working example under `package/`. See the [C API reference](../refe
 ## How do I run it on a video?
 
 Detection runs on SushiAI and video handling uses OpenCV; the `--inference` flag brings in both.
-Start from a YOLOX checkpoint:
+Start from a YOLOX checkpoint; an Ultralytics `.pt` and a Darknet `.cfg` with its `.weights` work too:
 
 ```bash
 st setup --inference

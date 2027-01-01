@@ -27,6 +27,7 @@ def test_infer_help_shows_sushiai_and_open_port_flags():
     assert "--detector-plugin" in result.output
     assert "--tracker-plugin" in result.output
     assert "--emit-det" in result.output
+    assert "--precision" in result.output
     assert "--ckpt" not in result.output
     assert "--legacy" not in result.output
 
@@ -40,7 +41,7 @@ def test_infer_service_validates_required_detector_args(tmp_path: Path):
     base = dict(
         source="video.mp4", detector="sushiai", model=None, weights=None,
         detector_plugin=None, detector_config=None, detections=None,
-        device="auto", conf=None, nms=None, class_agnostic_nms=False,
+        device="auto", precision=None, conf=None, nms=None, class_agnostic_nms=False,
         classes=None, reid_plugin=None, reid_config=None, tracker="sushitrack",
         tracker_plugin=None, tracker_config=None, emit_det=None, emit_pred=None,
         save=None, headless=True, stress=False, profile=None, forwarded=[],

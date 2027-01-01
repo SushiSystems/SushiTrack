@@ -14,6 +14,7 @@ import typer
 from ..config import context
 from ..services import infer as infer_svc
 from ..services.build import BuildType
+from ..services.precision import Precision
 from .declaration import K_FORWARDING, K_TRACKING_PANEL, example_epilog
 
 
@@ -43,6 +44,10 @@ def infer(
     device: str = typer.Option(
         "auto", "--device", metavar="KIND",
         help="SushiAI execution device: auto | gpu | cpu."),
+    precision: Optional[Precision] = typer.Option(
+        None, "--precision", case_sensitive=False,
+        help="What a SushiAI detector computes in: fp32 (the default) or fp16, which a recent GPU "
+             "runs faster."),
     conf: Optional[float] = typer.Option(
         None, "--conf", help="Override detection confidence threshold."),
     nms: Optional[float] = typer.Option(
@@ -92,7 +97,7 @@ def infer(
     args = types.SimpleNamespace(
         source=source, detector=detector, model=model, weights=weights,
         detector_plugin=detector_plugin, detector_config=detector_config,
-        detections=detections, device=device, conf=conf, nms=nms,
+        detections=detections, device=device, precision=precision, conf=conf, nms=nms,
         class_agnostic_nms=class_agnostic_nms, classes=classes,
         reid_plugin=reid_plugin, reid_config=reid_config,
         tracker=tracker, tracker_plugin=tracker_plugin, tracker_config=tracker_config,
@@ -109,6 +114,7 @@ def register(app: typer.Typer) -> None:
         "infer", rich_help_panel=K_TRACKING_PANEL, context_settings=K_FORWARDING,
         epilog=example_epilog(
             "st infer --model yolox-x --source data/MOT17-04.mp4 -t release",
+            "st infer --model yolov8n --precision fp16 --source data/MOT17-04.mp4 -t release",
             "st infer --detector mot-file --detections det.txt --source data/MOT17-04 --headless",
         ),
     )(infer)

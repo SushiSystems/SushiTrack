@@ -6,21 +6,16 @@
 
 from __future__ import annotations
 
-import shutil
-from collections.abc import Callable
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import final
 
+from .checkpoint_importers import K_MODEL_FILE, K_WEIGHTS_FILE, RunCommand, importers_for
 from .sushiai_package import SushiAiPackage
 
 #: The folder below the project root that holds one folder per named model.
 K_MODELS_FOLDER = "models"
-
-K_MODEL_FILE = "model.json"
-K_WEIGHTS_FILE = "weights.sushi"
-K_MAP_FILE = "map.json"
-
 
 
 class ModelStoreError(Exception):
@@ -67,37 +62,39 @@ class ModelStore:
         return sorted(entry.name for entry in self._folder.iterdir()
                       if (entry / K_MODEL_FILE).is_file() and (entry / K_WEIGHTS_FILE).is_file())
 
-    def add(self, name: str, checkpoint: Path, package: SushiAiPackage,
-            run: Callable[[list[str], Path], int]) -> ModelFiles:
-        """Converts *checkpoint* with SushiAI's importer and stores it as *name*.
+    def add(self, name: str, files: Sequence[Path], package: SushiAiPackage,
+            run: RunCommand) -> ModelFiles:
+        """Converts the checkpoint *files* with SushiAI's importer and stores it as *name*.
 
         Args:
-            package: The SushiAI package that ships the importer and the files of *name*.
+            files: One PyTorch weight file, or the `.cfg` and the `.weights` of a Darknet model.
+            package: The SushiAI package that ships the importer and the recipes.
             run: Runs a command line in a folder and returns its exit code.
 
         Raises:
-            ModelStoreError: The model is already added, SushiAI describes no such model, the
-                checkpoint is missing, or the import fails.
+            ModelStoreError: The model is already added, no importer takes the files, one is
+                missing, or the import fails.
         """
-        recipe = package.models / name.replace("-", "_")
-        model, name_map = recipe / K_MODEL_FILE, recipe / K_MAP_FILE
-        if not model.is_file() or not name_map.is_file():
+        sources = [Path(file).resolve() for file in files]
+        importer = next((candidate for candidate in importers_for(name, package)
+                         if candidate.accepts(sources)), None)
+        if importer is None:
             raise ModelStoreError(
-                f"SushiAI has no model file and name map for '{name}' (looked in {recipe}).")
-        source = Path(checkpoint).resolve()
-        if not source.is_file():
-            raise ModelStoreError(f"Checkpoint not found: {source}")
+                f"SushiAI has no model file and name map for '{name}' (looked in {package.models}), "
+                "and the files are neither a Darknet .cfg with its .weights nor an Ultralytics .pt.")
+        for source in sources:
+            if not source.is_file():
+                raise ModelStoreError(f"Checkpoint not found: {source}")
         target = self._folder.resolve() / name
         if name in self.names():
             raise ModelStoreError(
                 f"'{name}' is already added, in {target}. Delete that folder to convert it again.")
         target.mkdir(parents=True, exist_ok=True)
-        weights = target / K_WEIGHTS_FILE
-        weights.unlink(missing_ok=True)
-        code = run([str(package.importer), "weights", str(model), str(source),
-                    "--map", str(name_map), "--output", str(weights)], package.prefix)
-        if code != 0 or not weights.is_file():
-            raise ModelStoreError(f"The importer did not produce {weights}; its output is above.")
-        shutil.copyfile(model, target / K_MODEL_FILE)
-        return ModelFiles(target / K_MODEL_FILE, weights)
-
+        stored = ModelFiles(target / K_MODEL_FILE, target / K_WEIGHTS_FILE)
+        stored.weights.unlink(missing_ok=True)
+        code = importer.convert(sources, target, run)
+        if code != 0 or not stored.model.is_file() or not stored.weights.is_file():
+            stored.weights.unlink(missing_ok=True)
+            raise ModelStoreError(
+                f"The importer did not produce {stored.weights}; its output is above.")
+        return stored
