@@ -17,8 +17,8 @@ from dataclasses import dataclass, field, fields
 from pathlib import Path
 
 from sushicore.build_admission import hardware_threads
-from sushicore.build_tree import K_DEFAULT_BUILD_TYPE, tree_dir
-from sushicore.tree_variants import TreeFeature, TreeVariants
+from sushicore.build_tree import K_DEFAULT_BUILD_TYPE
+from sushicore.compiler_name import compiler_name
 from sushicore.config_base import load_tool_config
 from sushicore.errors import ProjectRootNotFoundError, SushiCoreError
 from sushicore.module_config import ModuleConfig
@@ -27,12 +27,7 @@ from sushicore.profile import ModuleProfile
 from sushicore.stack_config import StackConfig
 from sushicore.workspace import read_toml
 
-#: The name of the plain tree; a sanitizer tree is named by its sanitizer.
-K_DEFAULT_TREE = "default"
-
-#: The features a tree can be built with; each gives the tree a name of its own.
-K_TREE_VARIANTS = TreeVariants((TreeFeature("inference", "SUSHITRACK_BUILD_INFERENCE"),))
-K_INFERENCE_FEATURES = ("inference",)
+from .build_trees import build_tree
 
 #: The values of `--type`, in the order the help page offers them.
 K_BUILD_TYPE_CHOICES = ("debug", "relwithdebinfo", "minsizerel", "release")
@@ -296,6 +291,12 @@ def load_appearance(root=None):
     )
 
 
+def _compiler_word(tool: ToolSettings, root: Path) -> str:
+    """Returns the word of the compiler of *tool* in the name of a build tree, such as `clang`."""
+    return compiler_name(tool.resolved_compiler(root), generator=tool.expand(tool.generator) or None,
+                         is_windows=tool.is_windows)
+
+
 class Paths:
     """Absolute project directories, resolved from the ``paths`` section.
 
@@ -309,9 +310,9 @@ class Paths:
         self.source = self._resolve(cfg, cfg.paths_source)
         self.include = self._resolve(cfg, cfg.paths_include)
         self.build_root = root / "build"
-        self.build = tree_dir(root, K_DEFAULT_TREE, cfg.build_type)
-        self.inference_build = K_TREE_VARIANTS.directory(
-            root, K_DEFAULT_TREE, cfg.build_type, K_INFERENCE_FEATURES)
+        self.compiler = _compiler_word(cfg.tool, root)
+        self.build = build_tree(root, self.compiler, cfg.build_type)
+        self.inference_build = build_tree(root, self.compiler, cfg.build_type, inference=True)
         self.data = self._resolve(cfg, cfg.paths_data)
         self.third_party = self._resolve(cfg, cfg.paths_third_party)
         self.config = self._resolve(cfg, cfg.paths_config)

@@ -8,9 +8,9 @@
 
 SushiTrack is a pure-host C++17 tracking library (117 headers, 57 library `.cpp`, 122 test `.cpp`)
 built heavily on Eigen templates. Existing `.ninja_log` recordings (summing latest recorded
-durations per edge rather than one clean wall run) show 12.6 CPU-min in `build/default-debug`
+durations per edge rather than one clean wall run) show 12.6 CPU-min in the Debug tree
 (93 library compiles = 338.7 s, max 16.8 s in `imm_filter.cpp`; 110 test compiles = 412.8 s) and
-11.3 CPU-min in `build/default-release` (223 compiles). Four build-system issues cause nearly all
+11.3 CPU-min in the Release tree (223 compiles). Four build-system issues cause nearly all
 of that compile cost:
 
 1. **Double compilation of every library source file.** `source/CMakeLists.txt` compiles the full

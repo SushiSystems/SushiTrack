@@ -18,7 +18,8 @@ from sushicore.provision.sushi_packages import PackageError, configure_arguments
 from sushicore.tree_guard import VariantClaim, refuse_unfit_tree
 
 from .. import library_packages, third_party_arguments
-from ..config import K_DEFAULT_TREE, K_INFERENCE_FEATURES, K_TREE_VARIANTS, PROFILE
+from ..build_trees import K_INFERENCE_FEATURES, K_TREE_VARIANTS, build_tree
+from ..config import PROFILE
 from ..errors import UnknownBuildTypeError
 from ..workspace import Workspace, current_workspace
 from . import deploy as deploy_svc
@@ -43,20 +44,11 @@ class Sanitizer(str, enum.Enum):
     thread = "thread"
 
 
-#: The tree name of each sanitizer build; the plain tree is named K_DEFAULT_TREE.
-K_SANITIZER_TREES = {Sanitizer.address: "asan", Sanitizer.thread: "tsan"}
-
-
-def tree_name(sanitizer: Sanitizer | None) -> str:
-    """Returns the name of the tree *sanitizer* builds in, the plain tree's for none."""
-    return K_SANITIZER_TREES[sanitizer] if sanitizer is not None else K_DEFAULT_TREE
-
-
 def tree_for(paths, build_type: str, sanitizer: Sanitizer | None = None,
              inference: bool = False) -> Path:
-    """Returns the tree of *build_type*, *sanitizer* and *inference*, `build/<name>-<type>`."""
-    return K_TREE_VARIANTS.directory(paths.root, tree_name(sanitizer), build_type,
-                                     K_INFERENCE_FEATURES if inference else ())
+    """Returns the tree of *build_type*, *sanitizer* and *inference* made with the compiler of *paths*."""
+    return build_tree(paths.root, paths.compiler, build_type,
+                      sanitizer.value if sanitizer is not None else "", inference)
 
 
 def _clean_command(build_type: str, sanitizer: Sanitizer | None, inference: bool) -> str:

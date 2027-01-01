@@ -17,7 +17,7 @@ st setup --inference
 st build --type release --inference
 ```
 
-The inference build has a tree of its own, `build/inference-<type>`, so it leaves the plain build in
+The inference build has a tree of its own, `build/<compiler>-<type>-inference`, so it leaves the plain build in
 place. `st infer` runs from that tree, and `st clean --inference` selects it.
 
 `st` takes SushiAI as a package of the release `cli/sushistack.inference.deps.toml` pins, or of the

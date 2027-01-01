@@ -15,7 +15,7 @@ from sushitrack_cli.services import tests as test_svc
 pytestmark = pytest.mark.medium
 
 
-def _tree(tmp_path, cache, name="default-release"):
+def _tree(tmp_path, cache, name="clang-release"):
     """Create a configured tree called *name* whose cache holds *cache*."""
     build = tmp_path / "build" / name
     build.mkdir(parents=True)
@@ -30,8 +30,8 @@ _TOOL = SimpleNamespace(ctest_exe="", expand=lambda v: v)
 def _module(tmp_path, session, build_type="Release", tool=_TOOL):
     """Return what `st test` hands the shared command over a project at *tmp_path*."""
     cfg = SimpleNamespace(build_type=build_type, tool=tool, jobs=lambda: 2)
-    paths = SimpleNamespace(root=tmp_path, config=tmp_path / "sushitrack.json", cli=tmp_path,
-                            build=tmp_path / "build" / "default-release",
+    paths = SimpleNamespace(root=tmp_path, compiler="clang", config=tmp_path / "sushitrack.json", cli=tmp_path,
+                            build=tmp_path / "build" / "clang-release",
                             build_root=tmp_path / "build")
     return test_svc.module_tests(lambda: (cfg, paths), workspace=session.workspace)
 
@@ -70,11 +70,11 @@ def test_a_sanitizer_build_is_the_st_build_of_that_sanitizer(tmp_path, session):
 
     configure = session.commands[0]
     assert "-DSUSHITRACK_SANITIZE=thread" in configure
-    assert configure[configure.index("-B") + 1] == str(tmp_path / "build" / "tsan-debug")
+    assert configure[configure.index("-B") + 1] == str(tmp_path / "build" / "clang-debug-tsan")
 
 
 def test_a_stale_tree_is_refused_with_the_clean_hint(tmp_path, session):
-    build = tmp_path / "build" / "default-release"
+    build = tmp_path / "build" / "clang-release"
     build.mkdir(parents=True)
     (build / "CMakeCache.txt").write_text("CMAKE_HOME_DIRECTORY:INTERNAL=/workspace\n",
                                           encoding="utf-8")

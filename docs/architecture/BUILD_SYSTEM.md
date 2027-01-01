@@ -18,7 +18,7 @@ the commands are in [Building](../getting_started/BUILD.md).
 | `source/CMakeLists.txt` | The shared library `sushitrack`, its pure-internal object set `sushitrack_internal`, and its export-boundary object twin `sushitrack_static` |
 | `tests/CMakeLists.txt` | The test programs |
 
-Every executable and the library land in `bin` of their tree (`build/default-debug/bin`), so a test program finds `sushitrack.dll`
+Every executable and the library land in `bin` of their tree (`build/<compiler>-debug/bin`), so a test program finds `sushitrack.dll`
 beside it on Windows without a path change.
 
 ## Symbol visibility

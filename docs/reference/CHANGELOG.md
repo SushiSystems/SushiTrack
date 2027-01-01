@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- 2026-12-31 — cli: Changed the name of a build tree from `default-<type>` to `<compiler>-<type>` and its flags, such as `clang-release-inference`; a tree with the old name is used on (`build_trees.py`).
 - 2026-12-31 — deps: Raised `sushicore` to 0.32.4, whose `setup` installs intel/llvm v7.2.1 instead of a nightly (`cli/pyproject.toml`).
 - 2026-12-30 — deps: Raised SushiAI, which `st setup --inference` fetches, from v0.3.1 to v0.5.0 (`cli/sushistack.inference.deps.toml`).
 - 2026-12-30 — cli: Fixed `st setup` refusing `--inference`, because the shared setup replaced the one of SushiTrack (`commands/provision.py`).

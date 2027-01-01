@@ -35,7 +35,7 @@ def register(app: typer.Typer) -> None:
         "inference", bool,
         typer.Option(False, "--inference",
                      help="Also build sushitrack_infer on SushiAI::vision_c and OpenCV, in a tree of "
-                          "its own: build/inference-<type>."))
+                          "its own: build/<compiler>-<type>-inference."))
     register_build_command(
         app, TreeBuild(context), program=PROFILE.program, build_types=build_types(),
         sanitizers=tuple(item.value for item in Sanitizer), parameters=(inference, deploy),

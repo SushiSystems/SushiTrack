@@ -39,6 +39,10 @@ __all__ = [
 ]
 
 
+#: The compiler words `st` names a tree with, and `default`, the word of earlier releases.
+_K_TREE_WORDS = ("clang", "gcc", "msvc", "icx", "cxx", "default")
+
+
 class Status(IntEnum):
     """Return codes from tracker initialization and configuration calls."""
 
@@ -245,9 +249,10 @@ def find_library(explicit: str | None = None) -> str:
         candidates.append(str(here / name))
 
     root = Path(__file__).resolve().parents[2]
-    # st builds each type in its own tree, build/default-<type>; the Debug tree is the default.
-    for build in (root / "build" / "default-debug", root / "build" / "default-release",
-                  root / "build"):
+    # st builds each type in its own tree, build/<compiler>-<type>; the Debug tree is the default.
+    trees = [root / "build" / f"{word}-{build_type}" for build_type in ("debug", "release")
+             for word in _K_TREE_WORDS]
+    for build in (*trees, root / "build"):
         for sub in ("bin/Release", "bin/Debug", "bin", "lib", "Release", "Debug", ""):
             for name in names:
                 candidates.append(str(build / sub / name))

@@ -17,6 +17,7 @@ The CLI lives in `cli/` as the package `sushitrack-cli`. Its commands are in the
 | `cli/sushitrack_cli/env.py` | vcvars discovery and build-environment snapshotting on Windows |
 | `cli/sushitrack_cli/library_packages.py` | The Sushi libraries `st` links as built packages: the request, the compiler arguments and the run-time folders |
 | `cli/sushitrack_cli/opencv_location.py` | The folders that may hold OpenCV, in the order they are searched |
+| `cli/sushitrack_cli/build_trees.py` | The name of the build tree of each compiler, build type, sanitizer and `--inference` |
 | `cli/sushitrack_cli/third_party_arguments.py` | Where CMake looks for GoogleTest and OpenCV: the vcpkg tree of `st setup` on Windows, and the OpenCV of an `--inference` build |
 | `cli/sushitrack_cli/process.py` | The `sushicore` process runner every service shares |
 | `cli/sushitrack_cli/workspace.py` | The `Workspace` each service acts through: the console, the runner, the capturer and the environment; `st` passes none, so the real ones apply |

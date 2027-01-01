@@ -38,12 +38,12 @@ prints which layer each value came from.
 
 | Flag | Effect |
 |---|---|
-| `--type, -t <type>` | `debug` / `relwithdebinfo` / `minsizerel` / `release`; default: the configured build type, which is `debug`. Each type builds in `build/default-<type>` |
+| `--type, -t <type>` | `debug` / `relwithdebinfo` / `minsizerel` / `release`; default: the configured build type, which is `debug`. Each type builds in `build/<compiler>-<type>` |
 | `--sanitize {address,thread}` | Build SushiTrack's own targets with ASan and UBSan, or with TSan, in a tree of its own; GCC or Clang only |
 | `--define, -D VAR=VALUE` | Extra `-D` option forwarded to cmake (repeatable) |
 | `--jobs, -j <n>` | Parallel build jobs |
 | `--no-test` | Build without the test programs |
-| `--inference` | Enable `SUSHITRACK_BUILD_INFERENCE=ON` and build `sushitrack_infer` with `SushiAI::vision_c` and OpenCV, in `build/inference-<type>`. A `default-<type>` tree configured with it on is refused until `st clean --type <type> --yes` removes it |
+| `--inference` | Enable `SUSHITRACK_BUILD_INFERENCE=ON` and build `sushitrack_infer` with `SushiAI::vision_c` and OpenCV, in `build/<compiler>-<type>-inference`. A plain tree configured with it on is refused until `st clean --type <type> --yes` removes it |
 | `--report, -r` | Print the time and peak memory per kind of edge and write `build_report.json` into the tree |
 
 ```bash
@@ -123,7 +123,7 @@ A clean that no `--type` or `--sanitize` narrows also removes the assembled pack
 ```bash
 st clean                      # list every tree, remove none
 st clean --yes                # remove every tree and package/
-st clean --type debug --yes   # remove build/default-debug only
+st clean --type debug --yes   # remove the plain Debug tree only
 st clean --predictions --yes  # remove the pred/ folders
 ```
 

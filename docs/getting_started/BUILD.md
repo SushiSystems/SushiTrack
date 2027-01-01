@@ -36,10 +36,11 @@ The CMake options `st build` sets:
 `st` builds each package once through its library's own CLI and reuses it afterwards. CMake
 finds both with `find_package(... CONFIG REQUIRED)` and compiles none of their sources.
 
-Each build type has its own tree, `build/<name>-<type>`: `build/default-debug`,
-`build/default-release`, and `build/asan-debug` or `build/tsan-debug` for a sanitizer build. An
-`--inference` build has a tree of its own too, `build/inference-<type>`, which `st infer` runs from
-and `st clean --inference` selects.
+Each build type has its own tree, `build/<compiler>-<type>`, where `<compiler>` is `clang`, `gcc` or
+`msvc`: `build/clang-debug`, `build/clang-release`, and `build/clang-debug-asan` or
+`build/clang-debug-tsan` for a sanitizer build. An `--inference` build has a tree of its own too,
+`build/<compiler>-<type>-inference`, which `st infer` runs from and `st clean --inference` selects.
+A tree that an earlier release configured as `default-<type>` or `inference-<type>` is used on.
 The type is fixed when a tree is created, so switching type never recompiles a tree, and a
 configure of another type into an existing tree is refused. Debug is the default; Release is
 for releases and for measurements, so build it with `--type release`. `st test`, `st run`
@@ -55,7 +56,7 @@ its expected peak fits in the free memory less a reserve. `st build --report` pr
 build cost. Create a file named `stop` in `build/build_gate/` to make the gate refuse every
 edge; delete it to build again.
 
-Artefacts land in `bin` of the tree, for example `build/default-debug/bin`: `sushitrack.{dll,so}`,
+Artefacts land in `bin` of the tree, for example `build/clang-debug/bin`: `sushitrack.{dll,so}`,
 `sushitrack_tests{,.exe}`, `sushitrack_application_tests{,.exe}`, `mot_engine{,.exe}`,
 `tracker_bridge.{dll,so}` and, when built with `--inference`, `sushitrack_infer{,.exe}`. On Windows
 the build copies the vcpkg DLLs they load beside them. SushiLog and SushiProfiler stay in their

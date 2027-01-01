@@ -54,11 +54,11 @@ def _cfg(generator="", windows=True, sushi=(), vcpkg=""):
     return cfg
 
 
-def _paths(tmp_path, name="default", build_type="debug"):
-    """Return the paths a build reads, with the tree of *name* and *build_type*."""
+def _paths(tmp_path, build_type="debug"):
+    """Return the paths a build with clang reads, with the plain tree of *build_type*."""
     root = tmp_path / "build"
-    return SimpleNamespace(root=tmp_path, build_root=root, build=root / f"{name}-{build_type}",
-                           package=tmp_path / "package")
+    return SimpleNamespace(root=tmp_path, compiler="clang", build_root=root,
+                           build=root / f"clang-{build_type}", package=tmp_path / "package")
 
 
 def _launcher_stamp(tmp_path):
@@ -115,7 +115,7 @@ def test_a_sanitizer_reaches_the_configure_and_the_stamp(tmp_path, runner, sanit
     assert build_svc.build(_cfg(), _paths(tmp_path), tests=False, sanitizer=sanitizer,
         workspace=runner.workspace) == 0
     define = f"-DSUSHITRACK_SANITIZE={sanitizer.value}"
-    tree = tmp_path / "build" / f"{dict(K_SANITIZERS)[sanitizer]}-debug"
+    tree = tmp_path / "build" / f"clang-debug-{dict(K_SANITIZERS)[sanitizer]}"
     assert define in runner.commands[0]
     assert define in (tree / build_svc.STAMP_NAME).read_text(encoding="utf-8")
 
@@ -123,11 +123,11 @@ def test_a_sanitizer_reaches_the_configure_and_the_stamp(tmp_path, runner, sanit
 @pytest.mark.parametrize("sanitizer, name", K_SANITIZERS)
 def test_a_sanitizer_builds_in_its_own_tree_and_leaves_the_plain_tree(
         tmp_path, runner, sanitizer, name):
-    """Configures build/<name>-debug and creates nothing in the plain tree."""
+    """Configures build/clang-debug-<name> and creates nothing in the plain tree."""
     paths = _paths(tmp_path)
     assert build_svc.build(_cfg(), paths, tests=False, sanitizer=sanitizer,
         workspace=runner.workspace) == 0
-    tree = tmp_path / "build" / f"{name}-debug"
+    tree = tmp_path / "build" / f"clang-debug-{name}"
     assert runner.commands[0][runner.commands[0].index("-B") + 1] == str(tree)
     assert not paths.build.exists()
 
@@ -142,12 +142,22 @@ def test_the_default_build_type_is_debug(tmp_path, runner):
 
 @pytest.mark.parametrize("build_type", build_svc.BUILD_TYPES)
 def test_each_build_type_has_a_tree_of_its_own(tmp_path, runner, build_type):
-    """Names the tree build/default-<type> under the repository root."""
+    """Names the tree build/clang-<type> under the repository root."""
     assert build_svc.build(_cfg(), _paths(tmp_path), build_type=build_type, tests=False,
         workspace=runner.workspace) == 0
-    tree = tmp_path / "build" / f"default-{build_type.lower()}"
+    tree = tmp_path / "build" / f"clang-{build_type.lower()}"
     assert runner.commands[0][runner.commands[0].index("-B") + 1] == str(tree)
     assert runner.commands[1][2] == str(tree)
+
+
+def test_a_tree_configured_under_its_former_name_is_used_on(tmp_path):
+    """Keeps the objects of a tree an earlier release made instead of making it again."""
+    former = tmp_path / "build" / "default-debug"
+    former.mkdir(parents=True)
+    (former / "CMakeCache.txt").write_text(
+        "CMAKE_HOME_DIRECTORY:INTERNAL=x\nCMAKE_CXX_COMPILER:FILEPATH=/bin/clang++\n",
+        encoding="utf-8")
+    assert build_svc.tree_for(_paths(tmp_path), "Debug") == former
 
 
 def test_another_build_type_is_refused_in_an_existing_tree(tmp_path, runner):
@@ -331,12 +341,12 @@ def test_a_clean_of_every_tree_also_names_the_package_directory(tmp_path, sessio
 
 
 def test_an_inference_build_configures_in_its_own_tree(tmp_path, runner, monkeypatch):
-    """Configures build/inference-debug with the option on and creates nothing in the plain tree."""
+    """Configures build/clang-debug-inference with the option on and creates nothing in the plain tree."""
     monkeypatch.setattr(build_svc.third_party_arguments, "opencv_arguments",
                         lambda tool, defines: [])
     paths = _paths(tmp_path)
     build_svc.build(_cfg(), paths, tests=False, inference=True, workspace=runner.workspace)
-    tree = tmp_path / "build" / "inference-debug"
+    tree = tmp_path / "build" / "clang-debug-inference"
     assert runner.commands[0][runner.commands[0].index("-B") + 1] == str(tree)
     assert "-DSUSHITRACK_BUILD_INFERENCE=ON" in runner.commands[0]
     assert not paths.build.exists()

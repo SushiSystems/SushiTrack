@@ -23,13 +23,13 @@ K_ROOT = Path("/project")
 def _module(session, build_type="Debug"):
     """Return what `st test` hands the shared command over a project at K_ROOT."""
     cfg = SimpleNamespace(build_type=build_type, tool=SimpleNamespace(), jobs=lambda: 2)
-    paths = SimpleNamespace(root=K_ROOT, cli=K_ROOT / "cli", build_root=K_ROOT / "build")
+    paths = SimpleNamespace(root=K_ROOT, compiler="clang", cli=K_ROOT / "cli", build_root=K_ROOT / "build")
     return test_svc.module_tests(lambda: (cfg, paths), workspace=session.workspace)
 
 
 def test_the_default_tree_is_the_one_of_the_configured_build_type(session):
-    """Names build/default-debug for a Debug configuration."""
-    assert _module(session).build_tree() == K_ROOT / "build" / "default-debug"
+    """Names build/clang-debug for a Debug configuration."""
+    assert _module(session).build_tree() == K_ROOT / "build" / "clang-debug"
 
 
 def test_the_sanitizers_on_offer_are_address_and_thread(session):
@@ -38,8 +38,8 @@ def test_the_sanitizers_on_offer_are_address_and_thread(session):
 
 
 def test_a_sanitizer_names_its_own_tree(session):
-    """Names build/asan-debug for the address sanitizer."""
-    assert _module(session).sanitized.tree("address") == K_ROOT / "build" / "asan-debug"
+    """Names build/clang-debug-asan for the address sanitizer."""
+    assert _module(session).sanitized.tree("address") == K_ROOT / "build" / "clang-debug-asan"
 
 
 def test_the_cli_tests_pass_the_label_selection_to_pytest_in_the_cli_folder(session):

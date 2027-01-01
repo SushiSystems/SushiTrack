@@ -66,7 +66,7 @@ def runner(monkeypatch, session):
 
 def _build(session, tmp_path, tool, **options):
     """Run the build service over a scratch checkout; return its code and its paths."""
-    paths = SimpleNamespace(root=tmp_path, build=tmp_path / "build" / "default-release",
+    paths = SimpleNamespace(root=tmp_path, compiler="clang", build=tmp_path / "build" / "clang-release",
                             build_root=tmp_path / "build")
     cfg = SimpleNamespace(tool=tool, build_type="Release", jobs=lambda: 2)
     code = build_svc.build(cfg, paths, tests=False, workspace=session.workspace, **options)
@@ -125,7 +125,7 @@ def test_the_run_dirs_are_recorded_in_the_tree_after_a_configure(tmp_path, runne
 
 def test_a_tree_that_is_not_reconfigured_still_records_the_run_dirs(tmp_path, runner):
     _build(runner, tmp_path, _tool([]))
-    tree = tmp_path / "build" / "default-release"
+    tree = tmp_path / "build" / "clang-release"
     (tree / "build.ninja").write_text("", encoding="utf-8")
     (tree / "CMakeCache.txt").write_text(
         f"CMAKE_HOME_DIRECTORY:INTERNAL={tmp_path}\n", encoding="utf-8")
